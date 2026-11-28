@@ -271,6 +271,8 @@ test("ignores client-supplied x-forwarded-host for tenant content and canonical 
   expect(response?.status()).toBe(200);
   await expect(page.getByRole("heading", { name: "Alpha Temple", level: 1 })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Beta Temple", level: 1 })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Alpha Temple Renovation", level: 3 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Beta Annakshetra" })).toHaveCount(0);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
     "http://tenant-a.localhost:3000",
