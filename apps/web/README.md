@@ -6,8 +6,10 @@ Standalone public-facing website for tenant domains such as `badebabakharadi.com
 
 - Next.js App Router + TypeScript + React
 - Independent app in `apps/web`; this is **not Flutter Web**
-- Intended to consume the existing JCP API for tenant-resolved website content
-- Deployable as a Node.js service or container; Next.js standalone output is enabled
+- Uses the JCP API for tenant-resolved website content
+- Cloudflare Workers deployment through the OpenNext adapter
+
+The landing page resolves the incoming hostname through the JCP tenant resolver, then loads the matching tenant website configuration. It fails closed when API resolution fails so a different tenant's content is not shown.
 
 ## Local development
 
@@ -16,14 +18,43 @@ From this directory:
 ```bash
 npm install
 npm run dev
+npm run lint
 npm run build
 ```
 
-The landing page reads the incoming hostname on the server, resolves it through the JCP tenant resolver, then loads the matching tenant website configuration. It fails closed when API resolution fails so a different tenant's content is not shown. The temple illustration remains a placeholder until approved photography is configured. Events and gallery render from tenant configuration; transaction-grade donation flows must be connected to approved JCP giving workflows before launch.
+## Cloudflare development and deployment
 
-## Configuration
+The app is configured for Cloudflare Workers using `@opennextjs/cloudflare`. OpenNext adapts the existing Next.js application for the Workers runtime; do not use a static export because tenant resolution depends on the incoming request hostname and server-side API calls.
 
-- `JCP_API_BASE_URL`: server-only JCP API base URL including `/api`, required for live multi-tenant mode.
-- `NEXT_PUBLIC_SITE_URL`: canonical site URL used for metadata; defaults to `https://badebabakharadi.com`.
+```bash
+npm install
+npm run preview
+npm run deploy
+```
 
-Do not put service-account secrets or privileged Firebase credentials in `NEXT_PUBLIC_*` variables.
+Before deploying, configure these values in the Cloudflare Worker settings:
+
+- `JCP_API_BASE_URL`: server-only JCP API base URL including the `/api` prefix, e.g. `https://<your-jcp-api-host>/api`.
+- `NEXT_PUBLIC_SITE_URL`: canonical URL used for metadata; defaults to `https://badebabakharadi.com`.
+
+For GitHub Actions deployment, add repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, then set the repository Actions variable `CLOUDFLARE_DEPLOY_ENABLED=true`. Until that variable is enabled, pull requests still run validation but production deployment is skipped.
+
+Do not put service-account secrets or privileged Firebase credentials in `NEXT_PUBLIC_*` variables. The public website only needs the API's public tenant-resolution and website-read endpoints.
+
+## Domain setup
+
+Keep the domain registered at GoDaddy and add the domain as a zone in Cloudflare. After Cloudflare imports and verifies the DNS records, update the domain's nameservers at GoDaddy to the two nameservers assigned by Cloudflare. Do not delete or replace existing MX, SPF, DKIM, DMARC, or other mail-related records during the DNS migration.
+
+Attach `badebabakharadi.com` to the deployed Worker as a Custom Domain. Configure `www.badebabakharadi.com` as a redirect to the canonical root domain (or attach it separately and add an application-level redirect). Cloudflare Custom Domains are exact-hostname matches.
+
+## Runtime and tenant safety
+
+- `JCP_API_BASE_URL` must include `/api`.
+- The Worker resolves the request hostname using `/tenant/resolve`, then reads `/website/site` with the resolved tenant ID.
+- If hostname resolution fails, the app returns not-found rather than displaying another tenant's content.
+- Custom tenant hostnames must be verified through the JCP tenant onboarding process before they are served.
+- Keep API and Firebase privileged credentials out of browser-visible environment variables.
+
+## Current product boundary
+
+The current public experience is a responsive, Hindi-first temple landing page with configurable hero, introduction, quick information, events, gallery, seva and contact sections. The temple illustration is a placeholder until approved photography is configured. Events are configuration cards, and transaction-grade donations must use the approved JCP giving workflow before launch.
