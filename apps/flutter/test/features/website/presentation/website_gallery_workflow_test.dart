@@ -603,6 +603,10 @@ void main() {
       (widget) => widget is TextField &&
           widget.decoration?.labelText == 'Hero image',
     );
+    // The new announcement-bar field adds one row above the image field.
+    // Bring the upload row into the viewport before tapping its action.
+    await tester.ensureVisible(heroField);
+    await tester.pumpAndSettle();
     final heroRow = find.ancestor(of: heroField, matching: find.byType(Row)).first;
     await tester.tap(find.descendant(of: heroRow, matching: find.text('Choose image')));
     await tester.pumpAndSettle();
