@@ -50,6 +50,8 @@ export default async function HomePage() {
   const darshanCopy = getDarshanCopy(locale);
   const eventsEnabled = config?.events.enabled ?? true;
   const sevaEnabled = config?.seva.enabled ?? true;
+  const publicContact = getPublicContactDetails(config?.contact);
+  const contactPageAvailable = hasPublicContactDetails(config?.contact);
 
   const configuredNavigation = config?.header.navItems.length
     ? config.header.navItems
@@ -60,18 +62,27 @@ export default async function HomePage() {
       if (item.target === "#gallery" || item.target === "/gallery") return config?.gallery.enabled ?? true;
       if (item.target === "#seva" || item.target === "/seva") return sevaEnabled;
       if (item.target === "#darshan" || item.target === "/darshan") return Boolean(config?.quickInfo?.length);
-      if (item.target === "/campaigns") return campaigns.length > 0;
+      if (item.target === "#temples" || item.target === "/temples") {
+        return Boolean(config?.templeDirectory.enabled && publicTemples.length > 0);
+      }
+      if (item.target === "/contact") return contactPageAvailable;
+      if (item.target === "#campaigns" || item.target === "/campaigns") return campaigns.length > 0;
       return true;
     })
-    .map((item) => item.target === "#gallery" && !config?.gallery.items.length
-      ? { ...item, target: "/gallery" }
-      : item);
+    .map((item) => {
+      if (item.target === "#gallery" && !config?.gallery.items.length) {
+        return { ...item, target: "/gallery" };
+      }
+      if (item.target === "/temples") return { ...item, target: "#temples" };
+      return item;
+    });
   const navigation = [
     ...visibleNavigation,
     ...(config?.quickInfo?.length && !visibleNavigation.some((item) => item.target === "#darshan" || item.target === "/darshan")
       ? [{ label: "दर्शन", target: "#darshan" }]
       : []),
-    ...(config?.templeDirectory.enabled && !visibleNavigation.some((item) => item.target === "#temples")
+    ...(config?.templeDirectory.enabled && publicTemples.length > 0 &&
+      !visibleNavigation.some((item) => item.target === "#temples" || item.target === "/temples")
       ? [{ label: "मंदिर खोजें", target: "#temples" }]
       : []),
     ...(campaigns.length && !visibleNavigation.some((item) => item.target === "/campaigns")
@@ -92,13 +103,11 @@ export default async function HomePage() {
   const aboutTitle = config?.about.title ?? "जहाँ श्रद्धा मिलती है, समर्पण से।";
   const aboutBody = config?.about.body
     ?? "मंदिर की परंपरा, गतिविधियों, आयोजनों और सेवा के अवसरों के बारे में यहाँ जानकारी प्राप्त करें।";
-  const publicContact = getPublicContactDetails(config?.contact);
   const contactEmail = publicContact.email;
   const contactPhone = publicContact.phone;
   const contactWhatsApp = publicContact.whatsapp;
   const contactAddress = publicContact.address;
   const contactMapUrl = publicContact.mapUrl;
-  const contactPageAvailable = hasPublicContactDetails(config?.contact);
   const quickInfo = config?.quickInfo ?? [];
   const events = config?.events.enabled ? config.events.items : [];
   const gallery = config?.gallery.enabled ? config.gallery.items : [];
