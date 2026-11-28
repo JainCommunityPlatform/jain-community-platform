@@ -54,6 +54,7 @@ function createSiteConfig(tenantId, name, slug, includeContact = true) {
         title: `${name} Annual Event`,
         dateLabel: "15 December",
         description: `Event details for ${name}.`,
+        ctaUrl: "https://events.example.test/register",
       }],
     },
     gallery: {
