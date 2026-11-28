@@ -10,7 +10,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [{ config, apiConfigured }, siteOrigin] = await Promise.all([
+  const [{ config, apiConfigured, hostname }, siteOrigin] = await Promise.all([
     getWebsitePageData(),
     getWebsiteRequestOrigin(),
   ]);
