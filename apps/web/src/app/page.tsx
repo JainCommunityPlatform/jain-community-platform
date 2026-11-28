@@ -1,7 +1,8 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getWebsitePageData, safeHref } from "@/lib/website";
+import { getPublicTemples, getWebsitePageData, safeHref } from "@/lib/website";
+import { TempleDirectory } from "./temple-directory";
 
 const fallbackNavigation = [
   { label: "मंदिर परिचय", target: "#about" },
@@ -11,6 +12,13 @@ const fallbackNavigation = [
   { label: "संपर्क", target: "#contact" },
 ];
 
+const quickInfoGlyphs: Record<string, string> = {
+  today: "◷",
+  timings: "◴",
+  program: "✳",
+  location: "⌖",
+};
+
 const fallbackQuickLinks = [
   { number: "01", title: "मंदिर परिचय", description: "श्री आदिनाथ जिनालय और हमारी आध्यात्मिक विरासत के बारे में जानें।", href: "#about" },
   { number: "02", title: "कार्यक्रम एवं आयोजन", description: "आगामी धार्मिक कार्यक्रमों और सामुदायिक आयोजनों की जानकारी।", href: "#events" },
@@ -18,12 +26,24 @@ const fallbackQuickLinks = [
 ];
 
 export default async function HomePage() {
-  const { config, apiConfigured } = await getWebsitePageData();
+  const [{ config, apiConfigured }, publicTemples] = await Promise.all([
+    getWebsitePageData(),
+    getPublicTemples(),
+  ]);
   if (apiConfigured && !config) notFound();
 
-  const navigation = config?.header.navItems.length
+  const configuredNavigation = config?.header.navItems.length
     ? config.header.navItems
     : fallbackNavigation;
+  const navigation = [
+    ...configuredNavigation,
+    ...(config?.quickInfo.length && !configuredNavigation.some((item) => item.target === "#darshan")
+      ? [{ label: "दर्शन", target: "#darshan" }]
+      : []),
+    ...(config?.templeDirectory.enabled && !configuredNavigation.some((item) => item.target === "#temples")
+      ? [{ label: "मंदिर खोजें", target: "#temples" }]
+      : []),
+  ];
   const title = config?.hero.title ?? "आस्था का केंद्र। समाज की प्रेरणा।";
   const description = config?.hero.description
     ?? "श्री आदिनाथ जिनालय, बड़े बाबा खाराड़ी में आपका स्वागत है। जिनशासन की परंपरा, सेवा और समाज के मंगल कार्यों से जुड़ें।";
@@ -34,6 +54,7 @@ export default async function HomePage() {
   const contactEmail = config?.contact.email;
   const contactPhone = config?.contact.phone;
   const contactAddress = config?.contact.address;
+  const quickInfo = config?.quickInfo ?? [];
   const events = config?.events.enabled ? config.events.items : [];
   const gallery = config?.gallery.enabled ? config.gallery.items : [];
   const sevaItems = config?.seva.enabled ? config.seva.items : [];
@@ -76,7 +97,6 @@ export default async function HomePage() {
             <a className="button-quiet" href="#events">आगामी कार्यक्रम <span aria-hidden="true">→</span></a>
           </div>
           <div className="hero-note"><span className="note-symbol">✳</span><span><strong>एक साथ, धर्म और सेवा के पथ पर</strong><small>{config?.footer.tagline ?? "बड़े बाबा खाराड़ी जैन समाज"}</small></span></div>
-          {config?.quickInfo.length ? <div className="hero-info">{config.quickInfo.slice(0, 2).map((item) => <div key={item.title}><strong>{item.title}</strong><span>{item.value}</span>{item.secondary ? <small>{item.secondary}</small> : null}</div>)}</div> : null}
         </div>
         <div className="hero-art" role="img" aria-label={config?.hero.imageUrl?.startsWith("https://") ? "मंदिर की तस्वीर" : "मंदिर का चित्र"}>
           <div className="art-frame">
@@ -100,6 +120,32 @@ export default async function HomePage() {
         <div className="hero-bottom"><span>धर्मो रक्षति रक्षितः</span><span>01 — 04</span></div>
       </section>
 
+      {quickInfo.length ? (
+        <section className="quick-info-strip section-wrap" id="darshan" aria-label="आज की जानकारी">
+          <div className="quick-info-grid">
+            {quickInfo.slice(0, 4).map((item, index) => {
+              const href = safeHref(item.actionUrl);
+              const content = (
+                <>
+                  <span className="quick-info-icon" aria-hidden="true">{quickInfoGlyphs[item.type] ?? "✧"}</span>
+                  <span className="quick-info-copy">
+                    <strong>{item.title}</strong>
+                    <span>{item.value}</span>
+                    {item.secondary ? <small>{item.secondary}</small> : null}
+                    {href ? <span className="quick-info-link">जानकारी देखें <span aria-hidden="true">↗</span></span> : null}
+                  </span>
+                </>
+              );
+              return href ? (
+                <a className="quick-info-card" href={href} key={item.title + index}>{content}</a>
+              ) : (
+                <article className="quick-info-card" key={item.title + index}>{content}</article>
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
+
       <section className="intro section-wrap" id="about">
         <div className="section-kicker">हमारा जिनालय <span>✳</span></div>
         <div className="intro-grid">
@@ -107,14 +153,19 @@ export default async function HomePage() {
           <p>{aboutBody}</p>
         </div>
         <div className="quick-links">
-          {(config?.quickInfo.length ? config.quickInfo.slice(0, 3).map((item, index) => ({
-            number: String(index + 1).padStart(2, "0"),
-            title: item.title,
-            description: item.value,
-            href: safeHref(item.actionUrl) ?? "#contact",
-          })) : fallbackQuickLinks).map((item) => <a className="quick-card" href={item.href} key={item.number}><span className="card-number">{item.number}</span><span className="card-arrow">↗</span><h3>{item.title}</h3><p>{item.description}</p><span className="card-link">और जानें <span aria-hidden="true">→</span></span></a>)}
+          {fallbackQuickLinks.map((item) => <a className="quick-card" href={item.href} key={item.number}><span className="card-number">{item.number}</span><span className="card-arrow">↗</span><h3>{item.title}</h3><p>{item.description}</p><span className="card-link">और जानें <span aria-hidden="true">→</span></span></a>)}
         </div>
       </section>
+
+      {config?.templeDirectory.enabled ? (
+        <TempleDirectory
+          temples={publicTemples}
+          title={config.templeDirectory.title}
+          subtitle={config.templeDirectory.subtitle}
+          showSearch={config.templeDirectory.showSearch}
+          limit={config.templeDirectory.limit}
+        />
+      ) : null}
 
       <section className="events-band" id="events">
         <div><p className="section-kicker">{config?.events.title ?? "समाज और जिनशासन"}</p><h2>धर्म से जुड़ें।<br /><em>समाज के साथ बढ़ें।</em></h2></div>

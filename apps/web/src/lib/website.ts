@@ -1,4 +1,7 @@
 import { headers } from "next/headers";
+import type { PublicTemple } from "./website-shared";
+
+export type { PublicTemple } from "./website-shared";
 
 export interface WebsiteSiteConfig {
   tenantId: string;
@@ -59,6 +62,45 @@ export async function getWebsitePageData(): Promise<WebsitePageData> {
   } catch {
     // Fail closed when the API is configured: never display one tenant's content on another host.
     return { config: null, apiConfigured: true };
+  }
+}
+
+
+export async function getPublicTemples(): Promise<PublicTemple[]> {
+  const apiBase = process.env.JCP_API_BASE_URL?.trim().replace(/\/+$/, "");
+  if (!apiBase) return [];
+
+  try {
+    const response = await fetch(`${apiBase}/directory/temples`, {
+      cache: "no-store",
+      headers: { accept: "application/json" },
+    });
+    if (!response.ok) return [];
+
+    const payload: unknown = await response.json();
+    if (!Array.isArray(payload)) return [];
+
+    return payload
+      .filter((item): item is Record<string, unknown> =>
+        typeof item === "object" && item !== null &&
+        typeof (item as Record<string, unknown>).id === "string" &&
+        typeof (item as Record<string, unknown>).name === "string",
+      )
+      .map((item) => ({
+        id: item.id as string,
+        slug: typeof item.slug === "string" ? item.slug : "",
+        name: item.name as string,
+        hostname: typeof item.hostname === "string" ? item.hostname : "",
+        city: typeof item.city === "string" ? item.city : undefined,
+        state: typeof item.state === "string" ? item.state : undefined,
+        address: typeof item.address === "string" ? item.address : undefined,
+        primaryImageUrl: typeof item.primaryImageUrl === "string" &&
+          item.primaryImageUrl.startsWith("https://") ? item.primaryImageUrl : undefined,
+      }))
+      .slice(0, 50);
+  } catch {
+    // Directory content is optional; an API outage must not take down the tenant homepage.
+    return [];
   }
 }
 
