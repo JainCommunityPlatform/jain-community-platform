@@ -90,26 +90,14 @@ class _LocalizedWebsiteContentEditorState
     required String value,
     String? itemKey,
   }) {
-    final next = _deepCopy(_content) as Map<String, dynamic>;
-    final localeContent = _asMap(next[_selectedLocale]);
-    final sectionContent = _asMap(localeContent[section]);
-
-    if (section == 'header' && itemKey != null) {
-      final navItems = _asMap(sectionContent['navItems']);
-      navItems[itemKey] = value;
-      sectionContent['navItems'] = navItems;
-    } else if (itemKey != null) {
-      final items = _asMap(sectionContent['items']);
-      final item = _asMap(items[itemKey]);
-      item[field] = value;
-      items[itemKey] = item;
-      sectionContent['items'] = items;
-    } else {
-      sectionContent[field] = value;
-    }
-
-    localeContent[section] = sectionContent;
-    next[_selectedLocale] = localeContent;
+    final next = updateLocalizedWebsiteContent(
+      content: _content,
+      locale: _selectedLocale,
+      section: section,
+      field: field,
+      value: value,
+      itemKey: itemKey,
+    );
     setState(() => _content = next);
     widget.onChanged(_deepCopy(next) as Map<String, dynamic>);
   }
@@ -378,6 +366,39 @@ class _LocalizedWebsiteContentEditorState
       ),
     );
   }
+}
+
+/// Returns a deep-copied localized-content map with one authored value
+/// updated. Item overrides use their stable IDs; navigation labels use targets.
+Map<String, dynamic> updateLocalizedWebsiteContent({
+  required Map<String, dynamic> content,
+  required String locale,
+  required String section,
+  required String field,
+  required String value,
+  String? itemKey,
+}) {
+  final next = _deepCopy(content) as Map<String, dynamic>;
+  final localeContent = _asMap(next[locale]);
+  final sectionContent = _asMap(localeContent[section]);
+
+  if (section == 'header' && itemKey != null) {
+    final navItems = _asMap(sectionContent['navItems']);
+    navItems[itemKey] = value;
+    sectionContent['navItems'] = navItems;
+  } else if (itemKey != null) {
+    final items = _asMap(sectionContent['items']);
+    final item = _asMap(items[itemKey]);
+    item[field] = value;
+    items[itemKey] = item;
+    sectionContent['items'] = items;
+  } else {
+    sectionContent[field] = value;
+  }
+
+  localeContent[section] = sectionContent;
+  next[locale] = localeContent;
+  return next;
 }
 
 Map<String, dynamic> _asMap(dynamic value) {
