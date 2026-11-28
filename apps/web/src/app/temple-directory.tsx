@@ -65,9 +65,7 @@ export function TempleDirectory({
                 <>
                   <div className="directory-image">
                     {temple.primaryImageUrl ? (
-                      // Public tenant media is served from Firebase Storage; dimensions are fixed by CSS.
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={temple.primaryImageUrl} alt="" loading="lazy" />
+                      <TenantImage src={temple.primaryImageUrl} alt="" sizes="(max-width: 680px) 100px, 112px" />
                     ) : (
                       <span aria-hidden="true">ॐ</span>
                     )}
