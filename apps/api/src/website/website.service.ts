@@ -4,7 +4,13 @@ import { AuditService } from '../audit/audit.service';
 import { FirestoreService } from '../database/firestore.service';
 import { TenantContextStore } from '../tenant/tenant-context.store';
 import { UpdateWebsiteConfigDto } from './dto/update-website-config.dto';
-import { defaultWebsiteConfig, WebsiteSiteConfig } from './website.types';
+import {
+  defaultWebsiteConfig,
+  WebsiteLocale,
+  WebsiteLocalizedContent,
+  WebsiteLocalizedContentMap,
+  WebsiteSiteConfig,
+} from './website.types';
 
 @Injectable()
 export class WebsiteService {
@@ -75,13 +81,98 @@ function mergeConfig(current: WebsiteSiteConfig, dto: UpdateWebsiteConfigDto): W
     seva: { ...current.seva, ...(dto.seva ?? {}) },
     contact: { ...current.contact, ...(dto.contact ?? {}) },
     footer: { ...current.footer, ...(dto.footer ?? {}) },
+    localizedContent: mergeLocalizedContent(current.localizedContent, dto.localizedContent),
     version: current.version + 1,
   };
 
   return next as WebsiteSiteConfig;
 }
 
+function mergeLocalizedContent(
+  current: WebsiteLocalizedContentMap | undefined,
+  incoming: WebsiteLocalizedContentMap | undefined,
+): WebsiteLocalizedContentMap | undefined {
+  if (!incoming) return current;
+
+  const next: WebsiteLocalizedContentMap = { ...current };
+  for (const [locale, patch] of Object.entries(incoming) as [WebsiteLocale, WebsiteLocalizedContent][]) {
+    const existing = current?.[locale] ?? {};
+    next[locale] = {
+      ...existing,
+      ...patch,
+      header: patch.header
+        ? {
+          ...existing.header,
+          ...patch.header,
+          navItems: { ...existing.header?.navItems, ...patch.header.navItems },
+        }
+        : existing.header,
+      hero: patch.hero ? { ...existing.hero, ...patch.hero } : existing.hero,
+      about: patch.about ? { ...existing.about, ...patch.about } : existing.about,
+      templeDirectory: patch.templeDirectory
+        ? { ...existing.templeDirectory, ...patch.templeDirectory }
+        : existing.templeDirectory,
+      events: patch.events
+        ? {
+          ...existing.events,
+          ...patch.events,
+          items: { ...existing.events?.items, ...patch.events.items },
+        }
+        : existing.events,
+      gallery: patch.gallery
+        ? {
+          ...existing.gallery,
+          ...patch.gallery,
+          items: { ...existing.gallery?.items, ...patch.gallery.items },
+        }
+        : existing.gallery,
+      seva: patch.seva
+        ? {
+          ...existing.seva,
+          ...patch.seva,
+          items: { ...existing.seva?.items, ...patch.seva.items },
+        }
+        : existing.seva,
+      footer: patch.footer ? { ...existing.footer, ...patch.footer } : existing.footer,
+    };
+  }
+
+  return next;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 function validateWebsiteConfig(config: WebsiteSiteConfig): void {
+  const supportedLocales = new Set<WebsiteLocale>(['hi', 'mr', 'en', 'gu']);
+  for (const [locale, content] of Object.entries(config.localizedContent ?? {})) {
+    if (!supportedLocales.has(locale as WebsiteLocale)) {
+      throw new BadRequestException(`Unsupported website locale: ${locale}`);
+    }
+    if (!isRecord(content)) {
+      throw new BadRequestException(`Localized website content for ${locale} must be an object`);
+    }
+    for (const section of ['header', 'hero', 'about', 'templeDirectory', 'events', 'gallery', 'seva', 'footer']) {
+      const value = content[section];
+      if (value !== undefined && !isRecord(value)) {
+        throw new BadRequestException(`Localized website section ${section} for ${locale} must be an object`);
+      }
+    }
+    const events = isRecord(content.events) && isRecord(content.events.items) ? content.events.items : {};
+    const gallery = isRecord(content.gallery) && isRecord(content.gallery.items) ? content.gallery.items : {};
+    const seva = isRecord(content.seva) && isRecord(content.seva.items) ? content.seva.items : {};
+    if (Object.keys(events).length > 20) {
+      throw new BadRequestException(`Localized website ${locale} can have at most 20 event overrides`);
+    }
+    if (Object.keys(gallery).length > 30) {
+      throw new BadRequestException(`Localized website ${locale} can have at most 30 gallery overrides`);
+    }
+    if (Object.keys(seva).length > 12) {
+      throw new BadRequestException(`Localized website ${locale} can have at most 12 seva overrides`);
+    }
+  }
+
   if (!config.hero?.title?.trim()) {
     throw new BadRequestException('Website hero title is required');
   }
