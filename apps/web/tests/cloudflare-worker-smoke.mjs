@@ -152,6 +152,8 @@ async function main() {
     await assertTenantPage("tenant-a.localhost", "/darshan", "Fixture-only timing");
     const betaDarshan = await get("tenant-b.localhost", "/darshan");
     assert.equal(betaDarshan.status, 404, "tenant B must not expose a darshan route without configured quick info");
+    const emptyDarshan = await get("tenant-empty.localhost", "/darshan");
+    assert.equal(emptyDarshan.status, 404, "legacy tenants without quickInfo must fail closed");
     const alphaCampaigns = await assertTenantPage("tenant-a.localhost", "/campaigns", "Alpha Temple Renovation");
     assert.ok(!alphaCampaigns.body.includes("Alpha Paused Campaign"));
     assert.ok(!alphaCampaigns.body.includes("<form"));
