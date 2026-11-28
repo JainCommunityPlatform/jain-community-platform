@@ -24,7 +24,7 @@ function navigationLabel(
 
 export function MobileBottomNav({ config, active }: MobileBottomNavProps) {
   const showEvents = config?.events.enabled ?? true;
-  const showDarshan = Boolean(config?.quickInfo.length);
+  const showDarshan = Boolean(config?.quickInfo?.length);
   const showGallery = config?.gallery.enabled ?? false;
   const showSeva = config?.seva.enabled ?? true;
 
