@@ -25,6 +25,7 @@ class WebsiteRepository {
       'seva',
       'contact',
       'footer',
+      'localizedContent',
       '_versionNote',
       'publish',
     ];

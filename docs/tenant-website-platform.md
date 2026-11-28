@@ -66,3 +66,12 @@ For the first platform administrator, configure FIREBASE_BOOTSTRAP_PLATFORM_ADMI
 ## Deliberate boundary
 
 The website's event cards are configuration content in this vertical slice. They can later be linked to the generic Events domain without changing tenant resolution, authorization or the website rendering contract.
+
+
+## Optional localized content contract
+
+The shared website configuration supports an optional `localizedContent` map keyed by stable locale codes: `hi`, `mr`, `en`, and `gu`. Existing base fields remain the default fallback and existing tenant documents do not require migration.
+
+Localized section copy can override hero, about, directory, events, gallery, seva, navigation labels and footer text. Event, gallery and seva overrides are keyed by the existing stable item IDs rather than array positions. Images, route targets, contact details and other operational fields remain shared until a tenant-authored localization workflow explicitly supports them.
+
+The API merges partial locale updates without replacing other locales or base content, and rejects unsupported locale keys. The Flutter repository forwards the optional field while continuing to omit server-owned fields. Public rendering and the tenant editor UI are separate follow-up increments; no translation is generated automatically and no temple facts are inferred.

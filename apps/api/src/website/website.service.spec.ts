@@ -149,4 +149,84 @@ describe('WebsiteService', () => {
     expect(audit.record).not.toHaveBeenCalled();
   });
 
+
+  it('merges optional localized content by locale and stable item ID without replacing base content', async () => {
+    const current = defaultWebsiteConfig('tenant-1', 'Temple One');
+    current.localizedContent = {
+      en: {
+        hero: { title: 'Temple One in English' },
+        events: { items: { 'event-1': { title: 'Annual event' } } },
+        gallery: { items: { 'gallery-1': { title: 'Main shrine', alt: 'Shrine view' } } },
+        seva: { items: { 'seva-1': { label: 'Food seva', subtitle: 'Daily service' } } },
+      },
+    };
+    firestore.getWebsiteConfig.mockResolvedValue(current);
+    const service = new WebsiteService(firestore as never, tenantContext as never, audit as never);
+
+    const result = await service.updateCurrent({
+      localizedContent: {
+        en: {
+          hero: { description: 'English introduction' },
+          events: { items: { 'event-1': { dateLabel: '15 December' } } },
+          gallery: { items: { 'gallery-1': { alt: 'मुख्य मंदिर' } } },
+          seva: { items: { 'seva-1': { subtitle: 'नियमित सेवा' } } },
+        },
+        mr: { hero: { title: 'मराठी मंदिर' } },
+      },
+    });
+
+    expect(result.hero.title).toBe('Temple One');
+    expect(result.localizedContent?.en?.hero).toEqual({
+      title: 'Temple One in English',
+      description: 'English introduction',
+    });
+    expect(result.localizedContent?.en?.events?.items?.['event-1']).toEqual({
+      title: 'Annual event',
+      dateLabel: '15 December',
+    });
+    expect(result.localizedContent?.en?.gallery?.items?.['gallery-1']).toEqual({
+      title: 'Main shrine',
+      alt: 'मुख्य मंदिर',
+    });
+    expect(result.localizedContent?.en?.seva?.items?.['seva-1']).toEqual({
+      label: 'Food seva',
+      subtitle: 'नियमित सेवा',
+    });
+    expect(result.localizedContent?.mr?.hero?.title).toBe('मराठी मंदिर');
+    expect(result.localizedContent?.mr).toStrictEqual({ hero: { title: 'मराठी मंदिर' } });
+  });
+
+  it('omits localizedContent from unlocalized Firestore updates', async () => {
+    firestore.getWebsiteConfig.mockResolvedValue(defaultWebsiteConfig('tenant-1', 'Temple One'));
+    const service = new WebsiteService(firestore as never, tenantContext as never, audit as never);
+
+    const result = await service.updateCurrent({ hero: { title: 'Updated without translations' } });
+
+    expect(Object.prototype.hasOwnProperty.call(result, 'localizedContent')).toBe(false);
+    expect(firestore.setWebsiteConfig).toHaveBeenCalledWith(
+      'tenant-1',
+      expect.not.objectContaining({ localizedContent: undefined }),
+    );
+  });
+
+  it('rejects unsupported locale keys and oversized localized event override maps', async () => {
+    firestore.getWebsiteConfig.mockResolvedValue(defaultWebsiteConfig('tenant-1', 'Temple One'));
+    const service = new WebsiteService(firestore as never, tenantContext as never, audit as never);
+
+    await expect(service.updateCurrent({
+      localizedContent: { es: { hero: { title: 'Templo' } } } as never,
+    })).rejects.toThrow('Unsupported website locale: es');
+
+    await expect(service.updateCurrent({
+      localizedContent: { en: { events: { items: [{ title: 'Invalid array shape' }] } } } as never,
+    })).rejects.toThrow('Localized website events items for en must be an object');
+
+    const eventOverrides = Object.fromEntries(
+      Array.from({ length: 21 }, (_, index) => [`event-${index}`, { title: 'Localized event' }]),
+    );
+    await expect(service.updateCurrent({
+      localizedContent: { en: { events: { items: eventOverrides } } },
+    })).rejects.toThrow('at most 20 event overrides');
+  });
+
 });

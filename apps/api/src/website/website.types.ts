@@ -101,7 +101,36 @@ export interface WebsiteSiteConfig {
   footer: {
     tagline?: string;
   };
+  localizedContent?: WebsiteLocalizedContentMap;
 }
+
+export type WebsiteLocale = 'hi' | 'mr' | 'en' | 'gu';
+
+/**
+ * Optional tenant-authored translations. Item overrides are keyed by the
+ * stable item ID so locale updates never depend on array order.
+ */
+export interface WebsiteLocalizedContent {
+  header?: { navItems?: Record<string, string> };
+  hero?: Partial<Pick<WebsiteSiteConfig['hero'], 'eyebrow' | 'title' | 'subtitle' | 'description' | 'ctaLabel'>>;
+  about?: Partial<Pick<WebsiteSiteConfig['about'], 'title' | 'body' | 'ctaLabel'>>;
+  templeDirectory?: Partial<Pick<WebsiteSiteConfig['templeDirectory'], 'title' | 'subtitle'>>;
+  events?: {
+    title?: string;
+    items?: Record<string, Partial<Pick<WebsiteEventCard, 'badge' | 'title' | 'dateLabel' | 'description' | 'ctaLabel'>>>;
+  };
+  gallery?: {
+    title?: string;
+    items?: Record<string, Partial<Pick<WebsiteGalleryItem, 'title' | 'alt'>>>;
+  };
+  seva?: {
+    title?: string;
+    items?: Record<string, Partial<Pick<WebsiteSevaItem, 'label' | 'subtitle'>>>;
+  };
+  footer?: { tagline?: string };
+}
+
+export type WebsiteLocalizedContentMap = Partial<Record<WebsiteLocale, WebsiteLocalizedContent>>;
 
 export function defaultWebsiteConfig(tenantId: string, name: string): WebsiteSiteConfig {
   return {

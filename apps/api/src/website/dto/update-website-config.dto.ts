@@ -1,4 +1,5 @@
 import { IsArray, IsBoolean, IsObject, IsOptional, IsString, MaxLength } from 'class-validator';
+import type { WebsiteLocalizedContentMap } from '../website.types';
 
 export class UpdateWebsiteConfigDto {
   @IsOptional()
@@ -44,6 +45,10 @@ export class UpdateWebsiteConfigDto {
   @IsOptional()
   @IsObject()
   footer?: Record<string, unknown>;
+
+  @IsOptional()
+  @IsObject()
+  localizedContent?: WebsiteLocalizedContentMap;
 
   @IsOptional()
   @IsString()

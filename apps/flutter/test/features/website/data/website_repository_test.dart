@@ -22,6 +22,11 @@ void main() {
       expect(payload.containsKey('version'), isFalse);
       expect(payload['hero'], {'title': 'Updated'});
       expect(payload['theme'], {'primary': '#F57C00'});
+      expect(payload['localizedContent'], {
+        'en': {
+          'hero': {'title': 'Temple One in English'},
+        },
+      });
       return http.Response(jsonEncode({
         'tenantId': 't1',
         'version': 8,
@@ -43,6 +48,11 @@ void main() {
       'version': 7,
       'hero': {'title': 'Updated'},
       'theme': {'primary': '#F57C00'},
+      'localizedContent': {
+        'en': {
+          'hero': {'title': 'Temple One in English'},
+        },
+      },
     }))['hero']['title'], 'Updated');
   });
 }
