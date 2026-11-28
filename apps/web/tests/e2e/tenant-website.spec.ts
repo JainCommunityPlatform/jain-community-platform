@@ -121,8 +121,9 @@ test("generates tenant-specific metadata, sitemap and robots routes", async ({ p
 
   const emptySitemap = await page.request.get("http://tenant-empty.localhost:3000/sitemap.xml");
   expect(emptySitemap.ok()).toBeTruthy();
-  expect(await emptySitemap.text()).not.toContain("/contact");
-  expect(await emptySitemap.text()).not.toContain("/campaigns");
+  const emptyXml = await emptySitemap.text();
+  expect(emptyXml).not.toContain("/contact");
+  expect(emptyXml).not.toContain("/campaigns");
 
   const robots = await page.request.get("http://tenant-a.localhost:3000/robots.txt");
   expect(robots.ok()).toBeTruthy();
