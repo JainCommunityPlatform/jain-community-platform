@@ -174,6 +174,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Website content readiness'), findsOneWidget);
+      await tester.tap(find.text('Website content readiness'));
+      await tester.pumpAndSettle();
       expect(find.textContaining('field presence only'), findsOneWidget);
 
       final listView = find.byType(ListView).first;
