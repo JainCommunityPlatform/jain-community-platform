@@ -157,6 +157,42 @@ const sites = new Map([
   ["tenant-invalid", invalidContactSite],
 ]);
 
+const publicCampaigns = new Map([
+  ["tenant-alpha", [
+    {
+      id: "alpha-renovation",
+      name: "Alpha Temple Renovation",
+      description: "Support the published renovation campaign.",
+      targetAmountPaise: 150000000,
+      currency: "INR",
+      status: "ACTIVE",
+      createdAt: "2026-11-01T00:00:00.000Z",
+    },
+    {
+      id: "alpha-paused",
+      name: "Alpha Paused Campaign",
+      description: "This campaign is not active.",
+      targetAmountPaise: 25000000,
+      currency: "INR",
+      status: "PAUSED",
+      createdAt: "2026-10-01T00:00:00.000Z",
+    },
+  ]],
+  ["tenant-beta", [
+    {
+      id: "beta-annakshetra",
+      name: "Beta Annakshetra",
+      description: "Published community meal campaign.",
+      targetAmountPaise: 75000000,
+      currency: "INR",
+      status: "ACTIVE",
+      createdAt: "2026-11-02T00:00:00.000Z",
+    },
+  ]],
+  ["tenant-empty", []],
+  ["tenant-invalid", []],
+]);
+
 const publicTemples = [
   {
     id: "tenant-alpha",
@@ -237,6 +273,17 @@ const server = createServer((request, response) => {
 
   if (apiPath === "/directory/temples") {
     sendJson(response, 200, publicTemples);
+    return;
+  }
+
+  if (apiPath === "/giving/campaigns") {
+    const hostname = url.searchParams.get("hostname")?.toLowerCase();
+    const tenantId = hostname ? tenantHosts.get(hostname) : undefined;
+    if (!tenantId) {
+      sendJson(response, 404, { message: "Tenant not found" });
+      return;
+    }
+    sendJson(response, 200, publicCampaigns.get(tenantId) ?? []);
     return;
   }
 
