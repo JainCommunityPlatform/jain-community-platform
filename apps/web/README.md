@@ -71,7 +71,7 @@ Canonical metadata, Open Graph previews, `/sitemap.xml` and `/robots.txt` derive
 
 For GitHub Actions deployment, add repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, then set the repository Actions variable `CLOUDFLARE_DEPLOY_ENABLED=true`. Until that variable is enabled, pull requests still run validation but production deployment is skipped. The deploy script passes Wrangler's `--keep-vars` option so runtime variables and secrets configured in the Cloudflare dashboard are retained across subsequent GitHub Actions deployments.
 
-Do not put service-account secrets or privileged Firebase credentials in `NEXT_PUBLIC_*` variables. The public website only needs the API's public tenant-resolution and website-read endpoints.
+Do not put service-account secrets or privileged Firebase credentials in `NEXT_PUBLIC_*` variables. The public website uses only the public tenant-resolution, website-read and read-only giving-campaign endpoints.
 
 ## Tenant content readiness audit
 
@@ -90,14 +90,16 @@ Attach `badebabakharadi.com` to the deployed Worker as a Custom Domain. Configur
 ## Runtime and tenant safety
 
 - `JCP_API_BASE_URL` must include `/api`.
-- The Worker resolves the request hostname using `/tenant/resolve`, then reads `/website/site` with the resolved tenant ID.
-- If hostname resolution fails, the app returns not-found rather than displaying another tenant's content.
+- The Worker resolves the incoming request hostname using `/tenant/resolve` for its initial tenant context, then calls `/website/site?hostname=<original-request-host>` and `/giving/campaigns?hostname=<original-request-host>` when those reads are needed.
+- Each hostname-scoped public API read independently resolves the supplied hostname through the backend `TenantService` before accessing tenant-scoped data. The backend does not trust a caller-supplied tenant ID to select public content.
+- Do not replace the hostname query with `x-jcp-tenant-id`, and do not use client-supplied `X-Forwarded-Host` as the tenant authority. Reverse proxies must preserve the original request `Host` value.
+- If hostname resolution fails or the hostname is not verified, the app returns not-found rather than displaying another tenant's content.
 - Custom tenant hostnames must be verified through the JCP tenant onboarding process before they are served.
 - Keep API and Firebase privileged credentials out of browser-visible environment variables.
 
 ## Current product boundary
 
-The current public experience is a responsive, Hindi-first temple landing page with configurable hero, introduction, quick information, events, gallery, seva and contact sections. The temple illustration is a placeholder until approved photography is configured. Events are configuration cards, and transaction-grade donations must use the approved JCP giving workflow before launch.
+The current public experience is a responsive, Hindi-first temple website with tenant-configured hero, introduction, quick information/darshan, events, gallery, seva and contact sections. It also includes a read-only public campaigns view backed by the verified-host campaign API. Campaign pages do not accept pledges or initiate payments; transaction-grade giving must use the separately approved JCP giving workflow. The temple illustration remains a placeholder until approved photography is configured.
 
 ## Tenant content routes
 
@@ -107,6 +109,8 @@ The current public experience is a responsive, Hindi-first temple landing page w
 - `/gallery` renders the tenant's full configured gallery; the homepage shows a preview.
 - `/seva` lists the tenant's configured service opportunities and contact options; it does not create a payment flow.
 - `/contact` is published only when the tenant has at least one valid public contact detail; phone, WhatsApp, email and map links are validated before rendering.
+- `/darshan` is published only when the tenant has configured `quickInfo` entries; no default timings or program details are invented.
+- `/campaigns` is published only when the verified-host public API returns active campaigns; the page is informational only and has no pledge, payment or UPI action.
 
 These routes resolve the incoming hostname server-side and use the existing tenant website configuration. Disabled event or gallery sections are not exposed as public routes. Event and gallery pages do not accept tenant IDs from query parameters or client input.
 
