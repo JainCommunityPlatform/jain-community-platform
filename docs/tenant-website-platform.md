@@ -76,6 +76,8 @@ The Cloudflare CI workflow also runs the built Worker locally with a mock API be
 
 The read-only tenant preflight reports content inventory and non-blocking warnings for empty enabled modules, missing about/hero image content, missing public contact details, missing gallery alt text and absent locale configuration. These are review prompts, not automatic content generation or Firestore writes.
 
+Public campaign discovery uses the existing tenant-scoped `GET /api/giving/campaigns` contract. The public website lists only active campaigns on the homepage and `/campaigns`, and includes that route in the tenant sitemap only when active campaigns exist. This is read-only: the page does not create pledges, accept payments, expose UPI links or change payment settings. The existing pledge endpoint remains authenticated; any public pledge/payment journey requires a separate approved design and backend contract.
+
 ## Deployment requirements
 
 The CI pipeline is the validation gate for the reusable tenant capability and remains mandatory before merge. A dedicated website job installs dependencies, runs ESLint/type-checking and builds the standalone Next.js output. It runs on pull requests without triggering the Android publishing pipeline.
