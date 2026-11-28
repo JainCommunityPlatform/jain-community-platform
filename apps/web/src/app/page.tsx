@@ -48,15 +48,17 @@ export default async function HomePage() {
   const campaigns = hostname ? await getPublicGivingCampaigns(hostname) : [];
   const campaignCopy = getCampaignCopy(locale);
   const darshanCopy = getDarshanCopy(locale);
+  const eventsEnabled = config?.events.enabled ?? true;
+  const sevaEnabled = config?.seva.enabled ?? true;
 
   const configuredNavigation = config?.header.navItems.length
     ? config.header.navItems
     : fallbackNavigation;
   const visibleNavigation = configuredNavigation
     .filter((item) => {
-      if (item.target === "#events" || item.target === "/events") return config?.events.enabled ?? true;
+      if (item.target === "#events" || item.target === "/events") return eventsEnabled;
       if (item.target === "#gallery" || item.target === "/gallery") return config?.gallery.enabled ?? true;
-      if (item.target === "#seva" || item.target === "/seva") return config?.seva.enabled ?? true;
+      if (item.target === "#seva" || item.target === "/seva") return sevaEnabled;
       if (item.target === "#darshan" || item.target === "/darshan") return Boolean(config?.quickInfo?.length);
       if (item.target === "/campaigns") return campaigns.length > 0;
       return true;
@@ -79,7 +81,14 @@ export default async function HomePage() {
   const title = config?.hero.title ?? "आस्था का केंद्र। समाज की प्रेरणा।";
   const description = config?.hero.description
     ?? "अपने मंदिर की परंपरा, सेवा और समाज के मंगल कार्यों से जुड़ें।";
-  const heroTarget = safeHref(config?.hero.ctaTarget) ?? "#about";
+  const configuredHeroTarget = safeHref(config?.hero.ctaTarget);
+  const heroTarget = configuredHeroTarget &&
+    !(
+      (!eventsEnabled && ["#events", "/events"].includes(configuredHeroTarget)) ||
+      (!sevaEnabled && ["#seva", "/seva"].includes(configuredHeroTarget))
+    )
+    ? configuredHeroTarget
+    : "#about";
   const aboutTitle = config?.about.title ?? "जहाँ श्रद्धा मिलती है, समर्पण से।";
   const aboutBody = config?.about.body
     ?? "मंदिर की परंपरा, गतिविधियों, आयोजनों और सेवा के अवसरों के बारे में यहाँ जानकारी प्राप्त करें।";
@@ -94,6 +103,10 @@ export default async function HomePage() {
   const events = config?.events.enabled ? config.events.items : [];
   const gallery = config?.gallery.enabled ? config.gallery.items : [];
   const sevaItems = config?.seva.enabled ? config.seva.items : [];
+  const visibleQuickLinks = fallbackQuickLinks.filter((item) =>
+    (item.href !== "#events" || eventsEnabled) &&
+    (item.href !== "#seva" || sevaEnabled),
+  );
 
   const tenantTheme = config ? ({
     "--saffron": config.theme.primary,
@@ -133,7 +146,7 @@ export default async function HomePage() {
           <p className="hero-description">{description}</p>
           <div className="hero-actions">
             <a className="button-primary" href={heroTarget}>{config?.hero.ctaLabel ?? "मंदिर के बारे में"} <span aria-hidden="true">↗</span></a>
-            <a className="button-quiet" href="#events">आगामी कार्यक्रम <span aria-hidden="true">→</span></a>
+            {eventsEnabled ? <a className="button-quiet" href="#events">आगामी कार्यक्रम <span aria-hidden="true">→</span></a> : null}
           </div>
           <div className="hero-note"><span className="note-symbol">✳</span><span><strong>एक साथ, धर्म और सेवा के पथ पर</strong><small>{config?.footer.tagline ?? "जिनशासन, श्रद्धा और सेवा"}</small></span></div>
         </div>
@@ -194,7 +207,7 @@ export default async function HomePage() {
           <p>{aboutBody}</p>
         </div>
         <div className="quick-links">
-          {fallbackQuickLinks.map((item) => <a className="quick-card" href={item.href} key={item.number}><span className="card-number">{item.number}</span><span className="card-arrow">↗</span><h3>{item.title}</h3><p>{item.description}</p><span className="card-link">और जानें <span aria-hidden="true">→</span></span></a>)}
+          {visibleQuickLinks.map((item) => <a className="quick-card" href={item.href} key={item.number}><span className="card-number">{item.number}</span><span className="card-arrow">↗</span><h3>{item.title}</h3><p>{item.description}</p><span className="card-link">और जानें <span aria-hidden="true">→</span></span></a>)}
         </div>
       </section>
 
@@ -208,7 +221,7 @@ export default async function HomePage() {
         />
       ) : null}
 
-      {(!config || config.events.enabled) ? (
+      {eventsEnabled ? (
         <section className="events-band" id="events" aria-labelledby="events-heading">
           <div className="events-heading">
             <p className="section-kicker">{config?.events.title ?? "समाज और जिनशासन"}</p>
@@ -230,7 +243,7 @@ export default async function HomePage() {
         <div className="gallery-grid">{gallery.filter((item) => item.imageUrl.startsWith("https://")).slice(0, 12).map((item) => <figure key={item.id}><div className="gallery-image-frame"><TenantImage src={item.imageUrl} alt={item.alt ?? item.title ?? "मंदिर की तस्वीर"} sizes="(max-width: 680px) 50vw, 30vw" /></div><figcaption>{item.title}</figcaption></figure>)}</div>
       </section> : null}
 
-      {(!config || config.seva.enabled) ? (
+      {sevaEnabled ? (
         <section className="seva-section section-wrap" id="seva">
           <div className="seva-section-heading">
             <div className="section-kicker">{config?.seva.title ?? "सेवा ही साधना"} <span>✳</span></div>

@@ -11,6 +11,23 @@ test("resolves the correct tenant website from each hostname", async ({ page }) 
   await expect(page.getByText("Introduction for Alpha.")).toHaveCount(0);
 });
 
+test("hides disabled module links and redirects disabled hero targets to temple introduction", async ({ page }) => {
+  const response = await page.goto("http://tenant-disabled.localhost:3000/");
+  expect(response?.status()).toBe(200);
+
+  const navigation = page.getByRole("navigation", { name: "मुख्य नेविगेशन" });
+  await expect(navigation.getByRole("link", { name: "Events" })).toHaveCount(0);
+  await expect(navigation.getByRole("link", { name: "Seva" })).toHaveCount(0);
+
+  await expect(page.locator(".hero-actions .button-primary")).toHaveAttribute("href", "#about");
+  await expect(page.locator(".hero-actions .button-quiet")).toHaveCount(0);
+  await expect(page.locator('.quick-links a[href="#events"]')).toHaveCount(0);
+  await expect(page.locator('.quick-links a[href="#seva"]')).toHaveCount(0);
+  await expect(page.locator("#events")).toHaveCount(0);
+  await expect(page.locator("#seva")).toHaveCount(0);
+  await expect(page.locator("#contact")).toHaveCount(1);
+});
+
 test("keeps event detail routes within the resolved tenant", async ({ page }) => {
   await page.goto("/events");
   await expect(page.getByRole("heading", { name: "Alpha Events", level: 1 })).toBeVisible();

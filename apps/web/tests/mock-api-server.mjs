@@ -6,6 +6,7 @@ const tenantHosts = new Map([
   ["mismatch.localhost", "tenant-mismatch"],
   ["tenant-empty.localhost", "tenant-empty"],
   ["tenant-invalid.localhost", "tenant-invalid"],
+  ["tenant-disabled.localhost", "tenant-disabled"],
 ]);
 
 function createSiteConfig(tenantId, name, slug, includeContact = true) {
@@ -186,11 +187,17 @@ alphaSite.localizedContent = {
 const emptySite = createSiteConfig("tenant-empty", "Empty", "empty", false);
 delete emptySite.quickInfo;
 
+const disabledModulesSite = createSiteConfig("tenant-disabled", "Disabled Modules", "disabled");
+disabledModulesSite.events.enabled = false;
+disabledModulesSite.seva.enabled = false;
+disabledModulesSite.hero.ctaTarget = "#events";
+
 const sites = new Map([
   ["tenant-alpha", alphaSite],
   ["tenant-beta", createSiteConfig("tenant-beta", "Beta", "beta")],
   ["tenant-empty", emptySite],
   ["tenant-invalid", invalidContactSite],
+  ["tenant-disabled", disabledModulesSite],
 ]);
 
 const publicCampaigns = new Map([
@@ -227,6 +234,7 @@ const publicCampaigns = new Map([
   ]],
   ["tenant-empty", []],
   ["tenant-invalid", []],
+  ["tenant-disabled", []],
 ]);
 
 const publicTemples = [
