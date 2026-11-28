@@ -173,6 +173,9 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
+      expect(find.text('Website content readiness'), findsOneWidget);
+      expect(find.textContaining('field presence only'), findsOneWidget);
+
       final listView = find.byType(ListView).first;
       final editorScrollable = find.descendant(
         of: listView,
