@@ -8,9 +8,20 @@ import { MobileBottomNav } from "../mobile-bottom-nav";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { config } = await getWebsitePageData();
+  const title = config?.gallery.title ?? "मंदिर गैलरी";
+  const description = "मंदिर और समाज की प्रकाशित तस्वीरों का संग्रह।";
+  const imageUrl = config?.gallery.items.find((item) => item.imageUrl.startsWith("https://"))?.imageUrl;
+
   return {
-    title: config?.gallery.title ?? "मंदिर गैलरी",
-    description: "मंदिर और समाज की तस्वीरों का संग्रह।",
+    title,
+    description,
+    alternates: { canonical: "/gallery" },
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      ...(imageUrl ? { images: [{ url: imageUrl, alt: title }] } : {}),
+    },
   };
 }
 

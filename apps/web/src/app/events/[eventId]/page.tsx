@@ -16,9 +16,22 @@ export async function generateMetadata({ params }: EventPageProps): Promise<Meta
     ? config.events.items.find((item) => item.id === eventId)
     : undefined;
 
-  return event
-    ? { title: event.title, description: event.description ?? "मंदिर एवं समाज के कार्यक्रम की जानकारी।" }
-    : { title: "कार्यक्रम" };
+  if (!event) return { title: "कार्यक्रम" };
+
+  const description = event.description ?? "मंदिर एवं समाज के प्रकाशित कार्यक्रम की जानकारी।";
+  const imageUrl = event.imageUrl?.startsWith("https://") ? event.imageUrl : undefined;
+
+  return {
+    title: event.title,
+    description,
+    alternates: { canonical: "/events/" + encodeURIComponent(eventId) },
+    openGraph: {
+      title: event.title,
+      description,
+      type: "article",
+      ...(imageUrl ? { images: [{ url: imageUrl, alt: event.title }] } : {}),
+    },
+  };
 }
 
 export default async function TenantEventPage({ params }: EventPageProps) {
