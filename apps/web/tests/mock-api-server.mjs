@@ -121,6 +121,7 @@ invalidContactSite.quickInfo = [{
 }];
 
 const alphaSite = createSiteConfig("tenant-alpha", "Alpha", "alpha");
+alphaSite.header.navItems.push({ label: "Temple directory page", target: "/temples" });
 alphaSite.header.languages = ["hi", "mr", "en", "gu"];
 alphaSite.quickInfo = [
   {
