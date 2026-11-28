@@ -190,7 +190,7 @@ export function auditTenantContent(site, campaigns = []) {
   ).length;
 
   const galleryMissingAltCount = gallery.filter(
-    (item) => !hasText(item?.alt),
+    (item) => !hasText(item?.alt) && !hasText(item?.title),
   ).length;
   const galleryInvalidImageCount = gallery.filter(
     (item) => !isSecureHttpsUrl(item?.imageUrl),
