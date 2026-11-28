@@ -72,6 +72,66 @@ async function readJson(response, label) {
   }
 }
 
+
+export function auditTenantContent(site) {
+  const events = Array.isArray(site?.events?.items) ? site.events.items : [];
+  const gallery = Array.isArray(site?.gallery?.items) ? site.gallery.items : [];
+  const seva = Array.isArray(site?.seva?.items) ? site.seva.items : [];
+  const aboutConfigured =
+    typeof site?.about?.title === "string" &&
+    site.about.title.trim().length > 0 &&
+    typeof site?.about?.body === "string" &&
+    site.about.body.trim().length > 0;
+  const heroImageConfigured =
+    typeof site?.hero?.imageUrl === "string" && site.hero.imageUrl.trim().length > 0;
+  const contactFields = ["address", "phone", "whatsapp", "email", "mapUrl"].filter(
+    (field) => typeof site?.contact?.[field] === "string" && site.contact[field].trim().length > 0,
+  );
+  const locales = Array.isArray(site?.header?.languages)
+    ? site.header.languages.filter(
+        (language) => typeof language === "string" && language.trim().length > 0,
+      )
+    : [];
+  const galleryMissingAltCount = gallery.filter(
+    (item) => typeof item?.alt !== "string" || item.alt.trim().length === 0,
+  ).length;
+  const warnings = [];
+
+  if (!aboutConfigured) warnings.push("About section has no title or body text.");
+  if (!heroImageConfigured) warnings.push("No approved hero image is configured.");
+  if (site?.events?.enabled === true && events.length === 0) {
+    warnings.push("Events are enabled but no events are published.");
+  }
+  if (site?.gallery?.enabled === true && gallery.length === 0) {
+    warnings.push("Gallery is enabled but no images are published.");
+  }
+  if (site?.seva?.enabled === true && seva.length === 0) {
+    warnings.push("Seva is enabled but no opportunities are published.");
+  }
+  if (contactFields.length === 0) warnings.push("No public contact details are configured.");
+  if (galleryMissingAltCount > 0) {
+    warnings.push(String(galleryMissingAltCount) + " gallery image(s) have no descriptive alt text.");
+  }
+  if (locales.length === 0) {
+    warnings.push("No tenant languages are configured; the website will use its default locale.");
+  }
+
+  return {
+    aboutConfigured,
+    heroImageConfigured,
+    events: { enabled: site?.events?.enabled === true, count: events.length },
+    gallery: {
+      enabled: site?.gallery?.enabled === true,
+      count: gallery.length,
+      missingAltCount: galleryMissingAltCount,
+    },
+    seva: { enabled: site?.seva?.enabled === true, count: seva.length },
+    contactFields,
+    locales,
+    warnings,
+  };
+}
+
 /**
  * Read-only preflight for the public website's tenant/API contract.
  * It never changes DNS, Firestore records or deployment settings.
@@ -154,6 +214,7 @@ export async function verifyTenantRuntime({
     hostname: tenantHostname,
     tenantId,
     siteTitle: site.hero.title.trim(),
+    contentAudit: auditTenantContent(site),
   };
 }
 
@@ -165,6 +226,18 @@ async function runCli() {
       expectedTenantId: process.env.JCP_EXPECTED_TENANT_ID,
     });
     console.log("Tenant runtime preflight passed for " + result.hostname + ".");
+    const audit = result.contentAudit;
+    console.log(
+      "Content inventory: events " + audit.events.count +
+      ", gallery " + audit.gallery.count +
+      ", seva " + audit.seva.count +
+      ", contact fields " + audit.contactFields.length +
+      ", locales " + (audit.locales.join(", ") || "default only") + ".",
+    );
+    if (audit.warnings.length > 0) {
+      console.warn("Content review warnings (non-blocking):");
+      for (const warning of audit.warnings) console.warn("- " + warning);
+    }
   } catch (error) {
     console.error("Tenant runtime preflight failed: " + error.message);
     process.exitCode = 1;
