@@ -192,6 +192,12 @@ test("rejects backslash-based external paths in tenant navigation and content ac
   await expect(
     page.getByRole("navigation", { name: "मुख्य नेविगेशन" }).getByRole("link", { name: "Unsafe path" }),
   ).toHaveCount(0);
+  await expect(
+    page.getByRole("navigation", { name: "मुख्य नेविगेशन" }).getByRole("link", { name: "Credential URL" }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("navigation", { name: "मुख्य नेविगेशन" }).getByRole("link", { name: "Control character URL" }),
+  ).toHaveCount(0);
   await expect(page.locator(".quick-info-grid a.quick-info-card")).toHaveCount(0);
 
   await page.goto("http://tenant-invalid.localhost:3000/events/invalid-event");
