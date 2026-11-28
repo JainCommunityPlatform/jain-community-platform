@@ -767,7 +767,9 @@ void main() {
     await tester.pumpAndSettle();
 
     final editorList = find.byKey(const Key('website-editor-scroll'));
-    final verticalScrollable = find.descendant(
+    // ListView is a child of its Scrollable; searching descendants selected
+    // an unrelated nested scrollable and left later controls off-screen.
+    final verticalScrollable = find.ancestor(
       of: editorList,
       matching: find.byType(Scrollable),
     ).first;
