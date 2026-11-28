@@ -1,10 +1,24 @@
 import type { CSSProperties } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { getWebsitePageData } from "@/lib/website";
 import { EventCard } from "../event-card";
 import { MobileBottomNav } from "../mobile-bottom-nav";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { config } = await getWebsitePageData();
+  const title = config?.events.title ?? "कार्यक्रम एवं आयोजन";
+  const description = "मंदिर और समाज के प्रकाशित कार्यक्रमों की जानकारी।";
+
+  return {
+    title,
+    description,
+    alternates: { canonical: "/events" },
+    openGraph: { title, description, type: "website" },
+  };
+}
 
 export default async function EventsPage() {
   const { config, apiConfigured } = await getWebsitePageData();
