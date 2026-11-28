@@ -163,6 +163,9 @@ test("renders published contact details and accessible mobile navigation", async
 
 test("filters the public temple directory by city", async ({ page }) => {
   await page.goto("/");
+  await expect(
+    page.getByRole("navigation", { name: "मुख्य नेविगेशन" }).getByRole("link", { name: "Temple directory page" }),
+  ).toHaveAttribute("href", "#temples");
   const search = page.getByRole("searchbox", { name: "मंदिर, शहर या क्षेत्र खोजें" });
   await search.fill("Pune");
 
