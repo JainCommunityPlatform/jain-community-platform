@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { getWebsitePageData, getWebsiteRequestOrigin } from "@/lib/website";
+import { getOpenGraphLocale, getWebsitePageData, getWebsiteRequestOrigin } from "@/lib/website";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [{ config }, siteOrigin] = await Promise.all([
+  const [{ config, locale }, siteOrigin] = await Promise.all([
     getWebsitePageData(),
     getWebsiteRequestOrigin(),
   ]);
@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title,
       description,
       type: "website",
-      locale: "hi_IN",
+      locale: getOpenGraphLocale(locale),
       ...(imageUrl ? { images: [{ url: imageUrl, alt: title }] } : {}),
     },
     twitter: imageUrl
@@ -34,9 +34,10 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const { locale } = await getWebsitePageData();
   return (
-    <html lang="hi">
+    <html lang={locale}>
       <body>{children}</body>
     </html>
   );
