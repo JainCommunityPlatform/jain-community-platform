@@ -85,4 +85,4 @@ The current public experience is a responsive, Hindi-first temple landing page w
 These routes resolve the incoming hostname server-side and use the existing tenant website configuration. Disabled event or gallery sections are not exposed as public routes. Event and gallery pages do not accept tenant IDs from query parameters or client input.
 
 
-Unknown or mismatched tenant hostnames render a tenant-neutral 404 page. The not-found state intentionally avoids displaying branding, contact details or content from any tenant.
+Unknown or mismatched tenant hostnames render a tenant-neutral 404 page. The not-found message body intentionally avoids tenant-specific branding, contact details or published content. A homepage recovery link appears only after the current tenant hostname resolves successfully.
