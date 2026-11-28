@@ -94,8 +94,10 @@ function hasConfiguredValue(value) {
 
 function isSecureHttpsUrl(value) {
   if (!hasText(value)) return false;
+  const normalized = value.trim();
+  if (/[\\\u0000-\u001f\u007f]/.test(normalized)) return false;
   try {
-    const url = new URL(value.trim());
+    const url = new URL(normalized);
     return url.protocol === "https:" && Boolean(url.hostname) && !url.username && !url.password;
   } catch {
     return false;
@@ -127,7 +129,10 @@ function isSafePublicHref(value) {
       return false;
     }
   }
-  return /^(mailto|tel|upi):[^\s]+$/i.test(href);
+  if (/^mailto:[^\s]+$/i.test(href)) return true;
+  if (/^tel:\+?[\d\s().-]{3,30}$/i.test(href)) return true;
+  if (/^upi:[^\s]+$/i.test(href)) return true;
+  return false;
 }
 
 function isValidContactField(field, value) {
