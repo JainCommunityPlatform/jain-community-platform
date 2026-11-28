@@ -46,6 +46,28 @@ The reusable configuration currently supports:
 
 The configuration is intentionally data-driven and shared across web and mobile. A tenant must not require a dedicated UI module or service.
 
+## Localized content authoring
+
+The tenant website editor exposes translation fields only for locales enabled in
+`header.languages`: Hindi (`hi`), Marathi (`mr`), English (`en`) and Gujarati
+(`gu`). Administrators author and review the text; the platform does not
+automatically translate temple facts, timings, addresses, contacts or event
+details.
+
+The optional `localizedContent` map can contain overrides for hero, about,
+temple-directory headings, navigation labels, events, gallery, seva and footer.
+Event, gallery and seva item overrides are keyed by the stable item `id`, not
+by list position. Base content remains unchanged and is the fallback when a
+locale or translated field has not been supplied. The editor publishes these
+overrides through the existing tenant-scoped website update endpoint; no
+Firestore migration is required.
+
+Public-site locale selection and localized rendering are implemented in
+[PR #311](https://github.com/JainCommunityPlatform/jain-community-platform/pull/311).
+The Flutter editor in this increment completes the tenant-admin authoring side.
+The public site validates the host-only locale preference against the current
+tenant's enabled locales and keeps canonical URLs tenant-host based.
+
 ## Deployment requirements
 
 The CI pipeline is the validation gate for the reusable tenant capability and remains mandatory before merge. A dedicated website job installs dependencies, runs ESLint/type-checking and builds the standalone Next.js output. It runs on pull requests without triggering the Android publishing pipeline.
