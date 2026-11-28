@@ -125,7 +125,7 @@ void main() {
 
       expect(item('Darshan timings').status, WebsiteReadinessStatus.missing);
       expect(item('Hindi language').status, WebsiteReadinessStatus.configured);
-      expect(item('Published events').status, WebsiteReadinessStatus.missing);
+      expect(item('Events').status, WebsiteReadinessStatus.missing);
       expect(
         item('Gallery alternative text').status,
         WebsiteReadinessStatus.configured,
