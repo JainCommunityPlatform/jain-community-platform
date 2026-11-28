@@ -32,6 +32,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Pull requests validate affected applications; pushes, merge queues and manual full runs stay comprehensive.
   changes:
     name: Detect affected application areas
     runs-on: ubuntu-latest
