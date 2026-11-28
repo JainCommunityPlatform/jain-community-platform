@@ -252,9 +252,9 @@ class _LocalizedWebsiteContentEditorState
             ),
             const SizedBox(height: 6),
             const Text(
-              'Choose an enabled language and add reviewed content. Leave a field '
-              'empty when the base website copy should be used. Temple facts and '
-              'event details are never translated automatically.',
+              'Choose an enabled language and add reviewed content. The original tenant '
+              'content remains unchanged. Temple facts and event details are '
+              'never translated automatically; verify every translation before publishing.',
             ),
             const SizedBox(height: 14),
             DropdownButtonFormField<String>(
