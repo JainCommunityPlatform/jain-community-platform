@@ -37,29 +37,23 @@ async function getRequestHost(): Promise<string> {
 export async function getWebsiteRequestOrigin(): Promise<string | undefined> {
   const rawHost = await getRequestHost();
   const candidate = rawHost.replace(/^https?:\/\//i, "").split("/")[0].split(",")[0].trim();
-  if (!candidate || !/^[a-z0-9.:[\]-]+(?::\d+)?$/i.test(candidate)) return undefined;
+  if (!candidate || !/^[a-z0-9.-]+(?::\d+)?$/i.test(candidate)) return undefined;
 
   try {
-    const parsed = new URL(\`https://\${candidate}\`);
+    const parsed = new URL("https://" + candidate);
     const hostname = parsed.hostname.toLowerCase().replace(/\.$/, "");
-    const isLocal = hostname === "localhost" || hostname.endsWith(".localhost")
-      || hostname === "127.0.0.1" || hostname === "[::1]";
+    const isLocal = hostname === "localhost" || hostname.endsWith(".localhost") || hostname === "127.0.0.1";
     const labels = hostname.split(".");
     const isDomain = hostname.length <= 253 && labels.length >= 2
       && labels.every((label) => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label));
 
     if (!isLocal && !isDomain) return undefined;
-
-    if (isLocal) {
-      return \`http://\${hostname}\${parsed.port ? \`:\${parsed.port}\` : ""}\`;
-    }
-
-    return \`https://\${hostname}\`;
+    if (isLocal) return "http://" + hostname + (parsed.port ? ":" + parsed.port : "");
+    return "https://" + hostname;
   } catch {
     return undefined;
   }
 }
-
 export async function getWebsitePageData(): Promise<WebsitePageData> {
   const apiBase = process.env.JCP_API_BASE_URL?.trim().replace(/\/+$/, "");
   if (!apiBase) return { config: null, apiConfigured: process.env.NODE_ENV === "production" };
