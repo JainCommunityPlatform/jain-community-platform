@@ -1,6 +1,7 @@
 import Link from "next/link";
 
-import { hasPublicContactDetails, type WebsiteSiteConfig } from "@/lib/website";
+import { getPublicPageCopy } from "@/lib/public-page-copy";
+import { hasPublicContactDetails, type WebsiteLocale, type WebsiteSiteConfig } from "@/lib/website";
 
 type MobileNavItem = {
   id: string;
@@ -12,6 +13,7 @@ type MobileNavItem = {
 interface MobileBottomNavProps {
   config: WebsiteSiteConfig | null;
   active: string;
+  locale: WebsiteLocale;
 }
 
 function navigationLabel(
@@ -22,18 +24,19 @@ function navigationLabel(
   return config?.header.navItems.find((item) => targets.includes(item.target))?.label ?? fallback;
 }
 
-export function MobileBottomNav({ config, active }: MobileBottomNavProps) {
+export function MobileBottomNav({ config, active, locale }: MobileBottomNavProps) {
+  const copy = getPublicPageCopy(locale);
   const showEvents = config?.events.enabled ?? true;
   const showDarshan = Boolean(config?.quickInfo?.length);
   const showGallery = config?.gallery.enabled ?? false;
   const showSeva = config?.seva.enabled ?? true;
 
   const primary: MobileNavItem | undefined = showEvents
-    ? { id: "events", label: navigationLabel(config, ["/events", "#events"], "कार्यक्रम"), href: "/events", icon: "▦" }
+    ? { id: "events", label: navigationLabel(config, ["/events", "#events"], copy.navEvents), href: "/events", icon: "▦" }
     : showGallery
-      ? { id: "gallery", label: navigationLabel(config, ["/gallery", "#gallery"], "गैलरी"), href: "/gallery", icon: "▧" }
+      ? { id: "gallery", label: navigationLabel(config, ["/gallery", "#gallery"], copy.navGallery), href: "/gallery", icon: "▧" }
       : showSeva
-        ? { id: "seva", label: navigationLabel(config, ["/seva", "#seva"], "सेवा"), href: "/seva", icon: "✳" }
+        ? { id: "seva", label: navigationLabel(config, ["/seva", "#seva"], copy.navSeva), href: "/seva", icon: "✳" }
         : undefined;
 
   const secondary: MobileNavItem | undefined = active === "gallery" && showGallery && primary?.id !== "gallery"
@@ -41,7 +44,7 @@ export function MobileBottomNav({ config, active }: MobileBottomNavProps) {
     : active === "seva" && showSeva && primary?.id !== "seva"
       ? { id: "seva", label: navigationLabel(config, ["/seva", "#seva"], "सेवा"), href: "/seva", icon: "✳" }
       : showDarshan
-        ? { id: "darshan", label: navigationLabel(config, ["/darshan", "#darshan"], "दर्शन"), href: "/darshan", icon: "◷" }
+        ? { id: "darshan", label: navigationLabel(config, ["/darshan", "#darshan"], copy.navDarshan), href: "/darshan", icon: "◷" }
         : showGallery && primary?.id !== "gallery"
           ? { id: "gallery", label: navigationLabel(config, ["/gallery", "#gallery"], "गैलरी"), href: "/gallery", icon: "▧" }
           : showSeva && primary?.id !== "seva"
@@ -50,15 +53,15 @@ export function MobileBottomNav({ config, active }: MobileBottomNavProps) {
 
   const contactHref = hasPublicContactDetails(config?.contact) ? "/contact" : "/#contact";
   const items: MobileNavItem[] = [
-    { id: "home", label: navigationLabel(config, ["/"], "होम"), href: "/", icon: "⌂" },
-    { id: "temple", label: navigationLabel(config, ["#about", "#temple"], "मंदिर"), href: "/#about", icon: "ॐ" },
+    { id: "home", label: navigationLabel(config, ["/"], copy.navHome), href: "/", icon: "⌂" },
+    { id: "temple", label: navigationLabel(config, ["#about", "#temple"], copy.navTemple), href: "/#about", icon: "ॐ" },
     ...(primary ? [primary] : []),
     ...(secondary ? [secondary] : []),
-    { id: "contact", label: navigationLabel(config, ["#contact", "/contact"], "संपर्क"), href: contactHref, icon: "⌖" },
+    { id: "contact", label: navigationLabel(config, ["#contact", "/contact"], copy.navContact), href: contactHref, icon: "⌖" },
   ].slice(0, 5);
 
   return (
-    <nav className="mobile-bottom-nav" aria-label="मुख्य मोबाइल नेविगेशन">
+    <nav className="mobile-bottom-nav" aria-label={copy.navAria}>
       {items.map((item) => (
         <Link
           className="mobile-bottom-nav-item"
