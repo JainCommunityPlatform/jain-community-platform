@@ -3,7 +3,9 @@ import {
   Body,
   Controller,
   Get,
+  NotFoundException,
   Post,
+  Query,
   Put,
   UploadedFile,
   UseGuards,
@@ -18,6 +20,7 @@ import { MembershipContextInterceptor } from '../authorization/membership-contex
 import { RequirePermission } from '../authorization/require-permission.decorator';
 import { AuditService } from '../audit/audit.service';
 import { TenantContextStore } from '../tenant/tenant-context.store';
+import { TenantService } from '../tenant/tenant.service';
 import { UpdateWebsiteConfigDto } from './dto/update-website-config.dto';
 import { FirebaseStorageService } from './firebase-storage.service';
 import { WebsiteService } from './website.service';
@@ -29,11 +32,17 @@ export class WebsiteController {
     private readonly storage: FirebaseStorageService,
     private readonly audit: AuditService,
     private readonly tenantContext: TenantContextStore,
+    private readonly tenantService: TenantService,
   ) {}
 
   @Get('site')
-  async getSite() {
-    return this.website.getCurrent();
+  async getSite(@Query('hostname') hostname?: string) {
+    const requestedHostname = hostname?.trim();
+    if (!requestedHostname) return this.website.getCurrent();
+
+    const tenant = await this.tenantService.resolve(requestedHostname);
+    if (!tenant) throw new NotFoundException('Tenant not found');
+    return this.tenantContext.run(tenant, () => this.website.getCurrent());
   }
 
   @Put('site')
