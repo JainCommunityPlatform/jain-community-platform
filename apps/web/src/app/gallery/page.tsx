@@ -40,7 +40,9 @@ export default async function GalleryPage() {
   } as CSSProperties) : undefined;
 
   return (
-    <main className="gallery-page" style={tenantTheme}>
+    <>
+      <a className="skip-link" href="#main-content">मुख्य सामग्री पर जाएँ</a>
+      <main className="gallery-page" style={tenantTheme}>
       <header className="events-page-header">
         <Link className="brand" href="/" aria-label="मंदिर होम">
           {config?.header.logoUrl?.startsWith("https://")
@@ -54,7 +56,7 @@ export default async function GalleryPage() {
         <Link className="event-back-link" href="/">मुख्य पृष्ठ पर लौटें <span aria-hidden="true">↗</span></Link>
       </header>
 
-      <section className="gallery-page-content" aria-labelledby="gallery-page-title">
+      <section className="gallery-page-content" id="main-content" tabIndex={-1} aria-labelledby="gallery-page-title">
         <p className="section-kicker">दर्शन और स्मृतियाँ</p>
         <h1 id="gallery-page-title">{config?.gallery.title ?? "मंदिर गैलरी"}</h1>
         <p className="gallery-page-intro">मंदिर, धार्मिक आयोजनों और समाज की गतिविधियों की झलकियाँ।</p>
@@ -77,5 +79,6 @@ export default async function GalleryPage() {
       </section>
       <MobileBottomNav config={config} active="gallery" />
     </main>
+    </>
   );
 }
