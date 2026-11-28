@@ -197,7 +197,11 @@ const server = createServer((request, response) => {
     return;
   }
 
-  if (url.pathname === "/tenant/resolve") {
+  // Mirror the NestJS global API prefix so browser tests use the same base URL
+  // contract as the Cloudflare Worker runtime.
+  const apiPath = url.pathname.startsWith("/api/") ? url.pathname.slice(4) : "";
+
+  if (apiPath === "/tenant/resolve") {
     const hostname = (url.searchParams.get("hostname") ?? "").toLowerCase();
     const tenantId = tenantHosts.get(hostname);
     if (!tenantId) {
@@ -208,7 +212,7 @@ const server = createServer((request, response) => {
     return;
   }
 
-  if (url.pathname === "/website/site") {
+  if (apiPath === "/website/site") {
     const tenantId = request.headers["x-jcp-tenant-id"];
     if (typeof tenantId !== "string") {
       sendJson(response, 400, { message: "Tenant header required" });
@@ -230,7 +234,7 @@ const server = createServer((request, response) => {
     return;
   }
 
-  if (url.pathname === "/directory/temples") {
+  if (apiPath === "/directory/temples") {
     sendJson(response, 200, publicTemples);
     return;
   }
