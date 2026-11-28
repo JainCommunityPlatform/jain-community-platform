@@ -91,6 +91,7 @@ function createSiteConfig(tenantId, name, slug, includeContact = true) {
 }
 
 const invalidContactSite = createSiteConfig("tenant-invalid", "Invalid Contact", "invalid");
+invalidContactSite.seva.items[0].target = "/\\evil.example/path";
 invalidContactSite.contact = {
   phone: "call us",
   whatsapp: "javascript:alert(1)",
