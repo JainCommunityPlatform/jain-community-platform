@@ -46,6 +46,9 @@ test("shows tenant-scoped active campaigns without exposing payment actions", as
 });
 
 test("renders tenant-configured darshan details and hides the route without published information", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "सभी जानकारी देखें" })).toHaveAttribute("href", "/darshan");
+
   const response = await page.goto("/darshan");
   expect(response?.status()).toBe(200);
   await expect(page.getByRole("heading", { name: "दर्शन एवं मंदिर समय", level: 1 })).toBeVisible();
