@@ -357,7 +357,7 @@ export function getPublicContactDetails(
 ): PublicContactDetails {
   if (!contact) return {};
 
-  const addressCandidate = contact.address?.trim();
+  const addressCandidate = typeof contact.address === "string" ? contact.address.trim() : "";
   const address = addressCandidate &&
     addressCandidate.length <= 500 &&
     !/[\u0000-\u001f\u007f]/.test(addressCandidate)
@@ -366,22 +366,22 @@ export function getPublicContactDetails(
 
   // Only remove conventional phone-number separators. Do not turn arbitrary
   // text such as "call 1234567890" into a public phone action.
-  const phoneCandidate = contact.phone?.trim() ?? "";
+  const phoneCandidate = typeof contact.phone === "string" ? contact.phone.trim() : "";
   const compactPhone = phoneCandidate.replace(/[\s().-]/g, "");
   const phone = /^\+?\d{7,15}$/.test(compactPhone) ? compactPhone : undefined;
 
-  const whatsappCandidate = contact.whatsapp?.trim() ?? "";
+  const whatsappCandidate = typeof contact.whatsapp === "string" ? contact.whatsapp.trim() : "";
   const compactWhatsapp = whatsappCandidate.replace(/[\s().-]/g, "");
   const whatsapp = /^\+?\d{8,15}$/.test(compactWhatsapp)
     ? compactWhatsapp.replace(/^\+/, "")
     : undefined;
 
-  const emailCandidate = contact.email?.trim() ?? "";
+  const emailCandidate = typeof contact.email === "string" ? contact.email.trim() : "";
   const email = emailCandidate.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailCandidate)
     ? emailCandidate
     : undefined;
 
-  const mapCandidate = contact.mapUrl?.trim() ?? "";
+  const mapCandidate = typeof contact.mapUrl === "string" ? contact.mapUrl.trim() : "";
   let mapUrl: string | undefined;
   if (!/[\\\u0000-\u001f\u007f]/.test(mapCandidate)) {
     try {
