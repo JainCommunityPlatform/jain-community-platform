@@ -90,6 +90,49 @@ void main() {
       expect(report.missingCount, greaterThan(0));
     });
 
+    test('uses gallery title fallback and requires complete public content', () {
+      final report = analyzeWebsiteReadiness({
+        'header': {'languages': ['हिंदी']},
+        'quickInfo': [
+          {'type': 'timings', 'title': '', 'value': ''},
+        ],
+        'events': {
+          'enabled': true,
+          'items': [
+            {'title': 'Missing stable ID'},
+          ],
+        },
+        'gallery': {
+          'enabled': true,
+          'items': [
+            {
+              'id': 'photo-1',
+              'imageUrl': 'https://media.example.test/temple.jpg',
+              'title': 'Temple courtyard',
+            },
+          ],
+        },
+        'seva': {
+          'enabled': true,
+          'items': [
+            {'label': 'Missing stable ID'},
+          ],
+        },
+      });
+
+      WebsiteReadinessItem item(String title) =>
+          report.items.singleWhere((entry) => entry.title == title);
+
+      expect(item('Darshan timings').status, WebsiteReadinessStatus.missing);
+      expect(item('Hindi language').status, WebsiteReadinessStatus.configured);
+      expect(item('Published events').status, WebsiteReadinessStatus.missing);
+      expect(
+        item('Gallery alternative text').status,
+        WebsiteReadinessStatus.configured,
+      );
+      expect(item('Seva opportunities').status, WebsiteReadinessStatus.missing);
+    });
+
     test('does not treat non-HTTPS media and map URLs as configured', () {
       final report = analyzeWebsiteReadiness({
         'hero': {'title': 'Temple', 'imageUrl': 'http://images.example.test/hero.jpg'},
