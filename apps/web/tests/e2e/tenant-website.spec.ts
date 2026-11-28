@@ -45,6 +45,21 @@ test("shows tenant-scoped active campaigns without exposing payment actions", as
   expect(emptyCampaigns?.status()).toBe(404);
 });
 
+test("renders tenant-configured darshan details and hides the route without published information", async ({ page }) => {
+  const response = await page.goto("/darshan");
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole("heading", { name: "दर्शन एवं मंदिर समय", level: 1 })).toBeVisible();
+  await expect(page.getByText("Fixture-only timing")).toBeVisible();
+
+  const mobileNavigation = page.getByRole("navigation", { name: "मुख्य मोबाइल नेविगेशन" });
+  const darshanLink = mobileNavigation.getByRole("link", { name: "दर्शन" });
+  await expect(darshanLink).toHaveAttribute("href", "/darshan");
+  await expect(darshanLink).toHaveAttribute("aria-current", "page");
+
+  const betaDarshan = await page.request.get("http://tenant-b.localhost:3000/darshan");
+  expect(betaDarshan.status()).toBe(404);
+});
+
 test("renders tenant-configured gallery and seva routes", async ({ page }) => {
   await page.goto("/gallery");
   await expect(page.getByRole("heading", { name: "Alpha Gallery", level: 1 })).toBeVisible();
@@ -109,6 +124,7 @@ test("generates tenant-specific metadata, sitemap and robots routes", async ({ p
   const alphaXml = await alphaSitemap.text();
   expect(alphaXml).toContain("/events/alpha-event");
   expect(alphaXml).toContain("/contact");
+  expect(alphaXml).toContain("/darshan");
   expect(alphaXml).not.toContain("beta-event");
 
   const betaSitemap = await page.request.get("http://tenant-b.localhost:3000/sitemap.xml");
@@ -116,11 +132,14 @@ test("generates tenant-specific metadata, sitemap and robots routes", async ({ p
   const betaXml = await betaSitemap.text();
   expect(betaXml).toContain("/events/beta-event");
   expect(betaXml).toContain("/contact");
+  expect(betaXml).not.toContain("/darshan");
   expect(betaXml).not.toContain("alpha-event");
 
   const emptySitemap = await page.request.get("http://tenant-empty.localhost:3000/sitemap.xml");
   expect(emptySitemap.ok()).toBeTruthy();
-  expect(await emptySitemap.text()).not.toContain("/contact");
+  const emptyXml = await emptySitemap.text();
+  expect(emptyXml).not.toContain("/contact");
+  expect(emptyXml).not.toContain("/darshan");
 
   const robots = await page.request.get("http://tenant-a.localhost:3000/robots.txt");
   expect(robots.ok()).toBeTruthy();
