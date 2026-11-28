@@ -117,9 +117,9 @@ export function defaultWebsiteConfig(tenantId: string, name: string): WebsiteSit
     header: {
       navItems: [
         { label: 'Home', target: '/' },
-        { label: 'मंदिर', target: '#temple' },
+        { label: 'मंदिर', target: '#about' },
         { label: 'कार्यक्रम', target: '#events' },
-        { label: 'गैलरी', target: '#gallery' },
+        { label: 'गैलरी', target: '/gallery' },
         { label: 'सेवा', target: '#seva' },
         { label: 'संपर्क', target: '#contact' },
       ],
@@ -139,7 +139,7 @@ export function defaultWebsiteConfig(tenantId: string, name: string): WebsiteSit
       title: 'मंदिर परिचय',
       body: 'मंदिर के इतिहास, आराध्य देव और समुदाय के बारे में जानकारी यहां प्रकाशित करें।',
       ctaLabel: 'मंदिर के बारे में',
-      ctaTarget: '#temple',
+      ctaTarget: '#about',
     },
     templeDirectory: {
       enabled: true,
