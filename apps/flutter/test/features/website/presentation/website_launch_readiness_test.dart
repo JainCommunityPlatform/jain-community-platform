@@ -136,8 +136,8 @@ void main() {
     test('rejects credentialed, backslash and control-character HTTPS URLs', () {
       const invalidUrls = <String>[
         'https://user:password@media.example.test/hero.jpg',
-        r'https:\\media.example.test\\hero.jpg',
-        'https://media.example.test/hero\\u0000.jpg',
+        r'https:\media.example.test\hero.jpg',
+        'https://media.example.test/hero\u0000.jpg',
       ];
 
       for (final invalidUrl in invalidUrls) {
