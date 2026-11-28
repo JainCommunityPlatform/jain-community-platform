@@ -430,7 +430,7 @@ async function runCli() {
       ", events " + moduleSummary(audit.events) +
       ", gallery " + moduleSummary(audit.gallery) +
       ", seva " + moduleSummary(audit.seva) +
-      ", darshan " + (audit.darshan.available ? "available (" + audit.darshan.count + ")" : "not configured") +
+      ", darshan " + (audit.darshan.available ? "available (" + audit.darshan.count + ", " + audit.darshan.timingCount + " timing cards)" : "not configured") +
       ", active campaigns " + audit.campaigns.activeCount + (audit.campaigns.available ? "" : " (unavailable)") +
       ", gallery alt gaps " + audit.gallery.missingAltCount +
       ", valid contact fields " + audit.contactFields.length +
