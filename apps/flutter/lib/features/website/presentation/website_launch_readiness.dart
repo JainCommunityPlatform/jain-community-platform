@@ -72,7 +72,7 @@ WebsiteReadinessReport analyzeWebsiteReadiness(
       .where((item) => _hasText(item['label']))
       .length;
   final missingAltCount = galleryItems
-      .where((item) => _isHttps(item['imageUrl']) && !_hasText(item['alt']))
+      .where((item) => !_isHttps(item['imageUrl']) || !_hasText(item['alt']))
       .length;
   final contactMethods = ['phone', 'whatsapp', 'email']
       .where((key) => _hasText(contact[key]))
@@ -144,7 +144,7 @@ WebsiteReadinessReport analyzeWebsiteReadiness(
           : missingAltCount == 0
               ? 'Every configured gallery image has alternative text.'
               : '$missingAltCount gallery image(s) need descriptive alternative text.',
-      status: galleryItems.isNotEmpty && missingAltCount == 0
+      status: publishedGalleryCount > 0 && missingAltCount == 0
           ? WebsiteReadinessStatus.configured
           : WebsiteReadinessStatus.missing,
     ),
@@ -172,10 +172,14 @@ WebsiteReadinessReport analyzeWebsiteReadiness(
       title: 'Map link',
       detail: _isHttps(contact['mapUrl'])
           ? 'An HTTPS map link is configured; verify that it points to the correct temple entrance.'
-          : 'No HTTPS map link is configured. Add one if a verified map location is available.',
+          : _hasText(contact['mapUrl'])
+              ? 'The map URL is not a valid HTTPS link; replace it with a verified map location.'
+              : 'No map link is configured. Add one if a verified map location is available.',
       status: _isHttps(contact['mapUrl'])
           ? WebsiteReadinessStatus.review
-          : WebsiteReadinessStatus.missing,
+          : _hasText(contact['mapUrl'])
+              ? WebsiteReadinessStatus.missing
+              : WebsiteReadinessStatus.review,
     ),
     WebsiteReadinessItem(
       title: 'Hindi language',
