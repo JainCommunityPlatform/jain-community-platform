@@ -257,7 +257,7 @@ export default async function HomePage() {
         {contactPageAvailable ? <Link className="footer-contact-page-link" href="/contact">सभी संपर्क विवरण देखें <span aria-hidden="true">↗</span></Link> : null}
         <small className="copyright">© {new Date().getFullYear()} {config?.hero.title ?? "जैन मंदिर"} · JCP</small>
       </footer>
-      <MobileBottomNav config={config} active="home" />
+      <MobileBottomNav config={config} active="home" locale={locale} />
     </main>
     </>
   );
