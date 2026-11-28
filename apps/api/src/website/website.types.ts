@@ -119,7 +119,6 @@ export function defaultWebsiteConfig(tenantId: string, name: string): WebsiteSit
         { label: 'Home', target: '/' },
         { label: 'मंदिर', target: '#temple' },
         { label: 'कार्यक्रम', target: '#events' },
-        { label: 'दर्शन', target: '#darshan' },
         { label: 'गैलरी', target: '#gallery' },
         { label: 'सेवा', target: '#seva' },
         { label: 'संपर्क', target: '#contact' },
@@ -131,8 +130,8 @@ export function defaultWebsiteConfig(tenantId: string, name: string): WebsiteSit
       title: name,
       subtitle: 'शांति, श्रद्धा और सेवा का संगम',
       description: 'अपने मंदिर की जानकारी, दर्शन, कार्यक्रम और सेवा एक ही स्थान पर पाएं।',
-      ctaLabel: 'आज के दर्शन',
-      ctaTarget: '#darshan',
+      ctaLabel: 'मंदिर के बारे में',
+      ctaTarget: '#about',
     },
     // Tenant-specific timings, announcements and location details must be published by an administrator.
     quickInfo: [],
