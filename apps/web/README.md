@@ -86,3 +86,6 @@ These routes resolve the incoming hostname server-side and use the existing tena
 
 
 Unknown or mismatched tenant hostnames render a tenant-neutral 404 page. The not-found message body intentionally avoids tenant-specific branding, contact details or published content. A homepage recovery link appears only after the current tenant hostname resolves successfully.
+
+
+All public routes, including the tenant-neutral 404 page, expose a keyboard-visible skip-to-content link before repeated site navigation.

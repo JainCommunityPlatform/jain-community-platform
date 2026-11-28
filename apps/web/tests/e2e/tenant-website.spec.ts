@@ -134,3 +134,19 @@ test("filters invalid contact actions on the seva page", async ({ page }) => {
   await expect(actions.locator('a[href^="javascript:"]')).toHaveCount(0);
   await expect(actions.getByRole("link", { name: /संपर्क विवरण/ })).toHaveAttribute("href", "/#contact");
 });
+
+
+test("provides a keyboard skip link on every public route", async ({ page }) => {
+  const routes = ["/", "/events", "/events/alpha-event", "/gallery", "/seva", "/contact"];
+
+  for (const route of routes) {
+    await page.goto(route);
+    await page.keyboard.press("Tab");
+    const skipLink = page.getByRole("link", { name: "मुख्य सामग्री पर जाएँ" });
+    await expect(skipLink).toBeFocused();
+    await expect(skipLink).toHaveAttribute("href", "#main-content");
+  }
+
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#main-content")).toBeFocused();
+});

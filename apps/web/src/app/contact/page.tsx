@@ -40,7 +40,9 @@ export default async function ContactPage() {
   } as CSSProperties);
 
   return (
-    <main className="contact-page" style={tenantTheme}>
+    <>
+      <a className="skip-link" href="#main-content">मुख्य सामग्री पर जाएँ</a>
+      <main className="contact-page" style={tenantTheme}>
       <header className="events-page-header">
         <Link className="brand" href="/" aria-label="मंदिर होम">
           {config.header.logoUrl?.startsWith("https://")
@@ -54,7 +56,7 @@ export default async function ContactPage() {
         <Link className="event-back-link" href="/">मुख्य पृष्ठ पर लौटें <span aria-hidden="true">↗</span></Link>
       </header>
 
-      <section className="contact-page-content" aria-labelledby="contact-page-title">
+      <section className="contact-page-content" id="main-content" tabIndex={-1} aria-labelledby="contact-page-title">
         <p className="section-kicker">मंदिर से जुड़ें</p>
         <h1 id="contact-page-title">संपर्क करें</h1>
         <p className="contact-page-intro">
@@ -98,5 +100,6 @@ export default async function ContactPage() {
       </section>
       <MobileBottomNav config={config} active="contact" />
     </main>
+    </>
   );
 }
