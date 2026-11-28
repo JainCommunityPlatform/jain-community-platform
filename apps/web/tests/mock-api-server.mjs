@@ -196,6 +196,7 @@ disabledModulesSite.hero.ctaTarget = "#events";
 
 const unavailableLinksSite = createSiteConfig("tenant-unavailable-links", "Unavailable Links", "unavailable", false);
 unavailableLinksSite.templeDirectory.enabled = false;
+unavailableLinksSite.seva.enabled = false;
 unavailableLinksSite.quickInfo = [];
 unavailableLinksSite.header.navItems.push(
   { label: "Temple directory", target: "#temples" },

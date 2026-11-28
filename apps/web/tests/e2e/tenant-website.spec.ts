@@ -19,6 +19,8 @@ test("hides disabled module links and redirects disabled hero targets to temple 
   await expect(navigation.getByRole("link", { name: "Events" })).toHaveCount(0);
   await expect(navigation.getByRole("link", { name: "Seva" })).toHaveCount(0);
 
+  await expect(page.locator(".header-cta")).toHaveAttribute("href", "/contact");
+  await expect(page.locator(".header-cta")).toContainText("संपर्क करें");
   await expect(page.locator(".hero-actions .button-primary")).toHaveAttribute("href", "#about");
   await expect(page.locator(".hero-actions .button-quiet")).toHaveCount(0);
   await expect(page.locator('.quick-links a[href="#events"]')).toHaveCount(0);
@@ -44,6 +46,7 @@ test("filters stale navigation targets when optional public modules are unavaila
     await expect(navigation.getByRole("link", { name: label })).toHaveCount(0);
   }
   await expect(navigation.getByRole("link", { name: "Contact anchor" })).toHaveAttribute("href", "#contact");
+  await expect(page.locator(".header-cta")).toHaveCount(0);
   await expect(page.locator("#temples")).toHaveCount(0);
 
   const contactResponse = await page.request.get("http://tenant-unavailable-links.localhost:3000/contact");
