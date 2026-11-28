@@ -62,9 +62,11 @@ locale or translated field has not been supplied. The editor publishes these
 overrides through the existing tenant-scoped website update endpoint; no
 Firestore migration is required.
 
-The current increment provides authoring and persistence. Public-site locale
-selection and localized rendering are a separate rollout step and must not be
-advertised as available until that UI and its browser tests are merged.
+Public-site locale selection and localized rendering are implemented in
+[PR #311](https://github.com/JainCommunityPlatform/jain-community-platform/pull/311).
+The Flutter editor in this increment completes the tenant-admin authoring side.
+The public site validates the host-only locale preference against the current
+tenant's enabled locales and keeps canonical URLs tenant-host based.
 
 ## Deployment requirements
 
