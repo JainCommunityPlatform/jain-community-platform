@@ -26,7 +26,7 @@ test("resolves a verified hostname and reads the matching tenant website", async
     header: { languages: ["hi", "mr"] },
     hero: { title: "Bade Baba Kharadi", imageUrl: "https://images.example/hero.jpg" },
     quickInfo: [
-      { type: "darshan", title: "Darshan", value: "Published tenant schedule" },
+      { type: "timings", title: "Darshan", value: "Published tenant schedule" },
       { type: "event", title: "Program", value: "Published tenant program" },
     ],
     about: { title: "About", body: "Temple information" },
@@ -59,7 +59,7 @@ test("resolves a verified hostname and reads the matching tenant website", async
       readinessStatus: "ready",
       aboutConfigured: true,
       heroImageConfigured: true,
-      darshan: { available: true, count: 2, missingContentCount: 0, invalidActionCount: 0 },
+      darshan: { available: true, count: 2, timingCount: 1, missingContentCount: 0, invalidActionCount: 0 },
       events: { enabled: true, count: 1, missingTitleCount: 0, invalidImageCount: 0, invalidCtaCount: 0 },
       gallery: { enabled: true, count: 1, missingAltCount: 0, invalidImageCount: 0 },
       seva: { enabled: true, count: 1, missingLabelCount: 0, invalidTargetCount: 0 },
@@ -94,7 +94,7 @@ test("reports darshan entries and active campaigns without exposing campaign val
       jsonResponse({
         tenantId: "tenant-1",
         hero: { title: "Temple" },
-        quickInfo: [{ title: "Darshan", value: "Tenant-authored schedule" }],
+        quickInfo: [{ type: "timings", title: "Darshan", value: "Tenant-authored schedule" }],
       }),
       jsonResponse([
         { id: "active-1", name: "Renovation", status: "ACTIVE" },
@@ -104,7 +104,7 @@ test("reports darshan entries and active campaigns without exposing campaign val
     ]),
   });
 
-  assert.deepEqual(result.contentAudit.darshan, { available: true, count: 1, missingContentCount: 0, invalidActionCount: 0 });
+  assert.deepEqual(result.contentAudit.darshan, { available: true, count: 1, timingCount: 1, missingContentCount: 0, invalidActionCount: 0 });
   assert.deepEqual(result.contentAudit.campaigns, { available: true, activeCount: 1 });
 });
 
@@ -160,6 +160,7 @@ test("does not warn about disabled empty modules", () => {
     gallery: { enabled: false, items: [] },
     seva: { enabled: false, items: [] },
     contact: { address: "Pune" },
+    quickInfo: [{ type: "timings", title: "Darshan", value: "Confirmed temple timings" }],
   });
 
   assert.deepEqual(audit.warnings, []);
@@ -209,7 +210,7 @@ test("flags malformed tenant content without exposing field values", () => {
   assert.deepEqual(audit.events, { enabled: true, count: 1, missingTitleCount: 1, invalidImageCount: 1, invalidCtaCount: 1 });
   assert.deepEqual(audit.gallery, { enabled: true, count: 1, missingAltCount: 1, invalidImageCount: 1 });
   assert.deepEqual(audit.seva, { enabled: true, count: 1, missingLabelCount: 1, invalidTargetCount: 1 });
-  assert.deepEqual(audit.darshan, { available: true, count: 1, missingContentCount: 1, invalidActionCount: 1 });
+  assert.deepEqual(audit.darshan, { available: true, count: 1, timingCount: 0, missingContentCount: 1, invalidActionCount: 1 });
   assert.ok(audit.warnings.some((warning) => warning.includes("unsupported tenant language")));
   assert.ok(audit.warnings.some((warning) => warning.includes("Invalid public contact field")));
   const warningText = audit.warnings.join(" ");
