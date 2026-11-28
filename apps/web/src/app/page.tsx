@@ -37,12 +37,19 @@ export default async function HomePage() {
   const configuredNavigation = config?.header.navItems.length
     ? config.header.navItems
     : fallbackNavigation;
+  const visibleNavigation = configuredNavigation.filter((item) => {
+    if (item.target === "#events" || item.target === "/events") return config?.events.enabled ?? true;
+    if (item.target === "#gallery" || item.target === "/gallery") return config?.gallery.enabled ?? true;
+    if (item.target === "#seva" || item.target === "/seva") return config?.seva.enabled ?? true;
+    if (item.target === "#darshan") return Boolean(config?.quickInfo.length);
+    return true;
+  });
   const navigation = [
-    ...configuredNavigation,
-    ...(config?.quickInfo.length && !configuredNavigation.some((item) => item.target === "#darshan")
+    ...visibleNavigation,
+    ...(config?.quickInfo.length && !visibleNavigation.some((item) => item.target === "#darshan")
       ? [{ label: "दर्शन", target: "#darshan" }]
       : []),
-    ...(config?.templeDirectory.enabled && !configuredNavigation.some((item) => item.target === "#temples")
+    ...(config?.templeDirectory.enabled && !visibleNavigation.some((item) => item.target === "#temples")
       ? [{ label: "मंदिर खोजें", target: "#temples" }]
       : []),
   ];
