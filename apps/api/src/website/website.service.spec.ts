@@ -191,6 +191,10 @@ describe('WebsiteService', () => {
       localizedContent: { es: { hero: { title: 'Templo' } } } as never,
     })).rejects.toThrow('Unsupported website locale: es');
 
+    await expect(service.updateCurrent({
+      localizedContent: { en: { events: { items: [{ title: 'Invalid array shape' }] } } } as never,
+    })).rejects.toThrow('Localized website events items for en must be an object');
+
     const eventOverrides = Object.fromEntries(
       Array.from({ length: 21 }, (_, index) => [`event-${index}`, { title: 'Localized event' }]),
     );
