@@ -163,10 +163,13 @@ alphaSite.localizedContent = {
   },
 };
 
+const emptySite = createSiteConfig("tenant-empty", "Empty", "empty", false);
+delete emptySite.quickInfo;
+
 const sites = new Map([
   ["tenant-alpha", alphaSite],
   ["tenant-beta", createSiteConfig("tenant-beta", "Beta", "beta")],
-  ["tenant-empty", createSiteConfig("tenant-empty", "Empty", "empty", false)],
+  ["tenant-empty", emptySite],
   ["tenant-invalid", invalidContactSite],
 ]);
 
