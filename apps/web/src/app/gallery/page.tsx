@@ -3,14 +3,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { getPublicPageCopy } from "@/lib/public-page-copy";
 import { getOpenGraphLocale, getWebsitePageData } from "@/lib/website";
 import { MobileBottomNav } from "../mobile-bottom-nav";
 import { WebsiteLanguageSelector } from "../website-language-selector";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { config, locale } = await getWebsitePageData();
-  const title = config?.gallery.title ?? "मंदिर गैलरी";
-  const description = "मंदिर और समाज की प्रकाशित तस्वीरों का संग्रह।";
+  const copy = getPublicPageCopy(locale);
+  const title = config?.gallery.title ?? copy.galleryTitleFallback;
+  const description = copy.galleryIntro;
   const imageUrl = config?.gallery.items.find((item) => item.imageUrl.startsWith("https://"))?.imageUrl;
 
   return {
@@ -29,6 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function GalleryPage() {
   const { config, apiConfigured, locale, availableLocales } = await getWebsitePageData();
+  const copy = getPublicPageCopy(locale);
   if (apiConfigured && !config) notFound();
   if (config && !config.gallery.enabled) notFound();
 
@@ -43,10 +46,10 @@ export default async function GalleryPage() {
 
   return (
     <>
-      <a className="skip-link" href="#main-content">मुख्य सामग्री पर जाएँ</a>
+      <a className="skip-link" href="#main-content">{copy.skipToMain}</a>
       <main className="gallery-page" style={tenantTheme}>
       <header className="events-page-header">
-        <Link className="brand" href="/" aria-label="मंदिर होम">
+        <Link className="brand" href="/" aria-label={copy.homeAria}>
           {config?.header.logoUrl?.startsWith("https://")
             ? <img className="tenant-logo" src={config.header.logoUrl} alt="" />
             : <span className="brand-mark" aria-hidden="true">ॐ</span>}
@@ -57,17 +60,17 @@ export default async function GalleryPage() {
         </Link>
         <div className="events-page-actions">
           <WebsiteLanguageSelector locales={availableLocales} activeLocale={locale} />
-          <Link className="event-back-link" href="/">मुख्य पृष्ठ पर लौटें <span aria-hidden="true">↗</span></Link>
+          <Link className="event-back-link" href="/">{copy.backHome} <span aria-hidden="true">↗</span></Link>
         </div>
       </header>
 
       <section className="gallery-page-content" id="main-content" tabIndex={-1} aria-labelledby="gallery-page-title">
-        <p className="section-kicker">दर्शन और स्मृतियाँ</p>
-        <h1 id="gallery-page-title">{config?.gallery.title ?? "मंदिर गैलरी"}</h1>
-        <p className="gallery-page-intro">मंदिर, धार्मिक आयोजनों और समाज की गतिविधियों की झलकियाँ।</p>
+        <p className="section-kicker">{copy.galleryEyebrow}</p>
+        <h1 id="gallery-page-title">{config?.gallery.title ?? copy.galleryTitleFallback}</h1>
+        <p className="gallery-page-intro">{copy.galleryIntro}</p>
         {items.length ? (
           <>
-            <p className="gallery-image-count">{items.length} तस्वीरें</p>
+            <p className="gallery-image-count">{copy.photoCount(items.length)}</p>
             <div className="gallery-grid gallery-page-grid">
               {items.map((item) => (
                 <figure key={item.id}>
@@ -79,10 +82,10 @@ export default async function GalleryPage() {
             </div>
           </>
         ) : (
-          <p className="gallery-page-empty">अभी कोई तस्वीर प्रकाशित नहीं है। कृपया कुछ समय बाद फिर देखें।</p>
+          <p className="gallery-page-empty">{copy.noPhotos}</p>
         )}
       </section>
-      <MobileBottomNav config={config} active="gallery" />
+      <MobileBottomNav config={config} active="gallery" locale={locale} />
     </main>
     </>
   );
