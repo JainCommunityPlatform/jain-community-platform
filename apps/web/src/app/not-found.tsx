@@ -15,12 +15,11 @@ export default async function NotFound() {
         <p className="not-found-code">{copy.notFoundCode}</p>
         <h1 id="not-found-title">{copy.notFoundTitle}</h1>
         <p>
-          इस पते पर कोई प्रकाशित जानकारी नहीं मिली। कृपया पता जाँचें या मंदिर के
-          व्यवस्थापक से सही वेबसाइट लिंक प्राप्त करें।
+          {copy.notFoundDescription}
         </p>
         {config ? (
           <Link className="button-primary" href="/">
-            मुख्य पृष्ठ पर लौटें <span aria-hidden="true">↗</span>
+            {copy.returnHome} <span aria-hidden="true">↗</span>
           </Link>
         ) : null}
       </section>
