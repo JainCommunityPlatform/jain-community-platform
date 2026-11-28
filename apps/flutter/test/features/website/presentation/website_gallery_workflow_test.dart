@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
@@ -570,15 +571,18 @@ void main() {
     final repository = RecordingWebsiteRepository(site)
       ..uploadUrl = 'https://user:password@cdn.example.test/hero.jpg';
 
+    final imageBytes = base64Decode(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGP4DwQACfsD/fteaysAAAAASUVORK5CYII=',
+    );
     await tester.pumpWidget(MaterialApp(
       home: WebsiteEditorPage(
         repository: repository,
         tenantName: 'Bade Baba Kharadi',
         imagePicker: () async => FilePickerResult([
           PlatformFile(
-            name: 'hero.jpg',
-            size: 4,
-            bytes: Uint8List.fromList([1, 2, 3, 4]),
+            name: 'hero.png',
+            size: imageBytes.length,
+            bytes: imageBytes,
           ),
         ]),
       ),
