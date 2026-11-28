@@ -53,6 +53,8 @@ Optionally set `JCP_EXPECTED_TENANT_ID` when the expected tenant ID is known. Th
 
 The preflight is read-only: it does not create or update tenant records, change DNS, publish content or deploy the Worker. HTTP API URLs are accepted only for localhost development; remote API endpoints must use HTTPS. Its deterministic tests run in CI with `npm run test:preflight`.
 
+A maintainer can also run the **Website Tenant Runtime Preflight** GitHub Actions workflow manually. Select the verified tenant hostname and, optionally, the expected tenant ID. Configure `JCP_API_BASE_URL` as a repository secret or variable; optionally configure `JCP_EXPECTED_TENANT_ID` as a repository variable. The workflow runs the same unit tests and read-only preflight, and it does not change DNS, Firestore, Cloudflare configuration or deployment state.
+
 ## Cloudflare development and deployment
 
 The app is configured for Cloudflare Workers using `@opennextjs/cloudflare`. OpenNext adapts the existing Next.js application for the Workers runtime; do not use a static export because tenant resolution depends on the incoming request hostname and server-side API calls.

@@ -1,0 +1,57 @@
+name: Website Tenant Runtime Preflight
+
+on:
+  workflow_dispatch:
+    inputs:
+      tenant_hostname:
+        description: "Verified tenant hostname to inspect (for example, badebabakharadi.com)"
+        required: true
+        type: string
+      expected_tenant_id:
+        description: "Optional tenant ID to assert against the hostname resolution result"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-tenant-preflight-${{ github.ref }}-${{ inputs.tenant_hostname }}
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    name: Read-only tenant runtime and content preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/web
+    env:
+      JCP_API_BASE_URL: ${{ secrets.JCP_API_BASE_URL || vars.JCP_API_BASE_URL }}
+      JCP_TENANT_HOSTNAME: ${{ inputs.tenant_hostname }}
+      JCP_EXPECTED_TENANT_ID: ${{ inputs.expected_tenant_id || vars.JCP_EXPECTED_TENANT_ID }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Validate runtime configuration
+        shell: bash
+        run: |
+          if [[ -z "${JCP_API_BASE_URL:-}" ]]; then
+            echo "::error::Configure JCP_API_BASE_URL as a repository secret or variable before running this preflight."
+            exit 1
+          fi
+          if [[ -z "${JCP_TENANT_HOSTNAME:-}" ]]; then
+            echo "::error::Provide the tenant hostname through the workflow input."
+            exit 1
+          fi
+      - name: Install website dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run preflight unit tests
+        run: npm run test:preflight
+      - name: Verify the selected tenant runtime and content
+        run: npm run preflight:tenant
