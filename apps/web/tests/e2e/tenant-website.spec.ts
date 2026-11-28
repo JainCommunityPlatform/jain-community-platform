@@ -223,3 +223,17 @@ test("falls back to base tenant copy for enabled locales without translations", 
   await expect(page.getByRole("heading", { name: "Alpha Temple", level: 1 })).toBeVisible();
   await expect(page.getByText("Introduction for Alpha.")).toBeVisible();
 });
+
+test("rejects a locale preference that is not enabled for the current tenant", async ({ page }) => {
+  await page.context().addCookies([{
+    name: "jcp_locale",
+    value: "mr",
+    url: "http://tenant-b.localhost:3000",
+    sameSite: "Lax",
+  }]);
+
+  await page.goto("http://tenant-b.localhost:3000/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "hi");
+  await expect(page.getByRole("heading", { name: "Beta Temple", level: 1 })).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Website language" })).toHaveCount(0);
+});
