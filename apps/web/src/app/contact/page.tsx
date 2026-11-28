@@ -48,7 +48,7 @@ export default async function ContactPage() {
       <header className="events-page-header">
         <Link className="brand" href="/" aria-label="मंदिर होम">
           {config.header.logoUrl?.startsWith("https://")
-            ? <img className="tenant-logo" src={config.header.logoUrl} alt="" />
+            ? <TenantLogo src={config.header.logoUrl} />
             : <span className="brand-mark" aria-hidden="true">ॐ</span>}
           <span>
             <strong>{config.hero.title}</strong>
