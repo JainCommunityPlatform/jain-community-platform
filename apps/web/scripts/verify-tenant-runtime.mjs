@@ -25,13 +25,14 @@ function parseApiBaseUrl(value) {
     throw new Error("JCP_API_BASE_URL must use HTTPS (HTTP is allowed only for localhost).");
   }
 
-  const apiPath = url.pathname.replace(/\\/+$/, "");
+  let apiPath = url.pathname;
+  while (apiPath.endsWith("/")) apiPath = apiPath.slice(0, -1);
   if (!apiPath.endsWith("/api")) {
     throw new Error("JCP_API_BASE_URL must include the /api path prefix.");
   }
 
   url.pathname = apiPath;
-  return url.toString().replace(/\\/+$/, "");
+  return url.toString();
 }
 
 function normalizeTenantHostname(value) {
@@ -39,14 +40,19 @@ function normalizeTenantHostname(value) {
     throw new Error("JCP_TENANT_HOSTNAME is required.");
   }
 
-  const hostname = value.trim().toLowerCase().replace(/\\.$/, "");
-  if (/[\\s/:?#@*]/.test(hostname)) {
+  let hostname = value.trim().toLowerCase();
+  if (hostname.endsWith(".")) hostname = hostname.slice(0, -1);
+  const invalidCharacters = ["/", "\\", ":", "?", "#", "@", "*"];
+  if (
+    invalidCharacters.some((character) => hostname.includes(character)) ||
+    [...hostname].some((character) => character.trim().length === 0)
+  ) {
     throw new Error("JCP_TENANT_HOSTNAME must be a hostname only, without a scheme, path or wildcard.");
   }
 
   let parsed;
   try {
-    parsed = new URL(`https://${hostname}`);
+    parsed = new URL("https://" + hostname);
   } catch {
     throw new Error("JCP_TENANT_HOSTNAME is not a valid hostname.");
   }
@@ -62,7 +68,7 @@ async function readJson(response, label) {
   try {
     return await response.json();
   } catch {
-    throw new Error(`${label} returned invalid JSON.`);
+    throw new Error(label + " returned invalid JSON.");
   }
 }
 
@@ -86,21 +92,20 @@ export async function verifyTenantRuntime({
 
   let resolveResponse;
   try {
-    resolveResponse = await fetchImpl(
-      `${apiBase}/tenant/resolve?hostname=${encodeURIComponent(tenantHostname)}`,
-      {
-        method: "GET",
-        headers: { accept: "application/json" },
-        signal: AbortSignal.timeout(timeoutMs),
-      },
-    );
+    const resolveUrl =
+      apiBase + "/tenant/resolve?hostname=" + encodeURIComponent(tenantHostname);
+    resolveResponse = await fetchImpl(resolveUrl, {
+      method: "GET",
+      headers: { accept: "application/json" },
+      signal: AbortSignal.timeout(timeoutMs),
+    });
   } catch (error) {
-    throw new Error(`Tenant resolver request failed (${error?.name ?? "network error"}).`);
+    throw new Error("Tenant resolver request failed (" + (error?.name ?? "network error") + ").");
   }
 
   if (!resolveResponse.ok) {
     throw new Error(
-      `Tenant hostname is not resolvable or verified (HTTP ${resolveResponse.status}).`,
+      "Tenant hostname is not resolvable or verified (HTTP " + resolveResponse.status + ").",
     );
   }
 
@@ -110,13 +115,15 @@ export async function verifyTenantRuntime({
     throw new Error("Tenant resolver did not return a tenant ID.");
   }
 
-  if (expectedTenantId?.trim() && tenantId !== expectedTenantId.trim()) {
+  const expectedId =
+    typeof expectedTenantId === "string" ? expectedTenantId.trim() : "";
+  if (expectedId && tenantId !== expectedId) {
     throw new Error("Resolved tenant does not match JCP_EXPECTED_TENANT_ID.");
   }
 
   let siteResponse;
   try {
-    siteResponse = await fetchImpl(`${apiBase}/website/site`, {
+    siteResponse = await fetchImpl(apiBase + "/website/site", {
       method: "GET",
       headers: {
         accept: "application/json",
@@ -125,11 +132,13 @@ export async function verifyTenantRuntime({
       signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (error) {
-    throw new Error(`Tenant website request failed (${error?.name ?? "network error"}).`);
+    throw new Error("Tenant website request failed (" + (error?.name ?? "network error") + ").");
   }
 
   if (!siteResponse.ok) {
-    throw new Error(`Tenant website configuration request failed (HTTP ${siteResponse.status}).`);
+    throw new Error(
+      "Tenant website configuration request failed (HTTP " + siteResponse.status + ").",
+    );
   }
 
   const site = await readJson(siteResponse, "Tenant website endpoint");
@@ -155,9 +164,9 @@ async function runCli() {
       hostname: process.env.JCP_TENANT_HOSTNAME,
       expectedTenantId: process.env.JCP_EXPECTED_TENANT_ID,
     });
-    console.log(`Tenant runtime preflight passed for ${result.hostname}.`);
+    console.log("Tenant runtime preflight passed for " + result.hostname + ".");
   } catch (error) {
-    console.error(`Tenant runtime preflight failed: ${error.message}`);
+    console.error("Tenant runtime preflight failed: " + error.message);
     process.exitCode = 1;
   }
 }
