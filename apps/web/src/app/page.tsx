@@ -100,6 +100,10 @@ export default async function HomePage() {
     )
     ? configuredHeroTarget
     : "#about";
+  const headerCtaHref = sevaEnabled
+    ? safeHref(config?.seva.items[0]?.target) ?? "/seva"
+    : contactPageAvailable ? "/contact" : undefined;
+  const headerCtaLabel = sevaEnabled ? "सेवा से जुड़ें" : "संपर्क करें";
   const aboutTitle = config?.about.title ?? "जहाँ श्रद्धा मिलती है, समर्पण से।";
   const aboutBody = config?.about.body
     ?? "मंदिर की परंपरा, गतिविधियों, आयोजनों और सेवा के अवसरों के बारे में यहाँ जानकारी प्राप्त करें।";
@@ -144,7 +148,9 @@ export default async function HomePage() {
           })}
         </nav>
         <WebsiteLanguageSelector locales={availableLocales} activeLocale={locale} />
-        <a className="header-cta" href={config ? (config.seva.enabled ? safeHref(config.seva.items[0]?.target) ?? "/seva" : "#contact") : "#seva"}>सेवा से जुड़ें <span aria-hidden="true">↗</span></a>
+        {headerCtaHref ? (
+          <a className="header-cta" href={headerCtaHref}>{headerCtaLabel} <span aria-hidden="true">↗</span></a>
+        ) : null}
       </header>
 
       <section className="hero" id="main-content" tabIndex={-1}>
