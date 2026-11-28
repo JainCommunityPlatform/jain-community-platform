@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/routing/app_routes.dart';
 
 import '../data/website_repository.dart';
+import 'localized_website_content_editor.dart';
 
 class WebsiteEditorPage extends StatefulWidget {
   const WebsiteEditorPage({
@@ -25,6 +26,12 @@ class WebsiteEditorPage extends StatefulWidget {
 }
 
 class _WebsiteEditorPageState extends State<WebsiteEditorPage> {
+  static const _languageLocaleCodes = <String, String>{
+    'हिन्दी': 'hi',
+    'मराठी': 'mr',
+    'English': 'en',
+    'ગુજરાતી': 'gu',
+  };
   Map<String, dynamic>? _site;
   bool _loading = true;
   bool _saving = false;
@@ -289,6 +296,15 @@ class _WebsiteEditorPageState extends State<WebsiteEditorPage> {
     final value = _map(_site?[section])['items'];
     if (value is! List) return [];
     return value.whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList();
+  }
+
+  List<Map<String, dynamic>> _navItems() {
+    final value = _map(_site?['header'])['navItems'];
+    if (value is! List) return [];
+    return value
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList();
   }
 
   Future<Map<String, dynamic>?> _editItem({
@@ -703,6 +719,22 @@ class _WebsiteEditorPageState extends State<WebsiteEditorPage> {
               Text('यह configuration backend में tenant के लिए एक ही source of truth है। Public website और MyJinalay Android app दोनों इसी record को पढ़ते हैं।'),
               Text('कार्यक्रम, गैलरी, सेवा और quick-info cards भी इसी configuration में tenant-scoped हैं और अगले editor sections में इसी model को extend किया जा सकता है।'),
             ],
+          ),
+          LocalizedWebsiteContentEditor(
+            enabledLocales: _selectedLanguages
+                .map((language) => _languageLocaleCodes[language])
+                .whereType<String>()
+                .toList(),
+            initialContent: _map(_site?['localizedContent']),
+            navItems: _navItems(),
+            events: _items('events'),
+            gallery: _items('gallery'),
+            seva: _items('seva'),
+            onChanged: (content) {
+              // Keep the in-memory site payload current without rebuilding the
+              // whole editor on every keystroke. Save & Publish reads this map.
+              _site!['localizedContent'] = content;
+            },
           ),
           _TeamAccessSection(repository: widget.repository),
         ],
