@@ -61,6 +61,12 @@ test("renders tenant-configured darshan details and hides the route without publ
 
   const betaDarshan = await page.request.get("http://tenant-b.localhost:3000/darshan");
   expect(betaDarshan.status()).toBe(404);
+  const emptyDarshan = await page.request.get("http://tenant-empty.localhost:3000/darshan");
+  expect(emptyDarshan.status()).toBe(404);
+
+  await page.goto("http://tenant-empty.localhost:3000/");
+  const emptyNavigation = page.getByRole("navigation", { name: "मुख्य मोबाइल नेविगेशन" });
+  await expect(emptyNavigation.getByRole("link", { name: "दर्शन" })).toHaveCount(0);
 });
 
 test("renders tenant-configured gallery and seva routes", async ({ page }) => {
