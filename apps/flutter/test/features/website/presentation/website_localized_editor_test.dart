@@ -132,6 +132,23 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      final editorScrollableFinder = find
+          .ancestor(
+            of: translationsHeading,
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      Future<void> reveal(Finder finder) async {
+        final scrollable =
+            tester.state<ScrollableState>(editorScrollableFinder);
+        final position = scrollable.position;
+        final target = (position.pixels + tester.getRect(finder).top - 180)
+            .clamp(0.0, position.maxScrollExtent)
+            .toDouble();
+        position.jumpTo(target);
+        await tester.pumpAndSettle();
+      }
+
       final localeDropdown = find.byType(DropdownButtonFormField<String>);
       expect(localeDropdown, findsOneWidget);
       await tester.tap(localeDropdown);
@@ -152,20 +169,13 @@ void main() {
 
       final eventCardKey =
           const PageStorageKey<String>('localized.mr.events.event-1');
-      final editorScrollView = find.byType(Scrollable).first;
-      await tester.dragUntilVisible(
-        find.byKey(eventCardKey),
-        editorScrollView,
-        const Offset(0, -400),
-        maxIteration: 12,
-      );
-      await tester.pumpAndSettle();
+      await reveal(find.byKey(eventCardKey));
       await tester.tap(find.byKey(eventCardKey));
       await tester.pumpAndSettle();
 
       final eventTitleKey =
           const ValueKey<String>('localized.mr.events.title.event-1');
-      await tester.ensureVisible(find.byKey(eventTitleKey));
+      await reveal(find.byKey(eventTitleKey));
       await tester.enterText(
         find.byKey(eventTitleKey),
         'मराठी कार्यक्रम शीर्षक',
