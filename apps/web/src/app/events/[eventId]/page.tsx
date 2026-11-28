@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { getPublicPageCopy } from "@/lib/public-page-copy";
 import { getOpenGraphLocale, getWebsitePageData, safeHref } from "@/lib/website";
 import { MobileBottomNav } from "../../mobile-bottom-nav";
 import { WebsiteLanguageSelector } from "../../website-language-selector";
@@ -13,13 +14,14 @@ interface EventPageProps {
 
 export async function generateMetadata({ params }: EventPageProps): Promise<Metadata> {
   const [{ eventId }, { config, locale }] = await Promise.all([params, getWebsitePageData()]);
+  const copy = getPublicPageCopy(locale);
   const event = config?.events.enabled
     ? config.events.items.find((item) => item.id === eventId)
     : undefined;
 
   if (!event) return { title: "कार्यक्रम" };
 
-  const description = event.description ?? "मंदिर एवं समाज के प्रकाशित कार्यक्रम की जानकारी।";
+  const description = event.description ?? copy.eventFallbackDescription;
   const imageUrl = event.imageUrl?.startsWith("https://") ? event.imageUrl : undefined;
 
   return {
@@ -41,6 +43,7 @@ export default async function TenantEventPage({ params }: EventPageProps) {
     params,
     getWebsitePageData(),
   ]);
+  const copy = getPublicPageCopy(locale);
   if (apiConfigured && !config) notFound();
 
   const event = config?.events.enabled
@@ -60,10 +63,10 @@ export default async function TenantEventPage({ params }: EventPageProps) {
 
   return (
     <>
-      <a className="skip-link" href="#main-content">मुख्य सामग्री पर जाएँ</a>
+      <a className="skip-link" href="#main-content">{copy.skipToMain}</a>
       <main className="event-detail-page" style={tenantTheme}>
       <header className="events-page-header">
-        <Link className="brand" href="/" aria-label="मंदिर होम">
+        <Link className="brand" href="/" aria-label={copy.homeAria}>
           {config.header.logoUrl?.startsWith("https://")
             ? <img className="tenant-logo" src={config.header.logoUrl} alt="" />
             : <span className="brand-mark" aria-hidden="true">ॐ</span>}
@@ -74,15 +77,15 @@ export default async function TenantEventPage({ params }: EventPageProps) {
         </Link>
         <div className="events-page-actions">
           <WebsiteLanguageSelector locales={availableLocales} activeLocale={locale} />
-          <Link className="event-back-link" href="/events">सभी कार्यक्रम <span aria-hidden="true">↗</span></Link>
+          <Link className="event-back-link" href="/events">{copy.allEvents} <span aria-hidden="true">↗</span></Link>
         </div>
       </header>
 
       <article className="event-detail-content" id="main-content" tabIndex={-1} aria-labelledby="event-detail-title">
-        <nav className="event-breadcrumbs" aria-label="ब्रेडक्रम्ब">
-          <Link href="/">मुख्य पृष्ठ</Link>
+        <nav className="event-breadcrumbs" aria-label={copy.breadcrumbEvents}>
+          <Link href="/">{copy.breadcrumbHome}</Link>
           <span aria-hidden="true">/</span>
-          <Link href="/events">कार्यक्रम</Link>
+          <Link href="/events">{copy.breadcrumbEvents}</Link>
           <span aria-hidden="true">/</span>
           <span aria-current="page">{event.title}</span>
         </nav>
@@ -97,11 +100,11 @@ export default async function TenantEventPage({ params }: EventPageProps) {
         ) : null}
         {event.description ? <p className="event-detail-description">{event.description}</p> : null}
         <div className="event-detail-actions">
-          {ctaHref ? <a className="button-primary" href={ctaHref}>{event.ctaLabel ?? "कार्यक्रम से जुड़ें"} <span aria-hidden="true">↗</span></a> : null}
-          <Link className="button-quiet" href="/events">अन्य कार्यक्रम देखें <span aria-hidden="true">→</span></Link>
+          {ctaHref ? <a className="button-primary" href={ctaHref}>{event.ctaLabel ?? copy.eventCta} <span aria-hidden="true">↗</span></a> : null}
+          <Link className="button-quiet" href="/events">{copy.otherEvents} <span aria-hidden="true">→</span></Link>
         </div>
       </article>
-      <MobileBottomNav config={config} active="events" />
+      <MobileBottomNav config={config} active="events" locale={locale} />
     </main>
     </>
   );
