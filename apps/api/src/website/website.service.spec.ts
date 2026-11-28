@@ -293,6 +293,14 @@ describe('WebsiteService', () => {
     await expect(service.updateCurrent({
       localizedContent: { en: { team: { items: teamOverrides } } },
     })).rejects.toThrow('at most 20 team overrides');
+
+    await expect(service.updateCurrent({
+      localizedContent: { en: { team: { items: { 'member-1': { email: 'private@example.test' } } } },
+    })).rejects.toThrow('only approved profile fields');
+
+    await expect(service.updateCurrent({
+      localizedContent: { en: { team: { email: 'private@example.test' } } },
+    })).rejects.toThrow('only title and items');
   });
 
 });

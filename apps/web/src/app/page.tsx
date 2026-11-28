@@ -59,6 +59,13 @@ export default async function HomePage() {
       typeof member?.role === "string" && Boolean(member.role.trim()))
     : [];
   const teamTitle = config?.team?.title?.trim() || "मंदिर की टीम";
+  const teamKicker = locale === "en"
+    ? "Our temple community"
+    : locale === "mr"
+      ? "आपला मंदिर परिवार"
+      : locale === "gu"
+        ? "આપણું મંદિર પરિવાર"
+        : "हमारा मंदिर परिवार";
 
   const configuredNavigation = config?.header.navItems.length
     ? config.header.navItems
@@ -273,7 +280,7 @@ export default async function HomePage() {
       {teamItems.length ? (
         <section className="team-section section-wrap" id="team" aria-labelledby="team-heading">
           <div className="team-section-heading">
-            <p className="section-kicker">हमारा मंदिर परिवार <span aria-hidden="true">✳</span></p>
+            <p className="section-kicker">{teamKicker} <span aria-hidden="true">✳</span></p>
             <h2 id="team-heading">{teamTitle}</h2>
           </div>
           <div className="team-grid">

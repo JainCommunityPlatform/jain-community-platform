@@ -403,7 +403,7 @@ class _WebsiteEditorPageState extends State<WebsiteEditorPage> {
                     for (final field in fields) ...[
                       TextField(
                         controller: controllers[field],
-                        maxLines: field == 'description' || field == 'body' ? 4 : 1,
+                        maxLines: field == 'description' || field == 'body' || field == 'bio' ? 4 : 1,
                         decoration: InputDecoration(labelText: _label(field)),
                       ),
                       const SizedBox(height: 10),

@@ -214,7 +214,31 @@ function validateLocalizedContent(localizedContent: unknown): void {
     const events = isRecord(content.events) && isRecord(content.events.items) ? content.events.items : {};
     const gallery = isRecord(content.gallery) && isRecord(content.gallery.items) ? content.gallery.items : {};
     const seva = isRecord(content.seva) && isRecord(content.seva.items) ? content.seva.items : {};
-    const team = isRecord(content.team) && isRecord(content.team.items) ? content.team.items : {};
+    const teamSection = isRecord(content.team) ? content.team : {};
+    const allowedTeamSectionFields = new Set(['title', 'items']);
+    if (Object.keys(teamSection).some((field) => !allowedTeamSectionFields.has(field))) {
+      throw new BadRequestException('Localized public team sections may contain only title and items');
+    }
+    if (teamSection.title !== undefined &&
+        (typeof teamSection.title !== 'string' || teamSection.title.length > 80)) {
+      throw new BadRequestException('Localized public team titles must be text of at most 80 characters');
+    }
+    const team = isRecord(teamSection.items) ? teamSection.items : {};
+    const allowedLocalizedTeamFields = new Set(['name', 'role', 'bio', 'imageAlt']);
+    for (const [memberId, override] of Object.entries(team)) {
+      if (!memberId.trim() || memberId.length > 80 || !isRecord(override)) {
+        throw new BadRequestException('Localized public team overrides require a stable member ID and object value');
+      }
+      if (Object.keys(override).some((field) => !allowedLocalizedTeamFields.has(field))) {
+        throw new BadRequestException('Localized public team profiles may contain only approved profile fields');
+      }
+      for (const [field, limit] of [['name', 80], ['role', 80], ['bio', 500], ['imageAlt', 160]] as const) {
+        const value = override[field];
+        if (value !== undefined && (typeof value !== 'string' || value.length > limit)) {
+          throw new BadRequestException(`Localized public team ${field} must be text of at most ${limit} characters`);
+        }
+      }
+    }
     if (Object.keys(events).length > 20) {
       throw new BadRequestException(`Localized website ${locale} can have at most 20 event overrides`);
     }
@@ -313,7 +337,8 @@ function validateWebsiteConfig(config: WebsiteSiteConfig): void {
       throw new BadRequestException('Public team image alternative text must be at most 160 characters');
     }
     if (member.imageUrl !== undefined && member.imageUrl !== '') {
-      if (typeof member.imageUrl !== 'string' || !isSafePublicImageUrl(member.imageUrl)) {
+      if (typeof member.imageUrl !== 'string' || member.imageUrl.length > 2048 ||
+          !isSafePublicImageUrl(member.imageUrl)) {
         throw new BadRequestException('Public team images must use safe HTTPS URLs');
       }
       if (typeof member.imageAlt !== 'string' || !member.imageAlt.trim()) {
