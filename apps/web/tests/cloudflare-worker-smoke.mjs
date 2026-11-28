@@ -149,8 +149,16 @@ async function main() {
     await assertTenantPage("tenant-a.localhost", "/gallery", "Alpha Photo");
     await assertTenantPage("tenant-a.localhost", "/seva", "Volunteer with Alpha");
     await assertTenantPage("tenant-a.localhost", "/contact", "alpha@temple.example");
+    const alphaCampaigns = await assertTenantPage("tenant-a.localhost", "/campaigns", "Alpha Temple Renovation");
+    assert.ok(!alphaCampaigns.body.includes("Alpha Paused Campaign"));
+    assert.ok(!alphaCampaigns.body.includes("<form"));
+    assert.ok(!alphaCampaigns.body.includes("upi:"));
+
 
     const beta = await assertTenantPage("tenant-b.localhost", "/", "Beta Temple");
+    const betaCampaigns = await assertTenantPage("tenant-b.localhost", "/campaigns", "Beta Annakshetra");
+    assert.ok(!betaCampaigns.body.includes("Alpha Temple Renovation"));
+
     assert.ok(!beta.body.includes("Alpha Temple"), "tenant B must not render tenant A's hero");
 
     const localized = await get("tenant-a.localhost", "/", { cookie: "jcp_locale=mr" });
@@ -172,6 +180,7 @@ async function main() {
     assert.equal(sitemap.status, 200);
     const sitemapBody = await sitemap.text();
     assert.ok(sitemapBody.includes("http://tenant-a.localhost:8787/events/alpha-event"));
+    assert.ok(sitemapBody.includes("http://tenant-a.localhost:8787/campaigns"));
     assert.ok(!sitemapBody.includes("tenant-b.localhost"));
 
     const robots = await get("tenant-a.localhost", "/robots.txt");
