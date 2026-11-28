@@ -115,6 +115,11 @@ The API merges partial locale updates without replacing other locales or base co
 
 The public tenant website may display active campaign summaries from the existing `GET /api/giving/campaigns?hostname=<verified-host>` read contract. The shared API resolves the supplied request hostname through `TenantService`; the website must pass the current request hostname and must never use a caller-supplied tenant ID header to select campaign data. Unknown or unverified hostnames fail closed. The public page is informational only: it does not accept pledges, initiate payments, expose UPI actions or change payment settings. The campaigns route is discoverable in the sitemap only while active campaigns are returned.
 
+
+## Tenant content readiness audit
+
+The read-only `apps/web/scripts/verify-tenant-runtime.mjs` preflight checks whether configured public content is actually renderable before launch. In addition to tenant/hostname isolation, it validates HTTPS image URLs, supported locale aliases, public contact fields, event IDs/titles and optional links, gallery image URLs and alt text, seva labels/links, and darshan titles/values/actions. It reports counts and field names only; it never prints contact values or changes Firestore data. Missing or malformed optional content is reported as a non-blocking `needs-review` status so the runtime contract can still be verified safely. The audit does not create translations, event registrations, pledges or payment actions.
+
 ## Darshan and schedule route
 
 The public `/darshan` route is available only when a tenant has one or more configured `quickInfo` entries. It displays only those tenant-authored titles, values, optional secondary text and safe action links; it does not invent opening hours, darshan times or program details. The homepage provides a “view all” link, mobile navigation exposes the route only when configured data exists, and the tenant sitemap includes it under the same condition. Page interface labels are localized for Hindi, Marathi, English and Gujarati; tenant-provided operational facts remain unchanged unless the tenant supplies reviewed translations.

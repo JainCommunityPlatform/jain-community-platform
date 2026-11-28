@@ -26,13 +26,13 @@ test("resolves a verified hostname and reads the matching tenant website", async
     header: { languages: ["hi", "mr"] },
     hero: { title: "Bade Baba Kharadi", imageUrl: "https://images.example/hero.jpg" },
     quickInfo: [
-      { type: "darshan", title: "Darshan", value: "Published tenant schedule" },
+      { type: "timings", title: "Darshan", value: "Published tenant schedule" },
       { type: "event", title: "Program", value: "Published tenant program" },
     ],
     about: { title: "About", body: "Temple information" },
-    events: { enabled: true, items: [{ id: "event-1" }] },
-    gallery: { enabled: true, items: [{ id: "photo-1", alt: "Temple courtyard" }] },
-    seva: { enabled: true, items: [{ id: "seva-1" }] },
+    events: { enabled: true, items: [{ id: "event-1", title: "Temple program" }] },
+    gallery: { enabled: true, items: [{ id: "photo-1", alt: "Temple courtyard", imageUrl: "https://images.example/photo.jpg" }] },
+    seva: { enabled: true, items: [{ id: "seva-1", label: "Volunteer" }] },
     contact: { phone: "+911234567890", email: "temple@example.test" },
   };
   const fetchImpl = createFetch([
@@ -56,15 +56,18 @@ test("resolves a verified hostname and reads the matching tenant website", async
     tenantId: "tenant-1",
     siteTitle: "Bade Baba Kharadi",
     contentAudit: {
+      readinessStatus: "ready",
       aboutConfigured: true,
       heroImageConfigured: true,
-      darshan: { available: true, count: 2 },
-      events: { enabled: true, count: 1 },
-      gallery: { enabled: true, count: 1, missingAltCount: 0 },
-      seva: { enabled: true, count: 1 },
+      darshan: { available: true, count: 2, timingCount: 1, missingContentCount: 0, invalidActionCount: 0 },
+      events: { enabled: true, count: 1, missingTitleCount: 0, invalidImageCount: 0, invalidCtaCount: 0 },
+      gallery: { enabled: true, count: 1, missingIdCount: 0, missingAltCount: 0, invalidImageCount: 0 },
+      seva: { enabled: true, count: 1, missingLabelCount: 0, invalidTargetCount: 0 },
       campaigns: { available: true, activeCount: 1 },
       contactFields: ["phone", "email"],
+      invalidContactFields: [],
       locales: ["hi", "mr"],
+      unsupportedLocaleCount: 0,
       warnings: [],
     },
   });
@@ -91,7 +94,7 @@ test("reports darshan entries and active campaigns without exposing campaign val
       jsonResponse({
         tenantId: "tenant-1",
         hero: { title: "Temple" },
-        quickInfo: [{ title: "Darshan", value: "Tenant-authored schedule" }],
+        quickInfo: [{ type: "timings", title: "Darshan", value: "Tenant-authored schedule" }],
       }),
       jsonResponse([
         { id: "active-1", name: "Renovation", status: "ACTIVE" },
@@ -101,7 +104,7 @@ test("reports darshan entries and active campaigns without exposing campaign val
     ]),
   });
 
-  assert.deepEqual(result.contentAudit.darshan, { available: true, count: 1 });
+  assert.deepEqual(result.contentAudit.darshan, { available: true, count: 1, timingCount: 1, missingContentCount: 0, invalidActionCount: 0 });
   assert.deepEqual(result.contentAudit.campaigns, { available: true, activeCount: 1 });
 });
 
@@ -134,11 +137,14 @@ test("reports optional content gaps without treating them as runtime failures", 
 
   assert.equal(audit.aboutConfigured, false);
   assert.equal(audit.heroImageConfigured, false);
-  assert.deepEqual(audit.events, { enabled: true, count: 0 });
-  assert.deepEqual(audit.gallery, { enabled: true, count: 1, missingAltCount: 1 });
-  assert.deepEqual(audit.seva, { enabled: false, count: 0 });
+  assert.deepEqual(audit.events, { enabled: true, count: 0, missingTitleCount: 0, invalidImageCount: 0, invalidCtaCount: 0 });
+  assert.deepEqual(audit.gallery, { enabled: true, count: 1, missingIdCount: 0, missingAltCount: 1, invalidImageCount: 0 });
+  assert.deepEqual(audit.seva, { enabled: false, count: 0, missingLabelCount: 0, invalidTargetCount: 0 });
   assert.deepEqual(audit.contactFields, []);
+  assert.deepEqual(audit.invalidContactFields, []);
   assert.deepEqual(audit.locales, []);
+  assert.equal(audit.unsupportedLocaleCount, 0);
+  assert.equal(audit.readinessStatus, "needs-review");
   assert.ok(audit.warnings.some((warning) => warning.includes("About section")));
   assert.ok(audit.warnings.some((warning) => warning.includes("Events are enabled")));
   assert.ok(audit.warnings.some((warning) => warning.includes("alt text")));
@@ -154,9 +160,114 @@ test("does not warn about disabled empty modules", () => {
     gallery: { enabled: false, items: [] },
     seva: { enabled: false, items: [] },
     contact: { address: "Pune" },
+    quickInfo: [{ type: "timings", title: "Darshan", value: "Confirmed temple timings" }],
   });
 
   assert.deepEqual(audit.warnings, []);
+});
+
+test("flags gallery and seva records without stable IDs", () => {
+  const audit = auditTenantContent({
+    gallery: {
+      enabled: true,
+      items: [{ imageUrl: "https://images.example/photo.jpg", alt: "Temple courtyard" }],
+    },
+    seva: {
+      enabled: true,
+      items: [{ label: "Volunteer service" }],
+    },
+  });
+
+  assert.equal(audit.gallery.missingIdCount, 1);
+  assert.equal(audit.seva.missingLabelCount, 1);
+  assert.ok(audit.warnings.some((warning) => warning.includes("gallery item(s) are missing a stable ID")));
+  assert.ok(audit.warnings.some((warning) => warning.includes("seva item(s) are missing a stable ID")));
+});
+
+test("accepts a gallery title as the public alt-text fallback", () => {
+  const audit = auditTenantContent({
+    gallery: {
+      enabled: true,
+      items: [{ id: "photo-1", imageUrl: "https://images.example/photo.jpg", title: "Temple courtyard" }],
+    },
+  });
+  assert.equal(audit.gallery.missingAltCount, 0);
+});
+
+test("flags malformed tenant content without exposing field values", () => {
+  const audit = auditTenantContent({
+    hero: { title: "Temple", imageUrl: "http://images.example/hero.jpg" },
+    about: { title: "About", body: "Temple information" },
+    header: { languages: ["hi", "fr", "Gujarati"] },
+    events: {
+      enabled: true,
+      items: [{ id: "event-1", title: "", imageUrl: "http://images.example/event.jpg", ctaUrl: "javascript:alert(1)" }],
+    },
+    gallery: {
+      enabled: true,
+      items: [{ id: "photo-1", imageUrl: "javascript:alert(1)", alt: "" }],
+    },
+    seva: {
+      enabled: true,
+      items: [{ id: "seva-1", label: "", target: "//untrusted.example/path" }],
+    },
+    quickInfo: [{ title: "", value: "", actionUrl: "javascript:alert(1)" }],
+    contact: {
+      phone: "123",
+      whatsapp: "1234567",
+      email: "not-an-email",
+      mapUrl: "javascript:alert(1)",
+    },
+  });
+
+  assert.equal(audit.readinessStatus, "needs-review");
+  assert.equal(audit.heroImageConfigured, false);
+  assert.deepEqual(audit.locales, ["hi", "gu"]);
+  assert.equal(audit.unsupportedLocaleCount, 1);
+  assert.deepEqual(audit.invalidContactFields, ["phone", "whatsapp", "email", "mapUrl"]);
+  assert.deepEqual(audit.events, { enabled: true, count: 1, missingTitleCount: 1, invalidImageCount: 1, invalidCtaCount: 1 });
+  assert.deepEqual(audit.gallery, { enabled: true, count: 1, missingIdCount: 0, missingAltCount: 1, invalidImageCount: 1 });
+  assert.deepEqual(audit.seva, { enabled: true, count: 1, missingLabelCount: 1, invalidTargetCount: 1 });
+  assert.deepEqual(audit.darshan, { available: true, count: 1, timingCount: 0, missingContentCount: 1, invalidActionCount: 1 });
+  assert.ok(audit.warnings.some((warning) => warning.includes("unsupported tenant language")));
+  assert.ok(audit.warnings.some((warning) => warning.includes("Invalid public contact field")));
+  const warningText = audit.warnings.join(" ");
+  assert.ok(!warningText.includes("javascript"));
+  assert.ok(!warningText.includes("not-an-email"));
+  assert.ok(!warningText.includes("1234567"));
+});
+
+
+test("rejects malformed phone characters and backslash-based external links", () => {
+  const audit = auditTenantContent({
+    contact: {
+      phone: "call 1234567890",
+      whatsapp: "12345678abc",
+    },
+    events: {
+      enabled: true,
+      items: [{
+        id: "event-1",
+        title: "Temple program",
+        ctaUrl: "/\\attacker.example/path",
+      }],
+    },
+  });
+
+  assert.deepEqual(audit.invalidContactFields, ["phone", "whatsapp"]);
+  assert.equal(audit.events.invalidCtaCount, 1);
+});
+
+test("accepts formatted numeric contact values", () => {
+  const audit = auditTenantContent({
+    contact: {
+      phone: "+91 (98765) 43210",
+      whatsapp: "+91-98765-43210",
+    },
+  });
+
+  assert.deepEqual(audit.contactFields, ["phone", "whatsapp"]);
+  assert.deepEqual(audit.invalidContactFields, []);
 });
 
 test("stops before reading site content when hostname resolution fails", async () => {
