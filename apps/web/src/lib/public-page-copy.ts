@@ -16,6 +16,7 @@ export interface PublicPageCopy {
   otherEvents: string;
   breadcrumbHome: string;
   breadcrumbEvents: string;
+  breadcrumbLabel: string;
   galleryTitleFallback: string;
   galleryEyebrow: string;
   galleryIntro: string;
@@ -72,6 +73,9 @@ const copyByLocale: Record<WebsiteLocale, PublicPageCopy> = {
     otherEvents: "अन्य कार्यक्रम देखें",
     breadcrumbHome: "मुख्य पृष्ठ",
     breadcrumbEvents: "कार्यक्रम",
+    breadcrumbLabel: "पृष्ठ मार्ग",
+    breadcrumbLabel: "पृष्ठ मार्ग",
+    breadcrumbLabel: "पृष्ठ पथ",
     galleryTitleFallback: "मंदिर गैलरी",
     galleryEyebrow: "दर्शन और स्मृतियाँ",
     galleryIntro: "मंदिर, धार्मिक आयोजनों और समाज की गतिविधियों की झलकियाँ।",
@@ -180,6 +184,7 @@ const copyByLocale: Record<WebsiteLocale, PublicPageCopy> = {
     otherEvents: "View other events",
     breadcrumbHome: "Home",
     breadcrumbEvents: "Events",
+    breadcrumbLabel: "Breadcrumb",
     galleryTitleFallback: "Temple gallery",
     galleryEyebrow: "Darshan & memories",
     galleryIntro: "A glimpse of the temple, religious events and community activities.",
@@ -234,6 +239,7 @@ const copyByLocale: Record<WebsiteLocale, PublicPageCopy> = {
     otherEvents: "અન્ય કાર્યક્રમો જુઓ",
     breadcrumbHome: "મુખ્ય પૃષ્ઠ",
     breadcrumbEvents: "કાર્યક્રમો",
+    breadcrumbLabel: "પૃષ્ઠ માર્ગ",
     galleryTitleFallback: "મંદિર ગેલેરી",
     galleryEyebrow: "દર્શન અને યાદો",
     galleryIntro: "મંદિર, ધાર્મિક કાર્યક્રમો અને સમાજની પ્રવૃત્તિઓની ઝલક.",
