@@ -100,8 +100,21 @@ function isSecureHttpsUrl(value) {
 function isSafePublicHref(value) {
   if (!hasText(value)) return false;
   const href = value.trim();
-  if (/^\/(?!\/)/.test(href) || /^#[a-z0-9_-]+$/i.test(href)) return true;
-  if (/^https?:\/\//i.test(href)) {
+  // Backslashes are treated as path separators by browsers for special URLs.
+  // Reject them (and control characters) before checking relative or absolute
+  // destinations so a path such as "/\\\\attacker.example" cannot escape
+  // the current tenant origin.
+  if (/[\\\\\u0000-\u001f\u007f]/.test(href)) return false;
+
+  if (/^\\/(?!\\/)/.test(href)) {
+    try {
+      return new URL(href, "https://tenant.invalid").origin === "https://tenant.invalid";
+    } catch {
+      return false;
+    }
+  }
+  if (/^#[a-z0-9_-]+$/i.test(href)) return true;
+  if (/^https?:\\/\\//i.test(href)) {
     try {
       const url = new URL(href);
       return Boolean(url.hostname) && !url.username && !url.password;
@@ -109,21 +122,25 @@ function isSafePublicHref(value) {
       return false;
     }
   }
-  return /^(mailto|tel|upi):[^\s]+$/i.test(href);
+  return /^(mailto|tel|upi):[^\\s]+$/i.test(href);
 }
 
 function isValidContactField(field, value) {
   if (!hasText(value)) return false;
   const normalized = value.trim();
-  if (field === "address") return normalized.length <= 500;
-  if (field === "phone") {
-    return /^\+?\d{7,15}$/.test(normalized.replace(/[^\d+]/g, ""));
+  if (field === "address") {
+    return normalized.length <= 500 && !/[\\u0000-\\u001f\\u007f]/.test(normalized);
   }
-  if (field === "whatsapp") {
-    return /^\d{8,15}$/.test(normalized.replace(/\D/g, ""));
+  if (field === "phone" || field === "whatsapp") {
+    // Permit common human-readable separators, but never silently strip
+    // alphabetic or arbitrary characters into an apparently valid number.
+    const compact = normalized.replace(/[\\s().-]/g, "");
+    const digitCount = compact.replace(/^\\+/, "").length;
+    const minimumDigits = field === "phone" ? 7 : 8;
+    return /^\\+?\\d{7,15}$/.test(compact) && digitCount >= minimumDigits;
   }
   if (field === "email") {
-    return normalized.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized);
+    return normalized.length <= 254 && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(normalized);
   }
   if (field === "mapUrl") return isSecureHttpsUrl(normalized);
   return false;
