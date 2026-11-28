@@ -18,6 +18,7 @@ import { WebsiteLanguageSelector } from "../website-language-selector";
 export async function generateMetadata(): Promise<Metadata> {
   const { config, locale } = await getWebsitePageData();
   const copy = getCampaignCopy(locale);
+  const uiCopy = getPublicPageCopy(locale);
   const title = config?.hero.title
     ? copy.title + " | " + config.hero.title
     : copy.title;
@@ -68,7 +69,7 @@ export default async function CampaignsPage() {
             </span>
           </Link>
           <div className="events-page-actions">
-            <WebsiteLanguageSelector locales={availableLocales} activeLocale={locale} />
+            <WebsiteLanguageSelector locales={availableLocales} activeLocale={locale} label={uiCopy.languageLabel} />
             <Link className="event-back-link" href="/">
               {copy.backHome} <span aria-hidden="true">↗</span>
             </Link>
