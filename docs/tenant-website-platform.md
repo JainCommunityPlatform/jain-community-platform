@@ -48,7 +48,7 @@ The reusable configuration currently supports:
 - contact information and map handoff;
 - section visibility and titles.
 
-The configuration is intentionally data-driven and shared across web and mobile. A tenant must not require a dedicated UI module or service. Homepage navigation omits stale targets for disabled modules and optional public routes without their required tenant data (for example, contact, darshan, campaigns and the temple directory). The footer contact anchor remains available as a stable page landmark.
+The configuration is intentionally data-driven and shared across web and mobile. A tenant must not require a dedicated UI module or service. Homepage navigation omits stale targets for disabled modules and optional public routes without their required tenant data (for example, contact, darshan, campaigns and the temple directory). The footer contact anchor remains available as a stable page landmark. The header call-to-action uses enabled seva when available, otherwise the published contact page; it is omitted when neither destination exists.
 
 ## Localized content authoring
 
