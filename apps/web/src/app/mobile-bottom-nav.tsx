@@ -28,13 +28,17 @@ export function MobileBottomNav({ config, active }: MobileBottomNavProps) {
         ? { id: "seva", label: "सेवा", href: "/seva", icon: "✳" }
         : undefined;
 
-  const secondary: MobileNavItem | undefined = showDarshan
-    ? { id: "darshan", label: "दर्शन", href: "/#darshan", icon: "◷" }
-    : showGallery && primary?.id !== "gallery"
-      ? { id: "gallery", label: "गैलरी", href: "/gallery", icon: "▧" }
-      : showSeva && primary?.id !== "seva"
-        ? { id: "seva", label: "सेवा", href: "/seva", icon: "✳" }
-        : undefined;
+  const secondary: MobileNavItem | undefined = active === "gallery" && showGallery
+    ? { id: "gallery", label: "गैलरी", href: "/gallery", icon: "▧" }
+    : active === "seva" && showSeva
+      ? { id: "seva", label: "सेवा", href: "/seva", icon: "✳" }
+      : showDarshan
+        ? { id: "darshan", label: "दर्शन", href: "/#darshan", icon: "◷" }
+        : showGallery && primary?.id !== "gallery"
+          ? { id: "gallery", label: "गैलरी", href: "/gallery", icon: "▧" }
+          : showSeva && primary?.id !== "seva"
+            ? { id: "seva", label: "सेवा", href: "/seva", icon: "✳" }
+            : undefined;
 
   const items: MobileNavItem[] = [
     { id: "home", label: "होम", href: "/", icon: "⌂" },
