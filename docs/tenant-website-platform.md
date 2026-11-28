@@ -72,6 +72,8 @@ The Flutter editor in this increment completes the tenant-admin authoring side.
 The public site validates the host-only locale preference against the current
 tenant's enabled locales and keeps canonical URLs tenant-host based.
 
+The Cloudflare CI workflow also runs the built Worker locally with a mock API before any deployment decision. This validates the Workers adapter and tenant routing without Cloudflare credentials or production DNS changes.
+
 ## Deployment requirements
 
 The CI pipeline is the validation gate for the reusable tenant capability and remains mandatory before merge. A dedicated website job installs dependencies, runs ESLint/type-checking and builds the standalone Next.js output. It runs on pull requests without triggering the Android publishing pipeline.
