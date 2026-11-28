@@ -46,6 +46,7 @@ test("shows tenant-scoped active campaigns without exposing payment actions", as
 });
 
 test("renders tenant-configured darshan details and hides the route without published information", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await expect(page.getByRole("link", { name: "सभी जानकारी देखें" })).toHaveAttribute("href", "/darshan");
 
