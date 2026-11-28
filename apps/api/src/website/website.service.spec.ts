@@ -25,6 +25,7 @@ describe('WebsiteService', () => {
     await expect(service.getCurrent()).resolves.toMatchObject({
       tenantId: 'tenant-1',
       hero: { title: 'Temple One' },
+      about: { title: 'मंदिर परिचय' },
       quickInfo: [],
       seva: { items: [] },
       contact: {},
@@ -35,6 +36,7 @@ describe('WebsiteService', () => {
   it('does not publish assumed timings, seva opportunities, or contact details by default', () => {
     const config = defaultWebsiteConfig('tenant-1', 'Temple One');
 
+    expect(config.about.title).toBe('मंदिर परिचय');
     expect(config.quickInfo).toEqual([]);
     expect(config.seva.items).toEqual([]);
     expect(config.contact).toEqual({});
