@@ -56,7 +56,7 @@ WebsiteReadinessReport analyzeWebsiteReadiness(
 
   final hasHindi = (header['languages'] is List)
       ? (header['languages'] as List).any(
-          (value) => const {'हिन्दी', 'Hindi', 'hi'}.contains(value),
+          (value) => const {'हिन्दी', 'हिंदी', 'Hindi', 'hi'}.contains(value),
         )
       : false;
   final timingCount = quickInfo
