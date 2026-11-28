@@ -4,7 +4,7 @@ import { setTimeout as delay } from "node:timers/promises";
 
 const cwd = process.cwd();
 const apiUrl = "http://127.0.0.1:4318";
-const workerUrl = "http://tenant-a.localhost:8787";
+const requestTimeoutMs = 5_000;
 const recentLogs = new Map();
 
 function startProcess(label, command, args) {
@@ -32,13 +32,13 @@ function diagnostics() {
 }
 
 async function stopProcess(child) {
-  if (!child || child.exitCode !== null || child.killed) return;
+  if (!child || child.exitCode !== null || child.signalCode !== null) return;
   child.kill("SIGTERM");
   await Promise.race([
     new Promise((resolveExit) => child.once("exit", resolveExit)),
     delay(5_000),
   ]);
-  if (child.exitCode === null) child.kill("SIGKILL");
+  if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
 }
 
 async function waitForApi(child) {
@@ -46,7 +46,9 @@ async function waitForApi(child) {
   while (Date.now() < deadline) {
     if (child.exitCode !== null) throw new Error("Mock API exited before becoming ready.\n" + diagnostics());
     try {
-      const response = await fetch(apiUrl + "/health");
+      const response = await fetch(apiUrl + "/health", {
+        signal: AbortSignal.timeout(requestTimeoutMs),
+      });
       if (response.ok) return;
     } catch {
       // The server is still starting.
@@ -57,7 +59,10 @@ async function waitForApi(child) {
 }
 
 async function get(hostname, path, headers = {}) {
-  return fetch("http://" + hostname + ":8787" + path, { headers });
+  return fetch("http://" + hostname + ":8787" + path, {
+    headers,
+    signal: AbortSignal.timeout(requestTimeoutMs),
+  });
 }
 
 async function waitForWorker(child) {
