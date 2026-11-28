@@ -322,7 +322,7 @@ test("audits baseline semantic accessibility across public routes", async ({ pag
 
       const accessibleName = (element: Element): string => {
         const labelledBy = element.getAttribute("aria-labelledby")
-          ?.split(/\\s+/)
+          ?.split(/\s+/)
           .map((id) => document.getElementById(id)?.textContent?.trim() ?? "")
           .join(" ");
         const imageAlt = Array.from(element.querySelectorAll("img[alt]"))
