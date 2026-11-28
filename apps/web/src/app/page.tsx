@@ -11,6 +11,7 @@ import {
 import { TempleDirectory } from "./temple-directory";
 import { EventCard } from "./event-card";
 import { MobileBottomNav } from "./mobile-bottom-nav";
+import { WebsiteLanguageSelector } from "./website-language-selector";
 
 const fallbackNavigation = [
   { label: "मंदिर परिचय", target: "#about" },
@@ -34,7 +35,7 @@ const fallbackQuickLinks = [
 ];
 
 export default async function HomePage() {
-  const [{ config, apiConfigured }, publicTemples] = await Promise.all([
+  const [{ config, apiConfigured, locale, availableLocales }, publicTemples] = await Promise.all([
     getWebsitePageData(),
     getPublicTemples(),
   ]);
@@ -108,6 +109,7 @@ export default async function HomePage() {
             return href ? <a key={item.target + index} href={href}>{item.label}</a> : null;
           })}
         </nav>
+        <WebsiteLanguageSelector locales={availableLocales} activeLocale={locale} />
         <a className="header-cta" href={config ? (config.seva.enabled ? safeHref(config.seva.items[0]?.target) ?? "/seva" : "#contact") : "#seva"}>सेवा से जुड़ें <span aria-hidden="true">↗</span></a>
       </header>
 
