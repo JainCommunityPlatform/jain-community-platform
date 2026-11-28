@@ -11,6 +11,7 @@ import {
 } from "@/lib/website";
 import { MobileBottomNav } from "../mobile-bottom-nav";
 import { WebsiteLanguageSelector } from "../website-language-selector";
+import { TenantLogo } from "../tenant-image";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { config, locale } = await getWebsitePageData();
