@@ -152,7 +152,13 @@ void main() {
 
       final eventCardKey =
           const PageStorageKey<String>('localized.mr.events.event-1');
-      await tester.drag(listView, const Offset(0, -1100));
+      final editorScrollView = find.byType(Scrollable).first;
+      await tester.dragUntilVisible(
+        find.byKey(eventCardKey),
+        editorScrollView,
+        const Offset(0, -400),
+        maxIteration: 12,
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(eventCardKey));
       await tester.pumpAndSettle();
