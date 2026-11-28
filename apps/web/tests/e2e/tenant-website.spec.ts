@@ -159,8 +159,8 @@ test("selects only tenant-enabled locales and renders reviewed localized content
   await expect(page.locator("html")).toHaveAttribute("lang", "hi");
   const selector = page.getByRole("combobox", { name: "Website language" });
   await expect(selector).toBeVisible();
-  await expect(selector.locator("option")).toHaveCount(3);
-  await expect(selector.locator('option[value="gu"]')).toHaveCount(0);
+  await expect(selector.locator("option")).toHaveCount(4);
+  await expect(selector.locator('option[value="gu"]')).toHaveCount(1);
 
   await selector.selectOption("mr");
   await expect(page.locator("html")).toHaveAttribute("lang", "mr");
@@ -198,11 +198,28 @@ test("selects only tenant-enabled locales and renders reviewed localized content
   // A tampered or no-longer-enabled locale is rejected by the server.
   await page.context().addCookies([{
     name: "jcp_locale",
-    value: "gu",
+    value: "es",
     url: "http://tenant-a.localhost:3000",
     sameSite: "Lax",
   }]);
   await page.goto("http://tenant-a.localhost:3000/");
   await expect(page.locator("html")).toHaveAttribute("lang", "hi");
   await expect(page.getByRole("heading", { name: "Alpha Temple", level: 1 })).toBeVisible();
+});
+
+test("falls back to base tenant copy for enabled locales without translations", async ({ page }) => {
+  await page.goto("/");
+  const selector = page.getByRole("combobox", { name: "Website language" });
+
+  await selector.selectOption("en");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute("content", "en_IN");
+  await expect(page.getByRole("heading", { name: "Alpha Temple", level: 1 })).toBeVisible();
+  await expect(page.getByText("Introduction for Alpha.")).toBeVisible();
+
+  await selector.selectOption("gu");
+  await expect(page.locator("html")).toHaveAttribute("lang", "gu");
+  await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute("content", "gu_IN");
+  await expect(page.getByRole("heading", { name: "Alpha Temple", level: 1 })).toBeVisible();
+  await expect(page.getByText("Introduction for Alpha.")).toBeVisible();
 });
