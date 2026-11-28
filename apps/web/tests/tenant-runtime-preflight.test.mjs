@@ -61,7 +61,7 @@ test("resolves a verified hostname and reads the matching tenant website", async
       heroImageConfigured: true,
       darshan: { available: true, count: 2, timingCount: 1, missingContentCount: 0, invalidActionCount: 0 },
       events: { enabled: true, count: 1, missingTitleCount: 0, invalidImageCount: 0, invalidCtaCount: 0 },
-      gallery: { enabled: true, count: 1, missingAltCount: 0, invalidImageCount: 0 },
+      gallery: { enabled: true, count: 1, missingIdCount: 0, missingAltCount: 0, invalidImageCount: 0 },
       seva: { enabled: true, count: 1, missingLabelCount: 0, invalidTargetCount: 0 },
       campaigns: { available: true, activeCount: 1 },
       contactFields: ["phone", "email"],
@@ -138,7 +138,7 @@ test("reports optional content gaps without treating them as runtime failures", 
   assert.equal(audit.aboutConfigured, false);
   assert.equal(audit.heroImageConfigured, false);
   assert.deepEqual(audit.events, { enabled: true, count: 0, missingTitleCount: 0, invalidImageCount: 0, invalidCtaCount: 0 });
-  assert.deepEqual(audit.gallery, { enabled: true, count: 1, missingAltCount: 1, invalidImageCount: 0 });
+  assert.deepEqual(audit.gallery, { enabled: true, count: 1, missingIdCount: 0, missingAltCount: 1, invalidImageCount: 0 });
   assert.deepEqual(audit.seva, { enabled: false, count: 0, missingLabelCount: 0, invalidTargetCount: 0 });
   assert.deepEqual(audit.contactFields, []);
   assert.deepEqual(audit.invalidContactFields, []);
@@ -164,6 +164,24 @@ test("does not warn about disabled empty modules", () => {
   });
 
   assert.deepEqual(audit.warnings, []);
+});
+
+test("flags gallery and seva records without stable IDs", () => {
+  const audit = auditTenantContent({
+    gallery: {
+      enabled: true,
+      items: [{ imageUrl: "https://images.example/photo.jpg", alt: "Temple courtyard" }],
+    },
+    seva: {
+      enabled: true,
+      items: [{ label: "Volunteer service" }],
+    },
+  });
+
+  assert.equal(audit.gallery.missingIdCount, 1);
+  assert.equal(audit.seva.missingLabelCount, 1);
+  assert.ok(audit.warnings.some((warning) => warning.includes("gallery item(s) are missing a stable ID")));
+  assert.ok(audit.warnings.some((warning) => warning.includes("seva item(s) are missing a stable ID")));
 });
 
 test("accepts a gallery title as the public alt-text fallback", () => {
@@ -208,7 +226,7 @@ test("flags malformed tenant content without exposing field values", () => {
   assert.equal(audit.unsupportedLocaleCount, 1);
   assert.deepEqual(audit.invalidContactFields, ["phone", "whatsapp", "email", "mapUrl"]);
   assert.deepEqual(audit.events, { enabled: true, count: 1, missingTitleCount: 1, invalidImageCount: 1, invalidCtaCount: 1 });
-  assert.deepEqual(audit.gallery, { enabled: true, count: 1, missingAltCount: 1, invalidImageCount: 1 });
+  assert.deepEqual(audit.gallery, { enabled: true, count: 1, missingIdCount: 0, missingAltCount: 1, invalidImageCount: 1 });
   assert.deepEqual(audit.seva, { enabled: true, count: 1, missingLabelCount: 1, invalidTargetCount: 1 });
   assert.deepEqual(audit.darshan, { available: true, count: 1, timingCount: 0, missingContentCount: 1, invalidActionCount: 1 });
   assert.ok(audit.warnings.some((warning) => warning.includes("unsupported tenant language")));
