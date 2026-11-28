@@ -39,6 +39,9 @@ describe('WebsiteService', () => {
     expect(config.about.title).toBe('मंदिर परिचय');
     expect(config.hero.ctaTarget).toBe('#about');
     expect(config.header.navItems.some((item) => item.target === '#darshan')).toBe(false);
+    expect(config.header.navItems.some((item) => item.target === '#temple' || item.target === '#gallery')).toBe(false);
+    expect(config.header.navItems.some((item) => item.target === '/gallery')).toBe(true);
+    expect(config.about.ctaTarget).toBe('#about');
     expect(config.quickInfo).toEqual([]);
     expect(config.seva.items).toEqual([]);
     expect(config.contact).toEqual({});
