@@ -31,6 +31,7 @@ The public website also sends baseline browser security headers (`nosniff`, stri
 - Platform administration uses a global PLATFORM_ADMIN role and does not require a tenant membership.
 - Website changes are audited.
 - Custom hostnames are not publicly resolved until DNS TXT verification succeeds.
+- Platform onboarding creates a unique tenant record, hostname mapping and default website configuration for each tenant. The Firestore emulator regression `apps/api/src/platform/platform.service.firestore-emulator-spec.ts` verifies that a second tenant gets its own hostname/config and cannot be selected through the first tenant's hostname; no website code is copied.
 
 ## Website configuration
 
