@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: EventPageProps): Promise<Meta
     ? config.events.items.find((item) => item.id === eventId)
     : undefined;
 
-  if (!event) return { title: "कार्यक्रम" };
+  if (!event) return { title: copy.breadcrumbEvents };
 
   const description = event.description ?? copy.eventFallbackDescription;
   const imageUrl = event.imageUrl?.startsWith("https://") ? event.imageUrl : undefined;
