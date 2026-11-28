@@ -198,12 +198,12 @@ WebsiteReadinessReport analyzeWebsiteReadiness(
       title: 'Map link',
       detail: _isHttps(contact['mapUrl'])
           ? 'An HTTPS map link is configured; verify that it points to the correct temple entrance.'
-          : _hasText(contact['mapUrl'])
+          : _hasConfiguredValue(contact['mapUrl'])
               ? 'The map URL is not a valid HTTPS link; replace it with a verified map location.'
               : 'No map link is configured. Add one if a verified map location is available.',
       status: _isHttps(contact['mapUrl'])
           ? WebsiteReadinessStatus.review
-          : _hasText(contact['mapUrl'])
+          : _hasConfiguredValue(contact['mapUrl'])
               ? WebsiteReadinessStatus.missing
               : WebsiteReadinessStatus.review,
     ),
