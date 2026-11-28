@@ -205,3 +205,9 @@ a.quick-info-card:hover{transform:translateY(-3px);border-color:#c8a879}
 .not-found-card>p:not(.not-found-code){max-width:440px;margin:16px auto 28px;color:var(--muted,#716456);font-size:14px;line-height:1.9}
 .not-found-card .button-primary{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:12px 22px}
 .not-found-card a:focus-visible{outline:3px solid var(--saffron,#8b3f24);outline-offset:4px}
+
+
+/* Keyboard users can bypass repeated site navigation on every public route. */
+.skip-link{position:fixed;top:12px;left:12px;z-index:10000;transform:translateY(calc(-100% - 20px));padding:12px 18px;background:var(--green,#344b3d);color:#fffdf8;border:2px solid var(--gold,#c49a5a);font-size:13px;line-height:1.4;box-shadow:0 6px 24px #29251f33}
+.skip-link:focus{transform:translateY(0);outline:3px solid var(--saffron,#a9542b);outline-offset:3px}
+#main-content{scroll-margin-top:24px}
