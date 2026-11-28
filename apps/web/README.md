@@ -73,6 +73,10 @@ For GitHub Actions deployment, add repository secrets `CLOUDFLARE_API_TOKEN` and
 
 Do not put service-account secrets or privileged Firebase credentials in `NEXT_PUBLIC_*` variables. The public website only needs the API's public tenant-resolution and website-read endpoints.
 
+## Local Cloudflare Worker smoke test
+
+The Cloudflare validation workflow runs the built Worker locally with Wrangler and a mock JCP API. It verifies tenant A/B routing, page rendering, locale selection, canonical/sitemap/robots origins, security headers and fail-closed behavior for unknown hosts. This is a local preview only: it does not authenticate to Cloudflare, deploy a Worker or change a custom domain. Run it manually with `npm run cf:build` followed by `npm run test:worker-smoke`.
+
 ## Domain setup
 
 Keep the domain registered at GoDaddy and add the domain as a zone in Cloudflare. After Cloudflare imports and verifies the DNS records, update the domain's nameservers at GoDaddy to the two nameservers assigned by Cloudflare. Do not delete or replace existing MX, SPF, DKIM, DMARC, or other mail-related records during the DNS migration.
