@@ -221,7 +221,7 @@ class WebsiteLaunchReadinessSection extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: ExpansionTile(
         key: const PageStorageKey<String>('Website content readiness'),
-        initiallyExpanded: true,
+        initiallyExpanded: false,
         title: const Text(
           'Website content readiness',
           style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
