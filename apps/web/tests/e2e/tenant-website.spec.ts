@@ -23,6 +23,28 @@ test("keeps event detail routes within the resolved tenant", async ({ page }) =>
   await expect(page.getByRole("heading", { name: "Alpha Annual Event" })).toHaveCount(0);
 });
 
+test("shows tenant-scoped active campaigns without exposing payment actions", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Alpha Temple Renovation", level: 3 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Alpha Paused Campaign" })).toHaveCount(0);
+
+  await page.getByRole("link", { name: "सभी अभियान देखें" }).click();
+  await expect(page.getByRole("heading", { name: "मंदिर अभियान", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Alpha Temple Renovation", level: 2 })).toBeVisible();
+  await expect(page.getByText("Alpha Paused Campaign")).toHaveCount(0);
+  await expect(page.getByText(/ऑनलाइन भुगतान/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "मंदिर से संपर्क करें" })).toHaveAttribute("href", "/contact");
+  await expect(page.locator("form")).toHaveCount(0);
+  await expect(page.locator('a[href^="upi:"]')).toHaveCount(0);
+
+  await page.goto("http://tenant-b.localhost:3000/campaigns");
+  await expect(page.getByRole("heading", { name: "Beta Annakshetra", level: 2 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Alpha Temple Renovation" })).toHaveCount(0);
+
+  const emptyCampaigns = await page.goto("http://tenant-empty.localhost:3000/campaigns");
+  expect(emptyCampaigns?.status()).toBe(404);
+});
+
 test("renders tenant-configured gallery and seva routes", async ({ page }) => {
   await page.goto("/gallery");
   await expect(page.getByRole("heading", { name: "Alpha Gallery", level: 1 })).toBeVisible();
@@ -246,6 +268,8 @@ test("ignores client-supplied x-forwarded-host for tenant content and canonical 
   expect(response?.status()).toBe(200);
   await expect(page.getByRole("heading", { name: "Alpha Temple", level: 1 })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Beta Temple", level: 1 })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Alpha Temple Renovation", level: 3 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Beta Annakshetra" })).toHaveCount(0);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
     "http://tenant-a.localhost:3000",
