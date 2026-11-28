@@ -35,10 +35,15 @@ export default async function HomePage() {
   const configuredNavigation = config?.header.navItems.length
     ? config.header.navItems
     : fallbackNavigation;
-  const navigation = config?.templeDirectory.enabled &&
-    !configuredNavigation.some((item) => item.target === "#temples")
-    ? [...configuredNavigation, { label: "मंदिर खोजें", target: "#temples" }]
-    : configuredNavigation;
+  const navigation = [
+    ...configuredNavigation,
+    ...(config?.quickInfo.length && !configuredNavigation.some((item) => item.target === "#darshan")
+      ? [{ label: "दर्शन", target: "#darshan" }]
+      : []),
+    ...(config?.templeDirectory.enabled && !configuredNavigation.some((item) => item.target === "#temples")
+      ? [{ label: "मंदिर खोजें", target: "#temples" }]
+      : []),
+  ];
   const title = config?.hero.title ?? "आस्था का केंद्र। समाज की प्रेरणा।";
   const description = config?.hero.description
     ?? "श्री आदिनाथ जिनालय, बड़े बाबा खाराड़ी में आपका स्वागत है। जिनशासन की परंपरा, सेवा और समाज के मंगल कार्यों से जुड़ें।";
