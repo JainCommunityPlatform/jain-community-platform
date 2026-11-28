@@ -604,6 +604,7 @@ class _WebsiteEditorPageState extends State<WebsiteEditorPage> {
         ),
       ),
       body: ListView(
+        key: const Key('website-editor-scroll'),
         padding: const EdgeInsets.all(20),
         children: [
           if (_message != null) _Message(message: _message!),

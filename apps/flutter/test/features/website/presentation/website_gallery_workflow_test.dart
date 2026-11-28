@@ -766,8 +766,10 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    final verticalScrollable = find.byWidgetPredicate(
-      (widget) => widget is Scrollable && widget.axisDirection == AxisDirection.down,
+    final editorList = find.byKey(const Key('website-editor-scroll'));
+    final verticalScrollable = find.descendant(
+      of: editorList,
+      matching: find.byType(Scrollable),
     ).first;
     final sectionControls = find.text('Section controls');
     await tester.scrollUntilVisible(
