@@ -98,8 +98,59 @@ invalidContactSite.contact = {
   mapUrl: "javascript:alert(1)",
 };
 
+const alphaSite = createSiteConfig("tenant-alpha", "Alpha", "alpha");
+alphaSite.header.languages = ["hi", "mr", "en"];
+alphaSite.localizedContent = {
+  mr: {
+    header: {
+      navItems: {
+        "#about": "मंदिर परिचय",
+        "/events": "कार्यक्रम",
+      },
+    },
+    hero: {
+      title: "Alpha Temple Marathi",
+      description: "Alpha temple introduction in Marathi.",
+    },
+    about: {
+      title: "Alpha Marathi About",
+      body: "Alpha's reviewed Marathi introduction.",
+    },
+    events: {
+      title: "Alpha Marathi Events",
+      items: {
+        "alpha-event": {
+          title: "Alpha Marathi Event",
+          description: "Reviewed Marathi event details.",
+        },
+      },
+    },
+    gallery: {
+      title: "Alpha Marathi Gallery",
+      items: {
+        "alpha-photo": {
+          title: "Alpha Marathi Photo",
+          alt: "Alpha temple photograph in Marathi",
+        },
+      },
+    },
+    seva: {
+      title: "Alpha Marathi Seva",
+      items: {
+        "alpha-seva": {
+          label: "Alpha Marathi Service",
+          subtitle: "Reviewed Marathi service details.",
+        },
+      },
+    },
+    footer: {
+      tagline: "Alpha community in Marathi.",
+    },
+  },
+};
+
 const sites = new Map([
-  ["tenant-alpha", createSiteConfig("tenant-alpha", "Alpha", "alpha")],
+  ["tenant-alpha", alphaSite],
   ["tenant-beta", createSiteConfig("tenant-beta", "Beta", "beta")],
   ["tenant-empty", createSiteConfig("tenant-empty", "Empty", "empty", false)],
   ["tenant-invalid", invalidContactSite],
