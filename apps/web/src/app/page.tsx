@@ -14,6 +14,7 @@ import { MobileBottomNav } from "./mobile-bottom-nav";
 import { WebsiteLanguageSelector } from "./website-language-selector";
 import { CampaignsSection } from "./campaigns-section";
 import { getCampaignCopy, getPublicGivingCampaigns } from "@/lib/giving";
+import { getDarshanCopy } from "@/lib/darshan";
 
 const fallbackNavigation = [
   { label: "मंदिर परिचय", target: "#about" },
@@ -44,6 +45,7 @@ export default async function HomePage() {
   if (apiConfigured && !config) notFound();
   const campaigns = hostname ? await getPublicGivingCampaigns(hostname) : [];
   const campaignCopy = getCampaignCopy(locale);
+  const darshanCopy = getDarshanCopy(locale);
 
   const configuredNavigation = config?.header.navItems.length
     ? config.header.navItems
@@ -178,6 +180,7 @@ export default async function HomePage() {
               );
             })}
           </div>
+          <Link className="quick-info-view-all" href="/darshan">{darshanCopy.viewAll} <span aria-hidden="true">↗</span></Link>
         </section>
       ) : null}
 
