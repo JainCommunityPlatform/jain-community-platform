@@ -1,0 +1,53 @@
+name: Website Cloudflare
+
+on:
+  pull_request:
+    paths:
+      - "apps/web/**"
+      - ".github/workflows/website-cloudflare.yml"
+  push:
+    branches: [master]
+    paths:
+      - "apps/web/**"
+      - ".github/workflows/website-cloudflare.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: website-cloudflare-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Website lint and Cloudflare build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run cf:build
+
+  deploy:
+    name: Deploy website to Cloudflare Workers
+    if: github.event_name != 'pull_request'
+    needs: validate
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: Deploy Worker
+        run: npm run deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
