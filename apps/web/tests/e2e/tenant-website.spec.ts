@@ -28,6 +28,30 @@ test("hides disabled module links and redirects disabled hero targets to temple 
   await expect(page.locator("#contact")).toHaveCount(1);
 });
 
+test("filters stale navigation targets when optional public modules are unavailable", async ({ page }) => {
+  const response = await page.goto("http://tenant-unavailable-links.localhost:3000/");
+  expect(response?.status()).toBe(200);
+
+  const navigation = page.getByRole("navigation", { name: "मुख्य नेविगेशन" });
+  for (const label of [
+    "Temple directory",
+    "Temple directory page",
+    "Contact page",
+    "Campaign section",
+    "Campaign page",
+    "Darshan page",
+  ]) {
+    await expect(navigation.getByRole("link", { name: label })).toHaveCount(0);
+  }
+  await expect(navigation.getByRole("link", { name: "Contact anchor" })).toHaveAttribute("href", "#contact");
+  await expect(page.locator("#temples")).toHaveCount(0);
+
+  const contactResponse = await page.request.get("http://tenant-unavailable-links.localhost:3000/contact");
+  expect(contactResponse.status()).toBe(404);
+  const darshanResponse = await page.request.get("http://tenant-unavailable-links.localhost:3000/darshan");
+  expect(darshanResponse.status()).toBe(404);
+});
+
 test("keeps event detail routes within the resolved tenant", async ({ page }) => {
   await page.goto("/events");
   await expect(page.getByRole("heading", { name: "Alpha Events", level: 1 })).toBeVisible();
@@ -139,6 +163,9 @@ test("renders published contact details and accessible mobile navigation", async
 
 test("filters the public temple directory by city", async ({ page }) => {
   await page.goto("/");
+  await expect(
+    page.getByRole("navigation", { name: "मुख्य नेविगेशन" }).getByRole("link", { name: "Temple directory page" }),
+  ).toHaveAttribute("href", "#temples");
   const search = page.getByRole("searchbox", { name: "मंदिर, शहर या क्षेत्र खोजें" });
   await search.fill("Pune");
 
