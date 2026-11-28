@@ -1,4 +1,7 @@
 import { headers } from "next/headers";
+import type { PublicTemple } from "./website-shared";
+
+export type { PublicTemple } from "./website-shared";
 
 export interface WebsiteSiteConfig {
   tenantId: string;
@@ -63,17 +66,6 @@ export async function getWebsitePageData(): Promise<WebsitePageData> {
 }
 
 
-export interface PublicTemple {
-  id: string;
-  slug: string;
-  name: string;
-  hostname: string;
-  city?: string;
-  state?: string;
-  address?: string;
-  primaryImageUrl?: string;
-}
-
 export async function getPublicTemples(): Promise<PublicTemple[]> {
   const apiBase = process.env.JCP_API_BASE_URL?.trim().replace(/\/+$/, "");
   if (!apiBase) return [];
@@ -110,14 +102,6 @@ export async function getPublicTemples(): Promise<PublicTemple[]> {
     // Directory content is optional; an API outage must not take down the tenant homepage.
     return [];
   }
-}
-
-export function templeWebsiteHref(hostname: string): string | undefined {
-  const normalized = hostname.trim().toLowerCase();
-  if (!/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(normalized)) {
-    return undefined;
-  }
-  return `https://${normalized}`;
 }
 
 export function safeHref(value?: string): string | undefined {
