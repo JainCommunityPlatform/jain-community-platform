@@ -234,4 +234,70 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'uses the public Hindi-only fallback when no tenant languages are configured',
+    (tester) async {
+      final site = <String, dynamic>{
+        'tenantId': 'tenant-1',
+        'header': {'languages': <String>[]},
+        'hero': {'title': 'Example temple'},
+        'theme': <String, dynamic>{},
+        'about': <String, dynamic>{},
+        'contact': <String, dynamic>{},
+        'templeDirectory': <String, dynamic>{},
+        'events': <String, dynamic>{'items': <dynamic>[]},
+        'gallery': <String, dynamic>{'items': <dynamic>[]},
+        'seva': <String, dynamic>{'items': <dynamic>[]},
+        'footer': <String, dynamic>{},
+      };
+      final repository = RecordingWebsiteRepository(site);
+
+      await tester.pumpWidget(MaterialApp(
+        home: WebsiteEditorPage(
+          repository: repository,
+          tenantName: 'Example temple',
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      final listView = find.byType(ListView).first;
+      final editorScrollable = find.descendant(
+        of: listView,
+        matching: find.byType(Scrollable),
+      ).first;
+      final translationsHeading =
+          find.text('Website translations / वेबसाइट अनुवाद');
+      await tester.scrollUntilVisible(
+        translationsHeading,
+        260,
+        scrollable: editorScrollable,
+      );
+      await tester.pumpAndSettle();
+
+      final localeDropdown = find.byType(DropdownButtonFormField<String>);
+      expect(localeDropdown, findsOneWidget);
+      await tester.tap(localeDropdown);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is DropdownMenuItem<String> && widget.value == 'hi',
+        ),
+        findsOneWidget,
+      );
+      for (final disabledLocale in ['mr', 'en', 'gu']) {
+        expect(
+          find.byWidgetPredicate(
+            (widget) =>
+                widget is DropdownMenuItem<String> &&
+                widget.value == disabledLocale,
+          ),
+          findsNothing,
+        );
+      }
+      expect(tester.takeException(), isNull);
+    },
+  );
+
 }
