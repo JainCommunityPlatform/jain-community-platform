@@ -79,7 +79,7 @@ export default async function ContactPage() {
             </div>
             {contact.mapUrl ? (
               <a href={contact.mapUrl} target="_blank" rel="noreferrer">
-                मानचित्र पर देखें <span aria-hidden="true">↗</span>
+                {copy.map} <span aria-hidden="true">↗</span>
               </a>
             ) : null}
           </div>
