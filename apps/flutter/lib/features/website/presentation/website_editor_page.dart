@@ -210,6 +210,9 @@ class _WebsiteEditorPageState extends State<WebsiteEditorPage> {
       if (confirmed != true || !mounted) return;
       setState(() { _uploadingTarget = target; _imageMessages.remove(target); _message = null; });
       final url = await widget.repository.uploadImage(bytes, file.name);
+      if (!isSecureWebsiteHttpsUrl(url)) {
+        throw const FormatException('Upload returned an invalid image URL');
+      }
       target.text = url;
       if (mounted) setState(() => _imageMessages[target] = 'Image uploaded. Tap Save & Publish Website to publish this change.');
     } catch (error) {
@@ -418,10 +421,7 @@ class _WebsiteEditorPageState extends State<WebsiteEditorPage> {
                               });
                               try {
                                 final url = await widget.repository.uploadImage(bytes, file.name);
-                                final parsedUrl = Uri.tryParse(url);
-                                if (parsedUrl == null ||
-                                    parsedUrl.scheme != 'https' ||
-                                    parsedUrl.host.isEmpty) {
+                                if (!isSecureWebsiteHttpsUrl(url)) {
                                   throw const FormatException('Upload returned an invalid image URL');
                                 }
                                 controllers[imageField]?.text = url;
