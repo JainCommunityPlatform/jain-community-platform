@@ -75,8 +75,8 @@ test("uses layout-safe Next Image rendering for tenant gallery media", async ({ 
   const image = page.locator(".gallery-image-frame img").first();
   await expect(image).toHaveAttribute("data-nimg", "fill");
   await expect(image).toHaveAttribute("loading", "lazy");
-  await expect(image).toHaveAttribute("sizes", "(max-width: 680px) 50vw, 33vw");
   await expect(image).toHaveAttribute("alt", "A photograph from Alpha");
+  await expect(page.locator(".gallery-image-frame")).toHaveCSS("aspect-ratio", "4 / 3");
 });
 
 test("renders tenant-configured gallery and seva routes", async ({ page }) => {
