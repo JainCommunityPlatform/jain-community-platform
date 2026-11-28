@@ -321,11 +321,27 @@ export async function getPublicTemples(): Promise<PublicTemple[]> {
 }
 
 export function safeHref(value?: string): string | undefined {
-  if (!value) return undefined;
+  if (typeof value !== "string") return undefined;
   const trimmed = value.trim();
-  if (/^(#|\/(?!\/))/.test(trimmed)) return trimmed;
-  if (/^(https?:|mailto:|tel:|upi:)/i.test(trimmed)) return trimmed;
-  return undefined;
+  if (!trimmed || /[\\\u0000-\u001f\u007f]/.test(trimmed)) return undefined;
+  if (/^#[a-z0-9_-]+$/i.test(trimmed)) return trimmed;
+  if (/^\/(?!\/)/.test(trimmed)) {
+    try {
+      const resolved = new URL(trimmed, "https://tenant.invalid");
+      return resolved.origin === "https://tenant.invalid" ? trimmed : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+  if (/^https?:\/\//i.test(trimmed)) {
+    try {
+      const url = new URL(trimmed);
+      return url.hostname && !url.username && !url.password ? trimmed : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+  return /^(mailto|tel|upi):[^\s]+$/i.test(trimmed) ? trimmed : undefined;
 }
 
 export function getPublicContactDetails(
