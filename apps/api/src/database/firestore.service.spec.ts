@@ -382,6 +382,22 @@ describe('FirestoreService identity/profile persistence', () => {
       admins: ['secret-admin@example.test'],
       financeBalancePaise: 999999,
     });
+    db.set('tenants', 'hidden-site', {
+      slug: 'hidden-site',
+      name: 'Hidden Site',
+      primaryHostname: 'hidden.example.test',
+      status: 'ACTIVE',
+      publicSiteEnabled: false,
+      directoryVisible: true,
+    });
+    db.set('tenants', 'private-directory', {
+      slug: 'private-directory',
+      name: 'Private Directory',
+      primaryHostname: 'private.example.test',
+      status: 'ACTIVE',
+      publicSiteEnabled: true,
+      directoryVisible: false,
+    });
     db.set('tenantSiteConfigs', 'public-tenant', {
       tenantId: 'public-tenant',
       hero: { title: 'Public Temple', imageUrl: 'https://cdn.example.test/public.jpg' },
