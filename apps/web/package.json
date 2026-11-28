@@ -10,6 +10,7 @@
     "test:e2e": "playwright test",
     "preflight:tenant": "node scripts/verify-tenant-runtime.mjs",
     "test:preflight": "node --test tests/tenant-runtime-preflight.test.mjs",
+    "test:worker-smoke": "node tests/cloudflare-worker-smoke.mjs",
     "cf:build": "opennextjs-cloudflare build",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy -- --keep-vars",
