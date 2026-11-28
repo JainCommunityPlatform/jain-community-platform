@@ -117,10 +117,9 @@ export function defaultWebsiteConfig(tenantId: string, name: string): WebsiteSit
     header: {
       navItems: [
         { label: 'Home', target: '/' },
-        { label: 'मंदिर', target: '#temple' },
+        { label: 'मंदिर', target: '#about' },
         { label: 'कार्यक्रम', target: '#events' },
-        { label: 'दर्शन', target: '#darshan' },
-        { label: 'गैलरी', target: '#gallery' },
+        { label: 'गैलरी', target: '/gallery' },
         { label: 'सेवा', target: '#seva' },
         { label: 'संपर्क', target: '#contact' },
       ],
@@ -131,20 +130,16 @@ export function defaultWebsiteConfig(tenantId: string, name: string): WebsiteSit
       title: name,
       subtitle: 'शांति, श्रद्धा और सेवा का संगम',
       description: 'अपने मंदिर की जानकारी, दर्शन, कार्यक्रम और सेवा एक ही स्थान पर पाएं।',
-      ctaLabel: 'आज के दर्शन',
-      ctaTarget: '#darshan',
+      ctaLabel: 'मंदिर के बारे में',
+      ctaTarget: '#about',
     },
-    quickInfo: [
-      { type: 'today', title: 'आज की जानकारी', value: 'आज की जानकारी यहां जोड़ें' },
-      { type: 'timings', title: 'मंदिर दर्शन समय', value: 'प्रातः 6:00 - 12:00', secondary: 'सायं 4:00 - 10:00' },
-      { type: 'program', title: 'आज का कार्यक्रम', value: 'कार्यक्रम यहां जोड़ें' },
-      { type: 'location', title: 'मंदिर का स्थान', value: 'पता यहां जोड़ें' },
-    ],
+    // Tenant-specific timings, announcements and location details must be published by an administrator.
+    quickInfo: [],
     about: {
-      title: name + ' भगवान',
+      title: 'मंदिर परिचय',
       body: 'मंदिर के इतिहास, आराध्य देव और समुदाय के बारे में जानकारी यहां प्रकाशित करें।',
       ctaLabel: 'मंदिर के बारे में',
-      ctaTarget: '#temple',
+      ctaTarget: '#about',
     },
     templeDirectory: {
       enabled: true,
@@ -166,12 +161,8 @@ export function defaultWebsiteConfig(tenantId: string, name: string): WebsiteSit
     seva: {
       enabled: true,
       title: 'सेवा में सहभागी बनें',
-      items: [
-        { id: 'puja', icon: 'local_florist', label: 'पूजा / आराधना', subtitle: 'सेवा करें' },
-        { id: 'mandir', icon: 'temple_hindu', label: 'मंदिर सेवा', subtitle: 'सहयोग करें' },
-        { id: 'anna', icon: 'favorite', label: 'भोजन सेवा', subtitle: 'सहयोग करें' },
-        { id: 'volunteer', icon: 'groups', label: 'स्वयंसेवक बनें', subtitle: 'जुड़ें' },
-      ],
+      // Do not imply a temple offers a specific service until it is configured and verified.
+      items: [],
     },
     contact: {},
     footer: {
