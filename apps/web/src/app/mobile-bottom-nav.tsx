@@ -20,8 +20,12 @@ function navigationLabel(
   config: WebsiteSiteConfig | null,
   targets: string[],
   fallback: string,
+  defaultHindi: string,
+  locale: WebsiteLocale,
 ): string {
-  return config?.header.navItems.find((item) => targets.includes(item.target))?.label ?? fallback;
+  const configured = config?.header.navItems.find((item) => targets.includes(item.target))?.label;
+  if (!configured || (locale !== "hi" && configured === defaultHindi)) return fallback;
+  return configured;
 }
 
 export function MobileBottomNav({ config, active, locale }: MobileBottomNavProps) {
@@ -32,32 +36,32 @@ export function MobileBottomNav({ config, active, locale }: MobileBottomNavProps
   const showSeva = config?.seva.enabled ?? true;
 
   const primary: MobileNavItem | undefined = showEvents
-    ? { id: "events", label: navigationLabel(config, ["/events", "#events"], copy.navEvents), href: "/events", icon: "▦" }
+    ? { id: "events", label: navigationLabel(config, ["/events", "#events"], copy.navEvents, "कार्यक्रम", locale), href: "/events", icon: "▦" }
     : showGallery
-      ? { id: "gallery", label: navigationLabel(config, ["/gallery", "#gallery"], copy.navGallery), href: "/gallery", icon: "▧" }
+      ? { id: "gallery", label: navigationLabel(config, ["/gallery", "#gallery"], copy.navGallery, "गैलरी", locale), href: "/gallery", icon: "▧" }
       : showSeva
-        ? { id: "seva", label: navigationLabel(config, ["/seva", "#seva"], copy.navSeva), href: "/seva", icon: "✳" }
+        ? { id: "seva", label: navigationLabel(config, ["/seva", "#seva"], copy.navSeva, "सेवा", locale), href: "/seva", icon: "✳" }
         : undefined;
 
   const secondary: MobileNavItem | undefined = active === "gallery" && showGallery && primary?.id !== "gallery"
-    ? { id: "gallery", label: navigationLabel(config, ["/gallery", "#gallery"], copy.navGallery), href: "/gallery", icon: "▧" }
+    ? { id: "gallery", label: navigationLabel(config, ["/gallery", "#gallery"], copy.navGallery, "गैलरी", locale), href: "/gallery", icon: "▧" }
     : active === "seva" && showSeva && primary?.id !== "seva"
-      ? { id: "seva", label: navigationLabel(config, ["/seva", "#seva"], copy.navSeva), href: "/seva", icon: "✳" }
+      ? { id: "seva", label: navigationLabel(config, ["/seva", "#seva"], copy.navSeva, "सेवा", locale), href: "/seva", icon: "✳" }
       : showDarshan
-        ? { id: "darshan", label: navigationLabel(config, ["/darshan", "#darshan"], copy.navDarshan), href: "/darshan", icon: "◷" }
+        ? { id: "darshan", label: navigationLabel(config, ["/darshan", "#darshan"], copy.navDarshan, "दर्शन", locale), href: "/darshan", icon: "◷" }
         : showGallery && primary?.id !== "gallery"
-          ? { id: "gallery", label: navigationLabel(config, ["/gallery", "#gallery"], copy.navGallery), href: "/gallery", icon: "▧" }
+          ? { id: "gallery", label: navigationLabel(config, ["/gallery", "#gallery"], copy.navGallery, "गैलरी", locale), href: "/gallery", icon: "▧" }
           : showSeva && primary?.id !== "seva"
-            ? { id: "seva", label: navigationLabel(config, ["/seva", "#seva"], copy.navSeva), href: "/seva", icon: "✳" }
+            ? { id: "seva", label: navigationLabel(config, ["/seva", "#seva"], copy.navSeva, "सेवा", locale), href: "/seva", icon: "✳" }
             : undefined;
 
   const contactHref = hasPublicContactDetails(config?.contact) ? "/contact" : "/#contact";
   const items: MobileNavItem[] = [
-    { id: "home", label: navigationLabel(config, ["/"], copy.navHome), href: "/", icon: "⌂" },
-    { id: "temple", label: navigationLabel(config, ["#about", "#temple"], copy.navTemple), href: "/#about", icon: "ॐ" },
+    { id: "home", label: navigationLabel(config, ["/"], copy.navHome, "होम", locale), href: "/", icon: "⌂" },
+    { id: "temple", label: navigationLabel(config, ["#about", "#temple"], copy.navTemple, "मंदिर", locale), href: "/#about", icon: "ॐ" },
     ...(primary ? [primary] : []),
     ...(secondary ? [secondary] : []),
-    { id: "contact", label: navigationLabel(config, ["#contact", "/contact"], copy.navContact), href: contactHref, icon: "⌖" },
+    { id: "contact", label: navigationLabel(config, ["#contact", "/contact"], copy.navContact, "संपर्क", locale), href: contactHref, icon: "⌖" },
   ].slice(0, 5);
 
   return (
