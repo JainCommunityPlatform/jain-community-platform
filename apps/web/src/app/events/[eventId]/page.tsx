@@ -3,15 +3,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { getWebsitePageData, safeHref } from "@/lib/website";
+import { getOpenGraphLocale, getWebsitePageData, safeHref } from "@/lib/website";
 import { MobileBottomNav } from "../../mobile-bottom-nav";
+import { WebsiteLanguageSelector } from "../../website-language-selector";
 
 interface EventPageProps {
   params: Promise<{ eventId: string }>;
 }
 
 export async function generateMetadata({ params }: EventPageProps): Promise<Metadata> {
-  const [{ eventId }, { config }] = await Promise.all([params, getWebsitePageData()]);
+  const [{ eventId }, { config, locale }] = await Promise.all([params, getWebsitePageData()]);
   const event = config?.events.enabled
     ? config.events.items.find((item) => item.id === eventId)
     : undefined;
@@ -29,13 +30,14 @@ export async function generateMetadata({ params }: EventPageProps): Promise<Meta
       title: event.title,
       description,
       type: "article",
+      locale: getOpenGraphLocale(locale),
       ...(imageUrl ? { images: [{ url: imageUrl, alt: event.title }] } : {}),
     },
   };
 }
 
 export default async function TenantEventPage({ params }: EventPageProps) {
-  const [{ eventId }, { config, apiConfigured }] = await Promise.all([
+  const [{ eventId }, { config, apiConfigured, locale, availableLocales }] = await Promise.all([
     params,
     getWebsitePageData(),
   ]);
@@ -70,7 +72,10 @@ export default async function TenantEventPage({ params }: EventPageProps) {
             <small>{config.about.title}</small>
           </span>
         </Link>
-        <Link className="event-back-link" href="/events">सभी कार्यक्रम <span aria-hidden="true">↗</span></Link>
+        <div className="events-page-actions">
+          <WebsiteLanguageSelector locales={availableLocales} activeLocale={locale} />
+          <Link className="event-back-link" href="/events">सभी कार्यक्रम <span aria-hidden="true">↗</span></Link>
+        </div>
       </header>
 
       <article className="event-detail-content" id="main-content" tabIndex={-1} aria-labelledby="event-detail-title">
