@@ -14,11 +14,13 @@ const localeLabels: Record<WebsiteLocale, string> = {
 interface WebsiteLanguageSelectorProps {
   locales: WebsiteLocale[];
   activeLocale: WebsiteLocale;
+  label?: string;
 }
 
 export function WebsiteLanguageSelector({
   locales,
   activeLocale,
+  label = "Website language",
 }: WebsiteLanguageSelectorProps) {
   const router = useRouter();
   const available = [...new Set(locales)].filter((locale) => locale in localeLabels);
@@ -44,11 +46,11 @@ export function WebsiteLanguageSelector({
 
   return (
     <label className="website-language-selector">
-      <span className="sr-only">Website language</span>
+      <span className="sr-only">{label}</span>
       <select
         className="website-language-select"
-        aria-label="Website language"
-        title="Website language"
+        aria-label={label}
+        title={label}
         value={selectedLocale}
         onChange={(event) => changeLocale(event.currentTarget.value)}
       >
