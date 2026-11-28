@@ -28,9 +28,9 @@ export function MobileBottomNav({ config, active }: MobileBottomNavProps) {
         ? { id: "seva", label: "सेवा", href: "/seva", icon: "✳" }
         : undefined;
 
-  const secondary: MobileNavItem | undefined = active === "gallery" && showGallery
+  const secondary: MobileNavItem | undefined = active === "gallery" && showGallery && primary?.id !== "gallery"
     ? { id: "gallery", label: "गैलरी", href: "/gallery", icon: "▧" }
-    : active === "seva" && showSeva
+    : active === "seva" && showSeva && primary?.id !== "seva"
       ? { id: "seva", label: "सेवा", href: "/seva", icon: "✳" }
       : showDarshan
         ? { id: "darshan", label: "दर्शन", href: "/#darshan", icon: "◷" }
