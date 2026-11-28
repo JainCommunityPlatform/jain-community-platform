@@ -273,8 +273,8 @@ export default async function HomePage() {
       {teamItems.length ? (
         <section className="team-section section-wrap" id="team" aria-labelledby="team-heading">
           <div className="team-section-heading">
-            <p className="section-kicker">{teamTitle} <span aria-hidden="true">✳</span></p>
-            <h2 id="team-heading">मंदिर सेवा में समर्पित जन</h2>
+            <p className="section-kicker">हमारा मंदिर परिवार <span aria-hidden="true">✳</span></p>
+            <h2 id="team-heading">{teamTitle}</h2>
           </div>
           <div className="team-grid">
             {teamItems.slice(0, 20).map((member) => {

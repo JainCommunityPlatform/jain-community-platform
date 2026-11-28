@@ -34,6 +34,18 @@ describe('WebsiteService', () => {
     expect(firestore.getWebsiteConfig).toHaveBeenCalledWith('tenant-1');
   });
 
+  it('adds the disabled public team default to legacy tenant website documents', async () => {
+    const legacy = defaultWebsiteConfig('tenant-1', 'Temple One') as Record<string, unknown>;
+    delete legacy.team;
+    firestore.getWebsiteConfig.mockResolvedValue(legacy);
+    const service = new WebsiteService(firestore as never, tenantContext as never, audit as never);
+
+    await expect(service.getCurrent()).resolves.toMatchObject({
+      tenantId: 'tenant-1',
+      team: { enabled: false, title: 'मंदिर की टीम', items: [] },
+    });
+  });
+
   it('does not publish assumed timings, seva opportunities, or contact details by default', () => {
     const config = defaultWebsiteConfig('tenant-1', 'Temple One');
 
@@ -142,6 +154,12 @@ describe('WebsiteService', () => {
         imageUrl: 'https://images.example.test/member.jpg',
       }] },
     })).rejects.toThrow('require descriptive alternative text');
+
+    await expect(service.updateCurrent({
+      team: { items: [{
+        id: 'member-1', name: 'Member', role: 'Trustee', email: 'private@example.test',
+      }] },
+    })).rejects.toThrow('only approved profile fields');
 
     await expect(service.updateCurrent({
       hero: { title: '   ' },

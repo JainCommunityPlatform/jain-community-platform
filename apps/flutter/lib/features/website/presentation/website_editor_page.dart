@@ -528,11 +528,13 @@ class _WebsiteEditorPageState extends State<WebsiteEditorPage> {
     );
     if (result == null || !mounted) return;
 
+    // Preserve stable IDs and any future fields that are not editable in this dialog.
+    final updatedItem = <String, dynamic>{...initial, ...result};
     final next = [...items];
     if (index == null) {
-      next.add(result);
+      next.add(updatedItem);
     } else {
-      next[index] = result;
+      next[index] = updatedItem;
     }
     setState(() {
       final sectionMap = _map(_site![section]);

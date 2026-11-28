@@ -270,8 +270,13 @@ function validateWebsiteConfig(config: WebsiteSiteConfig): void {
   }
 
   const team = config.team;
-  if (!team || typeof team.enabled !== 'boolean' || typeof team.title !== 'string' || !team.title.trim()) {
-    throw new BadRequestException('A public team section requires an enabled flag and title');
+  if (!team || typeof team.enabled !== 'boolean' || typeof team.title !== 'string' ||
+      !team.title.trim() || team.title.length > 80) {
+    throw new BadRequestException('A public team section requires a title of at most 80 characters and an enabled flag');
+  }
+  const allowedTeamFields = new Set(['enabled', 'title', 'items']);
+  if (Object.keys(team).some((field) => !allowedTeamFields.has(field))) {
+    throw new BadRequestException('Public team sections may contain only enabled, title and items');
   }
   if (!Array.isArray(team.items)) {
     throw new BadRequestException('Public team members must be an array');

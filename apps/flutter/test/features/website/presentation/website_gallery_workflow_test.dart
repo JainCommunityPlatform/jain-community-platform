@@ -818,6 +818,7 @@ void main() {
     expect(team['title'], 'मंदिर की टीम');
     final members = team['items'] as List<dynamic>;
     expect(members, hasLength(1));
+    expect((members.single as Map<String, dynamic>)['id'], isNotEmpty);
     expect(members.single, containsPair('name', 'Approved public trustee'));
     expect(members.single, containsPair('role', 'Temple trustee'));
     expect(members.single, containsPair('bio', 'A tenant-approved public profile.'));

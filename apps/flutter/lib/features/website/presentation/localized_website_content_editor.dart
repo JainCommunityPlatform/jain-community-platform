@@ -180,6 +180,7 @@ class _LocalizedWebsiteContentEditorState
               title: Text(
                 item['title']?.toString() ??
                     item['label']?.toString() ??
+                    item['name']?.toString() ??
                     item['id'].toString(),
               ),
               subtitle: Text(
@@ -225,6 +226,8 @@ class _LocalizedWebsiteContentEditorState
         return 'Role';
       case 'bio':
         return 'Biography';
+      case 'imageAlt':
+        return 'Image alternative text';
       case 'subtitle':
         return 'Subtitle';
       default:
