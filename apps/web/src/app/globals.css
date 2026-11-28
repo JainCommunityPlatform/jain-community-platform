@@ -54,3 +54,18 @@ a.directory-card:hover{transform:translateY(-3px);border-color:#c8a879}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:900px){.directory-section{grid-template-columns:1fr}.directory-intro{max-width:620px}.directory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.directory-section{gap:24px}.directory-grid{grid-template-columns:1fr}.directory-card{min-height:112px}.directory-image{width:100px;flex-basis:100px;min-height:112px}.directory-image img{min-height:112px}.directory-search{max-width:none}}
+
+.quick-info-strip{padding-top:38px;padding-bottom:38px}
+.quick-info-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.quick-info-card{display:flex;align-items:flex-start;gap:13px;min-width:0;min-height:128px;padding:21px 17px;background:var(--surface,#fffdf8);border:1px solid var(--line);box-shadow:0 8px 24px #5c3b1708}
+a.quick-info-card{transition:transform .2s,border-color .2s}
+a.quick-info-card:hover{transform:translateY(-3px);border-color:#c8a879}
+.quick-info-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:50%;background:#f2e5d2;color:var(--saffron);font-size:20px}
+.quick-info-copy{display:flex;flex-direction:column;gap:6px;min-width:0}
+.quick-info-copy strong{font-family:'Noto Serif Devanagari',serif;font-size:13px;font-weight:600;line-height:1.5}
+.quick-info-copy>span:not(.quick-info-link){font-size:11px;color:var(--ink);line-height:1.7;overflow-wrap:anywhere}
+.quick-info-copy small{font-size:10px;color:var(--muted);line-height:1.6}
+.quick-info-link{font-size:10px;color:var(--saffron);margin-top:2px}
+.quick-info-link span{margin-left:5px}
+@media(max-width:1000px){.quick-info-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.quick-info-strip{padding-top:25px;padding-bottom:35px}.quick-info-grid{grid-template-columns:1fr 1fr;gap:9px}.quick-info-card{min-height:132px;padding:14px 12px;gap:9px}.quick-info-icon{flex-basis:30px;width:30px;height:30px;font-size:16px}.quick-info-copy strong{font-size:11px}.quick-info-copy>span:not(.quick-info-link){font-size:10px}}
