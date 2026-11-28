@@ -10,7 +10,7 @@ const fallbackNavigation = [
   { label: "मंदिर परिचय", target: "#about" },
   { label: "कार्यक्रम", target: "#events" },
   { label: "सेवा एवं दान", target: "#seva" },
-  { label: "गैलरी", target: "#gallery" },
+  { label: "गैलरी", target: "/gallery" },
   { label: "संपर्क", target: "#contact" },
 ];
 
@@ -22,7 +22,7 @@ const quickInfoGlyphs: Record<string, string> = {
 };
 
 const fallbackQuickLinks = [
-  { number: "01", title: "मंदिर परिचय", description: "श्री आदिनाथ जिनालय और हमारी आध्यात्मिक विरासत के बारे में जानें।", href: "#about" },
+  { number: "01", title: "मंदिर परिचय", description: "अपने मंदिर के परिचय और आध्यात्मिक विरासत के बारे में जानें।", href: "#about" },
   { number: "02", title: "कार्यक्रम एवं आयोजन", description: "आगामी धार्मिक कार्यक्रमों और सामुदायिक आयोजनों की जानकारी।", href: "#events" },
   { number: "03", title: "सेवा एवं सहयोग", description: "मंदिर की सेवा, दान और समाज के कार्यों में सहभागी बनें।", href: "#seva" },
 ];
@@ -37,22 +37,33 @@ export default async function HomePage() {
   const configuredNavigation = config?.header.navItems.length
     ? config.header.navItems
     : fallbackNavigation;
+  const visibleNavigation = configuredNavigation
+    .filter((item) => {
+      if (item.target === "#events" || item.target === "/events") return config?.events.enabled ?? true;
+      if (item.target === "#gallery" || item.target === "/gallery") return config?.gallery.enabled ?? true;
+      if (item.target === "#seva" || item.target === "/seva") return config?.seva.enabled ?? true;
+      if (item.target === "#darshan") return Boolean(config?.quickInfo.length);
+      return true;
+    })
+    .map((item) => item.target === "#gallery" && !config?.gallery.items.length
+      ? { ...item, target: "/gallery" }
+      : item);
   const navigation = [
-    ...configuredNavigation,
-    ...(config?.quickInfo.length && !configuredNavigation.some((item) => item.target === "#darshan")
+    ...visibleNavigation,
+    ...(config?.quickInfo.length && !visibleNavigation.some((item) => item.target === "#darshan")
       ? [{ label: "दर्शन", target: "#darshan" }]
       : []),
-    ...(config?.templeDirectory.enabled && !configuredNavigation.some((item) => item.target === "#temples")
+    ...(config?.templeDirectory.enabled && !visibleNavigation.some((item) => item.target === "#temples")
       ? [{ label: "मंदिर खोजें", target: "#temples" }]
       : []),
   ];
   const title = config?.hero.title ?? "आस्था का केंद्र। समाज की प्रेरणा।";
   const description = config?.hero.description
-    ?? "श्री आदिनाथ जिनालय, बड़े बाबा खाराड़ी में आपका स्वागत है। जिनशासन की परंपरा, सेवा और समाज के मंगल कार्यों से जुड़ें।";
+    ?? "अपने मंदिर की परंपरा, सेवा और समाज के मंगल कार्यों से जुड़ें।";
   const heroTarget = safeHref(config?.hero.ctaTarget) ?? "#about";
   const aboutTitle = config?.about.title ?? "जहाँ श्रद्धा मिलती है, समर्पण से।";
   const aboutBody = config?.about.body
-    ?? "बड़े बाबा खाराड़ी केवल एक मंदिर नहीं, बल्कि श्रद्धा, संस्कार और सामुदायिक सेवा का साझा स्थान है। इस वेबसाइट के माध्यम से मंदिर की गतिविधियों, आयोजनों और सेवा के अवसरों से जुड़े रहें।";
+    ?? "मंदिर की परंपरा, गतिविधियों, आयोजनों और सेवा के अवसरों के बारे में यहाँ जानकारी प्राप्त करें।";
   const contactEmail = config?.contact.email;
   const contactPhone = config?.contact.phone;
   const contactAddress = config?.contact.address;
@@ -71,13 +82,13 @@ export default async function HomePage() {
 
   return (
     <main style={tenantTheme}>
-      <div className="announcement">{config?.hero.eyebrow ?? "श्री आदिनाथ जिनालय · खाराड़ी, पुणे"}</div>
+      <div className="announcement">{config?.hero.eyebrow ?? "॥ जय जिनेन्द्र ॥"}</div>
       <header className="site-header">
         <Link className="brand" href="/" aria-label="मंदिर होम">
           {config?.header.logoUrl?.startsWith("https://")
             ? <img className="tenant-logo" src={config.header.logoUrl} alt="" />
             : <span className="brand-mark" aria-hidden="true">ॐ</span>}
-          <span><strong>{config?.hero.title ?? "बड़े बाबा खाराड़ी"}</strong><small>{config?.about.title ?? "श्री आदिनाथ जिनालय"}</small></span>
+          <span><strong>{config?.hero.title ?? "जैन मंदिर"}</strong><small>{config?.about.title ?? "मंदिर परिचय"}</small></span>
         </Link>
         <nav aria-label="मुख्य नेविगेशन">
           {navigation.map((item, index) => {
@@ -98,7 +109,7 @@ export default async function HomePage() {
             <a className="button-primary" href={heroTarget}>{config?.hero.ctaLabel ?? "मंदिर के बारे में"} <span aria-hidden="true">↗</span></a>
             <a className="button-quiet" href="#events">आगामी कार्यक्रम <span aria-hidden="true">→</span></a>
           </div>
-          <div className="hero-note"><span className="note-symbol">✳</span><span><strong>एक साथ, धर्म और सेवा के पथ पर</strong><small>{config?.footer.tagline ?? "बड़े बाबा खाराड़ी जैन समाज"}</small></span></div>
+          <div className="hero-note"><span className="note-symbol">✳</span><span><strong>एक साथ, धर्म और सेवा के पथ पर</strong><small>{config?.footer.tagline ?? "जिनशासन, श्रद्धा और सेवा"}</small></span></div>
         </div>
         <div className="hero-art" role="img" aria-label={config?.hero.imageUrl?.startsWith("https://") ? "मंदिर की तस्वीर" : "मंदिर का चित्र"}>
           <div className="art-frame">
@@ -115,7 +126,7 @@ export default async function HomePage() {
                 </div>
               </>
             )}
-            <div className="art-caption"><span>{config?.about.title ?? "श्री आदिनाथ जिनालय"}</span><span>{contactAddress ?? "खाराड़ी · पुणे"}</span></div>
+            <div className="art-caption"><span>{config?.about.title ?? "मंदिर परिचय"}</span>{contactAddress ? <span>{contactAddress}</span> : null}</div>
           </div>
           <span className="art-seal">णमो<br />अरिहंताणं</span>
         </div>
@@ -149,6 +160,7 @@ export default async function HomePage() {
       ) : null}
 
       <section className="intro section-wrap" id="about">
+        <span id="temple" aria-hidden="true" />
         <div className="section-kicker">हमारा जिनालय <span>✳</span></div>
         <div className="intro-grid">
           <h2>{aboutTitle}</h2>
@@ -206,14 +218,14 @@ export default async function HomePage() {
       ) : null}
 
       <footer id="contact">
-        <div className="footer-brand"><span className="brand-mark">ॐ</span><span><strong>{config?.hero.title ?? "बड़े बाबा खाराड़ी"}</strong><small>{config?.about.title ?? "श्री आदिनाथ जिनालय · पुणे"}</small></span></div>
+        <div className="footer-brand"><span className="brand-mark">ॐ</span><span><strong>{config?.hero.title ?? "जैन मंदिर"}</strong><small>{config?.about.title ?? "मंदिर परिचय"}</small></span></div>
         <p>अहिंसा परमो धर्मः</p>
         {contactAddress ? <span className="footer-contact">{contactAddress}</span> : null}
         {contactPhone ? <a href={`tel:${contactPhone.replace(/[^+0-9]/g, "")}`}>कॉल करें ↗</a> : null}
         {config?.contact.whatsapp ? <a href={`https://wa.me/${config.contact.whatsapp.replace(/[^0-9]/g, "")}`} target="_blank" rel="noreferrer">WhatsApp ↗</a> : null}
-        {contactEmail ? <a href={`mailto:${contactEmail}`}>संपर्क करें ↗</a> : <a href="mailto:contact@badebabakharadi.com">संपर्क करें ↗</a>}
+        {contactEmail ? <a href={`mailto:${contactEmail}`}>संपर्क करें ↗</a> : null}
         {config?.contact.mapUrl && safeHref(config.contact.mapUrl) ? <a href={safeHref(config.contact.mapUrl)} target="_blank" rel="noreferrer">मैप देखें ↗</a> : null}
-        <small className="copyright">© {new Date().getFullYear()} {config?.hero.title ?? "बड़े बाबा खाराड़ी"} · JCP</small>
+        <small className="copyright">© {new Date().getFullYear()} {config?.hero.title ?? "जैन मंदिर"} · JCP</small>
       </footer>
       <MobileBottomNav config={config} active="home" />
     </main>

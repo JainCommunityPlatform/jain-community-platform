@@ -25,8 +25,26 @@ describe('WebsiteService', () => {
     await expect(service.getCurrent()).resolves.toMatchObject({
       tenantId: 'tenant-1',
       hero: { title: 'Temple One' },
+      about: { title: 'मंदिर परिचय' },
+      quickInfo: [],
+      seva: { items: [] },
+      contact: {},
     });
     expect(firestore.getWebsiteConfig).toHaveBeenCalledWith('tenant-1');
+  });
+
+  it('does not publish assumed timings, seva opportunities, or contact details by default', () => {
+    const config = defaultWebsiteConfig('tenant-1', 'Temple One');
+
+    expect(config.about.title).toBe('मंदिर परिचय');
+    expect(config.hero.ctaTarget).toBe('#about');
+    expect(config.header.navItems.some((item) => item.target === '#darshan')).toBe(false);
+    expect(config.header.navItems.some((item) => item.target === '#temple' || item.target === '#gallery')).toBe(false);
+    expect(config.header.navItems.some((item) => item.target === '/gallery')).toBe(true);
+    expect(config.about.ctaTarget).toBe('#about');
+    expect(config.quickInfo).toEqual([]);
+    expect(config.seva.items).toEqual([]);
+    expect(config.contact).toEqual({});
   });
 
   it('updates only the resolved tenant configuration and audits the change', async () => {
