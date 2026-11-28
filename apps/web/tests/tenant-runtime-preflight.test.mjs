@@ -165,6 +165,16 @@ test("does not warn about disabled empty modules", () => {
   assert.deepEqual(audit.warnings, []);
 });
 
+test("accepts a gallery title as the public alt-text fallback", () => {
+  const audit = auditTenantContent({
+    gallery: {
+      enabled: true,
+      items: [{ id: "photo-1", imageUrl: "https://images.example/photo.jpg", title: "Temple courtyard" }],
+    },
+  });
+  assert.equal(audit.gallery.missingAltCount, 0);
+});
+
 test("flags malformed tenant content without exposing field values", () => {
   const audit = auditTenantContent({
     hero: { title: "Temple", imageUrl: "http://images.example/hero.jpg" },
