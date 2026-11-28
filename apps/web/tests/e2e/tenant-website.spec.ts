@@ -189,7 +189,7 @@ test("filters invalid contact actions on the seva page", async ({ page }) => {
 
 
 test("provides a keyboard skip link on every public route", async ({ page }) => {
-  const routes = ["/", "/events", "/events/alpha-event", "/gallery", "/seva", "/contact"];
+  const routes = ["/", "/events", "/events/alpha-event", "/gallery", "/seva", "/contact", "/darshan"];
 
   for (const route of routes) {
     await page.goto(route);
@@ -320,7 +320,7 @@ test("ignores client-supplied x-forwarded-host for tenant content and canonical 
 });
 
 test("keeps every public route within the viewport across phone, tablet and desktop widths", async ({ page }) => {
-  const routes = ["/", "/events", "/events/alpha-event", "/gallery", "/seva", "/contact"];
+  const routes = ["/", "/events", "/events/alpha-event", "/gallery", "/seva", "/contact", "/darshan"];
   const widths = [320, 390, 768, 1024, 1440];
 
   for (const width of widths) {
@@ -356,7 +356,7 @@ test("keeps every public route within the viewport across phone, tablet and desk
 });
 
 test("audits baseline semantic accessibility across public routes", async ({ page }) => {
-  const routes = ["/", "/events", "/events/alpha-event", "/gallery", "/seva", "/contact"];
+  const routes = ["/", "/events", "/events/alpha-event", "/gallery", "/seva", "/contact", "/darshan"];
 
   for (const route of routes) {
     const response = await page.goto(route);
