@@ -156,6 +156,31 @@ describe('WebsiteService', () => {
     })).rejects.toThrow('require descriptive alternative text');
 
     await expect(service.updateCurrent({
+      team: {
+        enabled: true,
+        items: [{
+          id: 'member-1',
+          name: 'Approved trustee',
+          role: 'Temple trustee',
+          imageUrl: 'https://images.example.test/member.jpg',
+          imageAlt: 'Portrait of approved trustee',
+        }],
+      },
+    })).resolves.toMatchObject({
+      team: {
+        enabled: true,
+        items: [{ id: 'member-1', name: 'Approved trustee' }],
+      },
+    });
+
+    await expect(service.updateCurrent({
+      team: { items: [
+        { id: 'duplicate', name: 'First', role: 'Trustee' },
+        { id: 'duplicate', name: 'Second', role: 'Coordinator' },
+      ] },
+    })).rejects.toThrow('IDs must be unique');
+
+    await expect(service.updateCurrent({
       team: { items: [{
         id: 'member-1', name: 'Member', role: 'Trustee', email: 'private@example.test',
       }] },
@@ -295,11 +320,13 @@ describe('WebsiteService', () => {
     })).rejects.toThrow('at most 20 team overrides');
 
     await expect(service.updateCurrent({
-      localizedContent: { en: { team: { items: { 'member-1': { email: 'private@example.test' } } } },
+      localizedContent: {
+        en: { team: { items: { 'member-1': { email: 'private@example.test' } } } },
+      } as never,
     })).rejects.toThrow('only approved profile fields');
 
     await expect(service.updateCurrent({
-      localizedContent: { en: { team: { email: 'private@example.test' } } },
+      localizedContent: { en: { team: { email: 'private@example.test' } } } as never,
     })).rejects.toThrow('only title and items');
   });
 
