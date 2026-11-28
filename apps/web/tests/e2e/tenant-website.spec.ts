@@ -113,3 +113,15 @@ test("fails closed for unknown hosts and mismatched tenant configuration", async
   expect(mismatchedResponse?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "Alpha Temple" })).toHaveCount(0);
 });
+
+
+test("filters invalid contact actions on the seva page", async ({ page }) => {
+  await page.goto("http://tenant-invalid.localhost:3000/seva");
+
+  const actions = page.locator(".seva-page-contact-actions");
+  await expect(actions.locator('a[href^="tel:"]')).toHaveCount(0);
+  await expect(actions.locator('a[href^="https://wa.me/"]')).toHaveCount(0);
+  await expect(actions.locator('a[href^="mailto:"]')).toHaveCount(0);
+  await expect(actions.locator('a[href^="javascript:"]')).toHaveCount(0);
+  await expect(actions.getByRole("link", { name: /संपर्क विवरण/ })).toHaveAttribute("href", "/#contact");
+});

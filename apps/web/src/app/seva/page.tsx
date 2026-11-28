@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { getWebsitePageData, safeHref } from "@/lib/website";
+import { getPublicContactDetails, getWebsitePageData, safeHref } from "@/lib/website";
 import { MobileBottomNav } from "../mobile-bottom-nav";
 
 const sevaGlyphs: Record<string, string> = {
@@ -48,10 +48,11 @@ export default async function SevaPage() {
     "--surface": config.theme.surface,
     "--gold": config.theme.accent,
   } as CSSProperties) : undefined;
-  const phone = config?.contact.phone;
-  const whatsapp = config?.contact.whatsapp;
-  const email = config?.contact.email;
-  const mapUrl = safeHref(config?.contact.mapUrl);
+  const contact = getPublicContactDetails(config?.contact);
+  const phone = contact.phone;
+  const whatsapp = contact.whatsapp;
+  const email = contact.email;
+  const mapUrl = contact.mapUrl;
 
   return (
     <main className="seva-page" style={tenantTheme}>
