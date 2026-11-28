@@ -11,6 +11,19 @@ test("resolves the correct tenant website from each hostname", async ({ page }) 
   await expect(page.getByText("Introduction for Alpha.")).toHaveCount(0);
 });
 
+
+test("renders tenant announcement bar with locale override and hostname isolation", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".announcement")).toHaveText("Alpha tenant announcement");
+
+  await page.locator(".website-language-select").selectOption("mr");
+  await expect(page.locator(".announcement")).toHaveText("Alpha Marathi announcement");
+
+  await page.goto("http://tenant-b.localhost:3000/");
+  await expect(page.locator(".announcement")).toHaveText("Beta tenant announcement");
+});
+
+
 test("hides disabled module links and redirects disabled hero targets to temple introduction", async ({ page }) => {
   const response = await page.goto("http://tenant-disabled.localhost:3000/");
   expect(response?.status()).toBe(200);

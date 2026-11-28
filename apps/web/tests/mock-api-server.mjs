@@ -155,6 +155,7 @@ alphaSite.quickInfo = [
   },
 ];
 alphaSite.hero.subtitle = "Alpha base subtitle";
+alphaSite.hero.eyebrow = "Alpha tenant announcement";
 alphaSite.localizedContent = {
   mr: {
     header: {
@@ -165,6 +166,7 @@ alphaSite.localizedContent = {
     },
     hero: {
       title: "Alpha Temple Marathi",
+      eyebrow: "Alpha Marathi announcement",
       description: "Alpha temple introduction in Marathi.",
     },
     about: {
@@ -215,6 +217,7 @@ alphaSite.localizedContent = {
 };
 
 const betaSite = createSiteConfig("tenant-beta", "Beta", "beta");
+betaSite.hero.eyebrow = "Beta tenant announcement";
 betaSite.team = {
   enabled: true,
   title: "Beta Team",
