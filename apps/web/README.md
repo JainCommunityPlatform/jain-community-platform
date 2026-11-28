@@ -58,3 +58,12 @@ Attach `badebabakharadi.com` to the deployed Worker as a Custom Domain. Configur
 ## Current product boundary
 
 The current public experience is a responsive, Hindi-first temple landing page with configurable hero, introduction, quick information, events, gallery, seva and contact sections. The temple illustration is a placeholder until approved photography is configured. Events are configuration cards, and transaction-grade donations must use the approved JCP giving workflow before launch.
+
+## Tenant content routes
+
+- `/` renders the tenant's configured temple homepage.
+- `/events` lists the tenant's configured events.
+- `/events/[eventId]` renders one event from that same tenant configuration.
+- `/gallery` renders the tenant's full configured gallery; the homepage shows a preview.
+
+These routes resolve the incoming hostname server-side and use the existing tenant website configuration. Disabled event or gallery sections are not exposed as public routes. Event and gallery pages do not accept tenant IDs from query parameters or client input.
