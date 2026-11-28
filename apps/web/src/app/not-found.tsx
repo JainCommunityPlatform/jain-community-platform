@@ -1,6 +1,10 @@
 import Link from "next/link";
 
-export default function NotFound() {
+import { getWebsitePageData } from "@/lib/website";
+
+export default async function NotFound() {
+  const { config } = await getWebsitePageData();
+
   return (
     <main className="not-found-page">
       <section className="not-found-card" aria-labelledby="not-found-title">
@@ -10,9 +14,11 @@ export default function NotFound() {
           इस पते पर कोई प्रकाशित जानकारी नहीं मिली। कृपया पता जाँचें या मंदिर के
           व्यवस्थापक से सही वेबसाइट लिंक प्राप्त करें।
         </p>
-        <Link className="button-primary" href="/">
-          मुख्य पृष्ठ पर लौटें <span aria-hidden="true">↗</span>
-        </Link>
+        {config ? (
+          <Link className="button-primary" href="/">
+            मुख्य पृष्ठ पर लौटें <span aria-hidden="true">↗</span>
+          </Link>
+        ) : null}
       </section>
     </main>
   );
