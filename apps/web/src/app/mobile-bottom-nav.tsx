@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import type { WebsiteSiteConfig } from "@/lib/website";
+import { hasPublicContactDetails, type WebsiteSiteConfig } from "@/lib/website";
 
 type MobileNavItem = {
   id: string;
@@ -40,12 +40,13 @@ export function MobileBottomNav({ config, active }: MobileBottomNavProps) {
             ? { id: "seva", label: "सेवा", href: "/seva", icon: "✳" }
             : undefined;
 
+  const contactHref = hasPublicContactDetails(config?.contact) ? "/contact" : "/#contact";
   const items: MobileNavItem[] = [
     { id: "home", label: "होम", href: "/", icon: "⌂" },
     { id: "temple", label: "मंदिर", href: "/#about", icon: "ॐ" },
     ...(primary ? [primary] : []),
     ...(secondary ? [secondary] : []),
-    { id: "contact", label: "संपर्क", href: "/#contact", icon: "⌖" },
+    { id: "contact", label: "संपर्क", href: contactHref, icon: "⌖" },
   ].slice(0, 5);
 
   return (
