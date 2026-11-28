@@ -87,6 +87,11 @@ function hasText(value) {
   return typeof value === "string" && value.trim().length > 0;
 }
 
+function hasConfiguredValue(value) {
+  if (value === undefined || value === null) return false;
+  return typeof value !== "string" || value.trim().length > 0;
+}
+
 function isSecureHttpsUrl(value) {
   if (!hasText(value)) return false;
   try {
@@ -182,7 +187,7 @@ export function auditTenantContent(site, campaigns = []) {
     isValidContactField(field, site?.contact?.[field]),
   );
   const invalidContactFields = contactFieldOrder.filter((field) =>
-    hasText(site?.contact?.[field]) && !isValidContactField(field, site.contact[field]),
+    hasConfiguredValue(site?.contact?.[field]) && !isValidContactField(field, site.contact[field]),
   );
   const { locales, unsupportedCount: unsupportedLocaleCount } = normalizeLocales(
     site?.header?.languages,

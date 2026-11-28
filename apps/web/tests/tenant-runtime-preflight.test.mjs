@@ -194,6 +194,29 @@ test("accepts a gallery title as the public alt-text fallback", () => {
   assert.equal(audit.gallery.missingAltCount, 0);
 });
 
+test("flags non-string public contact values without exposing their values", () => {
+  const audit = auditTenantContent({
+    hero: { title: "Temple", imageUrl: "https://images.example/hero.jpg" },
+    about: { title: "About", body: "Temple information" },
+    header: { languages: ["hi"] },
+    quickInfo: [{ type: "timings", title: "Darshan", value: "Tenant-authored schedule" }],
+    contact: {
+      address: 12345,
+      phone: "+91 (98765) 43210",
+      email: "temple@example.test",
+      mapUrl: 67890,
+    },
+  });
+
+  assert.deepEqual(audit.contactFields, ["phone", "email"]);
+  assert.deepEqual(audit.invalidContactFields, ["address", "mapUrl"]);
+  assert.equal(audit.readinessStatus, "needs-review");
+  const warningText = audit.warnings.join(" ");
+  assert.ok(warningText.includes("address, mapUrl"));
+  assert.ok(!warningText.includes("12345"));
+  assert.ok(!warningText.includes("67890"));
+});
+
 test("flags malformed tenant content without exposing field values", () => {
   const audit = auditTenantContent({
     hero: { title: "Temple", imageUrl: "http://images.example/hero.jpg" },
