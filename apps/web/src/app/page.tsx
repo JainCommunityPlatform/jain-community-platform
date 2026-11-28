@@ -1,7 +1,8 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getWebsitePageData, safeHref } from "@/lib/website";
+import { getPublicTemples, getWebsitePageData, safeHref } from "@/lib/website";
+import { TempleDirectory } from "./temple-directory";
 
 const fallbackNavigation = [
   { label: "मंदिर परिचय", target: "#about" },
@@ -18,7 +19,10 @@ const fallbackQuickLinks = [
 ];
 
 export default async function HomePage() {
-  const { config, apiConfigured } = await getWebsitePageData();
+  const [{ config, apiConfigured }, publicTemples] = await Promise.all([
+    getWebsitePageData(),
+    getPublicTemples(),
+  ]);
   if (apiConfigured && !config) notFound();
 
   const navigation = config?.header.navItems.length
@@ -115,6 +119,16 @@ export default async function HomePage() {
           })) : fallbackQuickLinks).map((item) => <a className="quick-card" href={item.href} key={item.number}><span className="card-number">{item.number}</span><span className="card-arrow">↗</span><h3>{item.title}</h3><p>{item.description}</p><span className="card-link">और जानें <span aria-hidden="true">→</span></span></a>)}
         </div>
       </section>
+
+      {config?.templeDirectory.enabled ? (
+        <TempleDirectory
+          temples={publicTemples}
+          title={config.templeDirectory.title}
+          subtitle={config.templeDirectory.subtitle}
+          showSearch={config.templeDirectory.showSearch}
+          limit={config.templeDirectory.limit}
+        />
+      ) : null}
 
       <section className="events-band" id="events">
         <div><p className="section-kicker">{config?.events.title ?? "समाज और जिनशासन"}</p><h2>धर्म से जुड़ें।<br /><em>समाज के साथ बढ़ें।</em></h2></div>
