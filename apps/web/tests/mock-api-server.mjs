@@ -79,6 +79,11 @@ function createSiteConfig(tenantId, name, slug, includeContact = true) {
         target: "/#contact",
       }],
     },
+    team: {
+      enabled: false,
+      title: `${name} Team`,
+      items: [],
+    },
     contact: includeContact ? {
       address: `${name} Jinalay Road, Pune`,
       phone: "+91 (1234) 567890",
@@ -123,6 +128,19 @@ invalidContactSite.quickInfo = [{
 const alphaSite = createSiteConfig("tenant-alpha", "Alpha", "alpha");
 alphaSite.header.navItems.push({ label: "Temple directory page", target: "/temples" });
 alphaSite.header.languages = ["hi", "mr", "en", "gu"];
+alphaSite.team = {
+  enabled: true,
+  title: "Alpha Team",
+  items: [{
+    id: "alpha-member",
+    name: "Alpha Trustee",
+    role: "Temple trustee",
+    bio: "Public profile for Alpha Temple.",
+    imageUrl: "https://images.example.test/alpha-member.jpg",
+    imageAlt: "Portrait of Alpha Trustee",
+  }],
+};
+alphaSite.header.navItems.push({ label: "Team", target: "#team" });
 alphaSite.quickInfo = [
   {
     type: "timings",
@@ -180,11 +198,29 @@ alphaSite.localizedContent = {
         },
       },
     },
+    team: {
+      title: "Alpha Marathi Team",
+      items: {
+        "alpha-member": {
+          name: "Alpha Marathi Trustee",
+          role: "विश्वस्त",
+          bio: "मराठीतील परीक्षण केलेला परिचय.",
+        },
+      },
+    },
     footer: {
       tagline: "Alpha community in Marathi.",
     },
   },
 };
+
+const betaSite = createSiteConfig("tenant-beta", "Beta", "beta");
+betaSite.team = {
+  enabled: true,
+  title: "Beta Team",
+  items: [{ id: "beta-member", name: "Beta Coordinator", role: "Coordinator" }],
+};
+betaSite.header.navItems.push({ label: "Team", target: "#team" });
 
 const emptySite = createSiteConfig("tenant-empty", "Empty", "empty", false);
 delete emptySite.quickInfo;
@@ -205,12 +241,13 @@ unavailableLinksSite.header.navItems.push(
   { label: "Campaign section", target: "#campaigns" },
   { label: "Campaign page", target: "/campaigns" },
   { label: "Darshan page", target: "/darshan" },
+  { label: "Team page", target: "/team" },
   { label: "Contact anchor", target: "#contact" },
 );
 
 const sites = new Map([
   ["tenant-alpha", alphaSite],
-  ["tenant-beta", createSiteConfig("tenant-beta", "Beta", "beta")],
+  ["tenant-beta", betaSite],
   ["tenant-empty", emptySite],
   ["tenant-invalid", invalidContactSite],
   ["tenant-disabled", disabledModulesSite],

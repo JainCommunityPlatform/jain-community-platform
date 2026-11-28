@@ -123,6 +123,38 @@ test("uses layout-safe Next Image rendering for tenant gallery media", async ({ 
   await expect(page.locator(".gallery-image-frame")).toHaveCSS("aspect-ratio", "4 / 3");
 });
 
+test("renders public team profiles with tenant isolation, locale fallback and optional visibility", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Alpha Team", level: 2 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Alpha Trustee", level: 3 })).toBeVisible();
+  await expect(page.getByText("Temple trustee")).toBeVisible();
+  await expect(page.getByRole("img", { name: "Portrait of Alpha Trustee" })).toBeVisible();
+  await expect(
+    page.getByRole("navigation", { name: "मुख्य नेविगेशन" }).getByRole("link", { name: "Team" }),
+  ).toHaveAttribute("href", "#team");
+
+  await page.locator(".website-language-select").selectOption("mr");
+  await expect(page.getByRole("heading", { name: "Alpha Marathi Team", level: 2 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Alpha Marathi Trustee", level: 3 })).toBeVisible();
+
+  await page.goto("http://tenant-b.localhost:3000/");
+  await expect(page.getByRole("heading", { name: "Beta Team", level: 2 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Beta Coordinator", level: 3 })).toBeVisible();
+  await expect(page.getByText("Alpha Trustee")).toHaveCount(0);
+  await expect(page.getByText("Alpha Marathi Trustee")).toHaveCount(0);
+
+  await page.goto("http://tenant-empty.localhost:3000/");
+  await expect(page.locator("#team")).toHaveCount(0);
+  await expect(
+    page.getByRole("navigation", { name: "मुख्य नेविगेशन" }).getByRole("link", { name: /Team/ }),
+  ).toHaveCount(0);
+
+  await page.goto("http://tenant-unavailable-links.localhost:3000/");
+  await expect(
+    page.getByRole("navigation", { name: "मुख्य नेविगेशन" }).getByRole("link", { name: "Team page" }),
+  ).toHaveCount(0);
+});
+
 test("renders tenant-configured gallery and seva routes", async ({ page }) => {
   await page.goto("/gallery");
   await expect(page.getByRole("heading", { name: "Alpha Gallery", level: 1 })).toBeVisible();

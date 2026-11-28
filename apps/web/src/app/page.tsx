@@ -52,6 +52,13 @@ export default async function HomePage() {
   const sevaEnabled = config?.seva.enabled ?? true;
   const publicContact = getPublicContactDetails(config?.contact);
   const contactPageAvailable = hasPublicContactDetails(config?.contact);
+  const teamItems = config?.team?.enabled && Array.isArray(config.team.items)
+    ? config.team.items.filter((member) =>
+      typeof member?.id === "string" && Boolean(member.id.trim()) &&
+      typeof member?.name === "string" && Boolean(member.name.trim()) &&
+      typeof member?.role === "string" && Boolean(member.role.trim()))
+    : [];
+  const teamTitle = config?.team?.title?.trim() || "मंदिर की टीम";
 
   const configuredNavigation = config?.header.navItems.length
     ? config.header.navItems
@@ -61,6 +68,7 @@ export default async function HomePage() {
       if (item.target === "#events" || item.target === "/events") return eventsEnabled;
       if (item.target === "#gallery" || item.target === "/gallery") return config?.gallery.enabled ?? true;
       if (item.target === "#seva" || item.target === "/seva") return sevaEnabled;
+      if (item.target === "#team" || item.target === "/team") return teamItems.length > 0;
       if (item.target === "#darshan" || item.target === "/darshan") return Boolean(config?.quickInfo?.length);
       if (item.target === "#temples" || item.target === "/temples") {
         return Boolean(config?.templeDirectory.enabled && publicTemples.length > 0);
@@ -74,6 +82,7 @@ export default async function HomePage() {
         return { ...item, target: "/gallery" };
       }
       if (item.target === "/temples") return { ...item, target: "#temples" };
+      if (item.target === "/team") return { ...item, target: "#team" };
       return item;
     });
   const navigation = [
@@ -84,6 +93,9 @@ export default async function HomePage() {
     ...(config?.templeDirectory.enabled && publicTemples.length > 0 &&
       !visibleNavigation.some((item) => item.target === "#temples" || item.target === "/temples")
       ? [{ label: "मंदिर खोजें", target: "#temples" }]
+      : []),
+    ...(teamItems.length && !visibleNavigation.some((item) => item.target === "#team" || item.target === "/team")
+      ? [{ label: teamTitle, target: "#team" }]
       : []),
     ...(campaigns.length && !visibleNavigation.some((item) => item.target === "/campaigns")
       ? [{ label: campaignCopy.nav, target: "/campaigns" }]
@@ -257,6 +269,46 @@ export default async function HomePage() {
         </div>
         <div className="gallery-grid">{gallery.filter((item) => item.imageUrl.startsWith("https://")).slice(0, 12).map((item) => <figure key={item.id}><div className="gallery-image-frame"><TenantImage src={item.imageUrl} alt={item.alt ?? item.title ?? "मंदिर की तस्वीर"} sizes="(max-width: 680px) 50vw, 30vw" /></div><figcaption>{item.title}</figcaption></figure>)}</div>
       </section> : null}
+
+      {teamItems.length ? (
+        <section className="team-section section-wrap" id="team" aria-labelledby="team-heading">
+          <div className="team-section-heading">
+            <p className="section-kicker">{teamTitle} <span aria-hidden="true">✳</span></p>
+            <h2 id="team-heading">मंदिर सेवा में समर्पित जन</h2>
+          </div>
+          <div className="team-grid">
+            {teamItems.slice(0, 20).map((member) => {
+              const imageHref = safeHref(member.imageUrl);
+              const imageSrc = imageHref?.startsWith("https://") ? imageHref : undefined;
+              const imageAlt = typeof member.imageAlt === "string" && member.imageAlt.trim()
+                ? member.imageAlt
+                : `${member.name} — ${member.role}`;
+              return (
+                <article className="team-card" key={member.id}>
+                  {imageSrc ? (
+                    <div className="team-photo-frame">
+                      <TenantImage
+                        src={imageSrc}
+                        alt={imageAlt}
+                        sizes="(max-width: 680px) 100vw, (max-width: 1000px) 50vw, 25vw"
+                      />
+                    </div>
+                  ) : (
+                    <div className="team-avatar" aria-hidden="true">ॐ</div>
+                  )}
+                  <div className="team-card-copy">
+                    <h3>{member.name}</h3>
+                    <p className="team-role">{member.role}</p>
+                    {typeof member.bio === "string" && member.bio.trim()
+                      ? <p>{member.bio}</p>
+                      : null}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
 
       {sevaEnabled ? (
         <section className="seva-section section-wrap" id="seva">
