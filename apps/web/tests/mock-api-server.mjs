@@ -85,8 +85,8 @@ function createSiteConfig(tenantId, name, slug) {
 }
 
 const sites = new Map([
-  ["tenant-alpha", createSiteConfig("tenant-alpha", "Temple Alpha", "alpha")],
-  ["tenant-beta", createSiteConfig("tenant-beta", "Temple Beta", "beta")],
+  ["tenant-alpha", createSiteConfig("tenant-alpha", "Alpha", "alpha")],
+  ["tenant-beta", createSiteConfig("tenant-beta", "Beta", "beta")],
 ]);
 
 const publicTemples = [
