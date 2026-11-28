@@ -193,6 +193,8 @@ test("filters invalid contact actions on the seva page", async ({ page }) => {
   await expect(actions.locator('a[href^="https://wa.me/"]')).toHaveCount(0);
   await expect(actions.locator('a[href^="mailto:"]')).toHaveCount(0);
   await expect(actions.locator('a[href^="javascript:"]')).toHaveCount(0);
+  await expect(page.locator('a[href*="evil.example"]')).toHaveCount(0);
+  await expect(page.locator(".seva-page-card")).toHaveAttribute("href", "/#contact");
   await expect(actions.getByRole("link", { name: /संपर्क विवरण/ })).toHaveAttribute("href", "/#contact");
 });
 
