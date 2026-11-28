@@ -74,6 +74,8 @@ tenant's enabled locales and keeps canonical URLs tenant-host based.
 
 The Cloudflare CI workflow also runs the built Worker locally with a mock API before any deployment decision. This validates the Workers adapter and tenant routing without Cloudflare credentials or production DNS changes.
 
+The read-only tenant preflight reports content inventory and non-blocking warnings for empty enabled modules, missing about/hero image content, missing public contact details, missing gallery alt text and absent locale configuration. These are review prompts, not automatic content generation or Firestore writes.
+
 ## Deployment requirements
 
 The CI pipeline is the validation gate for the reusable tenant capability and remains mandatory before merge. A dedicated website job installs dependencies, runs ESLint/type-checking and builds the standalone Next.js output. It runs on pull requests without triggering the Android publishing pipeline.
