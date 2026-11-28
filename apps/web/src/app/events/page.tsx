@@ -12,7 +12,7 @@ import { WebsiteLanguageSelector } from "../website-language-selector";
 export async function generateMetadata(): Promise<Metadata> {
   const { config, locale } = await getWebsitePageData();
   const title = config?.events.title ?? copy.eventsTitleFallback;
-  const description = "मंदिर और समाज के प्रकाशित कार्यक्रमों की जानकारी।";
+  const description = copy.eventsIntro;
 
   return {
     title,
@@ -57,7 +57,7 @@ export default async function EventsPage() {
 
       <section className="events-page-content" id="main-content" tabIndex={-1} aria-labelledby="events-page-title">
         <p className="section-kicker">{copy.eventsEyebrow}</p>
-        <h1 id="events-page-title">{config?.events.title ?? "कार्यक्रम एवं आयोजन"}</h1>
+        <h1 id="events-page-title">{config?.events.title ?? copy.eventsTitleFallback}</h1>
         <p className="events-page-intro">{copy.eventsIntro}</p>
 
         <h2 className="section-kicker">{copy.publishedEvents}</h2>
