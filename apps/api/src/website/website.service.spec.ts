@@ -156,6 +156,8 @@ describe('WebsiteService', () => {
       en: {
         hero: { title: 'Temple One in English' },
         events: { items: { 'event-1': { title: 'Annual event' } } },
+        gallery: { items: { 'gallery-1': { title: 'Main shrine', alt: 'Shrine view' } } },
+        seva: { items: { 'seva-1': { label: 'Food seva', subtitle: 'Daily service' } } },
       },
     };
     firestore.getWebsiteConfig.mockResolvedValue(current);
@@ -166,6 +168,8 @@ describe('WebsiteService', () => {
         en: {
           hero: { description: 'English introduction' },
           events: { items: { 'event-1': { dateLabel: '15 December' } } },
+          gallery: { items: { 'gallery-1': { alt: 'मुख्य मंदिर' } } },
+          seva: { items: { 'seva-1': { subtitle: 'नियमित सेवा' } } },
         },
         mr: { hero: { title: 'मराठी मंदिर' } },
       },
@@ -180,8 +184,29 @@ describe('WebsiteService', () => {
       title: 'Annual event',
       dateLabel: '15 December',
     });
+    expect(result.localizedContent?.en?.gallery?.items?.['gallery-1']).toEqual({
+      title: 'Main shrine',
+      alt: 'मुख्य मंदिर',
+    });
+    expect(result.localizedContent?.en?.seva?.items?.['seva-1']).toEqual({
+      label: 'Food seva',
+      subtitle: 'नियमित सेवा',
+    });
     expect(result.localizedContent?.mr?.hero?.title).toBe('मराठी मंदिर');
     expect(result.localizedContent?.mr).toStrictEqual({ hero: { title: 'मराठी मंदिर' } });
+  });
+
+  it('omits localizedContent from unlocalized Firestore updates', async () => {
+    firestore.getWebsiteConfig.mockResolvedValue(defaultWebsiteConfig('tenant-1', 'Temple One'));
+    const service = new WebsiteService(firestore as never, tenantContext as never, audit as never);
+
+    const result = await service.updateCurrent({ hero: { title: 'Updated without translations' } });
+
+    expect(Object.prototype.hasOwnProperty.call(result, 'localizedContent')).toBe(false);
+    expect(firestore.setWebsiteConfig).toHaveBeenCalledWith(
+      'tenant-1',
+      expect.not.objectContaining({ localizedContent: undefined }),
+    );
   });
 
   it('rejects unsupported locale keys and oversized localized event override maps', async () => {
