@@ -113,7 +113,13 @@ export function getConfiguredWebsiteLocales(
   languages: string[] | undefined,
 ): WebsiteLocale[] {
   const locales = (languages ?? [])
-    .map((language) => localeByLanguage[language.trim()])
+    .map((language) => {
+      if (typeof language !== "string") return undefined;
+      const key = language.trim();
+      return Object.prototype.hasOwnProperty.call(localeByLanguage, key)
+        ? localeByLanguage[key]
+        : undefined;
+    })
     .filter((locale): locale is WebsiteLocale => Boolean(locale));
   return locales.length ? [...new Set(locales)] : ["hi"];
 }
@@ -192,7 +198,7 @@ function applyLocalizedWebsiteContent(
 }
 
 export async function getWebsitePageData(): Promise<WebsitePageData> {
-  const apiBase = process.env.JCP_API_BASE_URL?.trim().replace(/\\/+$/, "");
+  const apiBase = process.env.JCP_API_BASE_URL?.trim().replace(/\/+$/, "");
   if (!apiBase) {
     return {
       config: null,
@@ -205,7 +211,7 @@ export async function getWebsitePageData(): Promise<WebsitePageData> {
   const requestHeaders = await headers();
   const forwardedHost = requestHeaders.get("x-forwarded-host")?.split(",")[0]?.trim();
   const rawHost = forwardedHost || requestHeaders.get("host") || "";
-  const hostname = rawHost.replace(/^https?:\\/\\//i, "").split("/")[0].split(":")[0].toLowerCase();
+  const hostname = rawHost.replace(/^https?:\/\//i, "").split("/")[0].split(":")[0].toLowerCase();
 
   if (!hostname) {
     return { config: null, apiConfigured: true, locale: "hi", availableLocales: [] };
