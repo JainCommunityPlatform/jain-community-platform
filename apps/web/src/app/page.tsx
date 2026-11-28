@@ -15,6 +15,7 @@ import { WebsiteLanguageSelector } from "./website-language-selector";
 import { CampaignsSection } from "./campaigns-section";
 import { getCampaignCopy, getPublicGivingCampaigns } from "@/lib/giving";
 import { getDarshanCopy } from "@/lib/darshan";
+import { getPublicPageCopy } from "@/lib/public-page-copy";
 
 const fallbackNavigation = [
   { label: "मंदिर परिचय", target: "#about" },
@@ -46,6 +47,7 @@ export default async function HomePage() {
   const campaigns = hostname ? await getPublicGivingCampaigns(hostname) : [];
   const campaignCopy = getCampaignCopy(locale);
   const darshanCopy = getDarshanCopy(locale);
+  const uiCopy = getPublicPageCopy(locale);
 
   const configuredNavigation = config?.header.navItems.length
     ? config.header.navItems
@@ -119,7 +121,7 @@ export default async function HomePage() {
             return href ? <a key={item.target + index} href={href}>{item.label}</a> : null;
           })}
         </nav>
-        <WebsiteLanguageSelector locales={availableLocales} activeLocale={locale} />
+        <WebsiteLanguageSelector locales={availableLocales} activeLocale={locale} label={uiCopy.languageLabel} />
         <a className="header-cta" href={config ? (config.seva.enabled ? safeHref(config.seva.items[0]?.target) ?? "/seva" : "#contact") : "#seva"}>सेवा से जुड़ें <span aria-hidden="true">↗</span></a>
       </header>
 
