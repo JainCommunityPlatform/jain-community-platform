@@ -134,12 +134,8 @@ export function defaultWebsiteConfig(tenantId: string, name: string): WebsiteSit
       ctaLabel: 'आज के दर्शन',
       ctaTarget: '#darshan',
     },
-    quickInfo: [
-      { type: 'today', title: 'आज की जानकारी', value: 'आज की जानकारी यहां जोड़ें' },
-      { type: 'timings', title: 'मंदिर दर्शन समय', value: 'प्रातः 6:00 - 12:00', secondary: 'सायं 4:00 - 10:00' },
-      { type: 'program', title: 'आज का कार्यक्रम', value: 'कार्यक्रम यहां जोड़ें' },
-      { type: 'location', title: 'मंदिर का स्थान', value: 'पता यहां जोड़ें' },
-    ],
+    // Tenant-specific timings, announcements and location details must be published by an administrator.
+    quickInfo: [],
     about: {
       title: name + ' भगवान',
       body: 'मंदिर के इतिहास, आराध्य देव और समुदाय के बारे में जानकारी यहां प्रकाशित करें।',
@@ -166,12 +162,8 @@ export function defaultWebsiteConfig(tenantId: string, name: string): WebsiteSit
     seva: {
       enabled: true,
       title: 'सेवा में सहभागी बनें',
-      items: [
-        { id: 'puja', icon: 'local_florist', label: 'पूजा / आराधना', subtitle: 'सेवा करें' },
-        { id: 'mandir', icon: 'temple_hindu', label: 'मंदिर सेवा', subtitle: 'सहयोग करें' },
-        { id: 'anna', icon: 'favorite', label: 'भोजन सेवा', subtitle: 'सहयोग करें' },
-        { id: 'volunteer', icon: 'groups', label: 'स्वयंसेवक बनें', subtitle: 'जुड़ें' },
-      ],
+      // Do not imply a temple offers a specific service until it is configured and verified.
+      items: [],
     },
     contact: {},
     footer: {
