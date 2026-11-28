@@ -4,9 +4,10 @@ const tenantHosts = new Map([
   ["tenant-a.localhost", "tenant-alpha"],
   ["tenant-b.localhost", "tenant-beta"],
   ["mismatch.localhost", "tenant-mismatch"],
+  ["tenant-empty.localhost", "tenant-empty"],
 ]);
 
-function createSiteConfig(tenantId, name, slug) {
+function createSiteConfig(tenantId, name, slug, includeContact = true) {
   return {
     tenantId,
     version: 1,
@@ -75,13 +76,13 @@ function createSiteConfig(tenantId, name, slug) {
         target: "/#contact",
       }],
     },
-    contact: {
+    contact: includeContact ? {
       address: `${name} Jinalay Road, Pune`,
       phone: "+911234567890",
       whatsapp: "911234567890",
       email: `${slug}@temple.example`,
       mapUrl: `https://maps.example.test/${slug}`,
-    },
+    } : {},
     footer: {
       tagline: `Serving the ${name} community.`,
     },
@@ -91,6 +92,7 @@ function createSiteConfig(tenantId, name, slug) {
 const sites = new Map([
   ["tenant-alpha", createSiteConfig("tenant-alpha", "Alpha", "alpha")],
   ["tenant-beta", createSiteConfig("tenant-beta", "Beta", "beta")],
+  ["tenant-empty", createSiteConfig("tenant-empty", "Empty", "empty", false)],
 ]);
 
 const publicTemples = [
