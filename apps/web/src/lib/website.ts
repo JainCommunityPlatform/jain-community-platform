@@ -24,6 +24,42 @@ export interface WebsitePageData {
   apiConfigured: boolean;
 }
 
+async function getRequestHost(): Promise<string> {
+  const requestHeaders = await headers();
+  const forwardedHost = requestHeaders.get("x-forwarded-host")?.split(",")[0]?.trim();
+  return forwardedHost || requestHeaders.get("host") || "";
+}
+
+/**
+ * Build canonical URLs from the current request host, never from a first-tenant
+ * deployment variable. This keeps metadata, robots and sitemaps tenant-aware.
+ */
+export async function getWebsiteRequestOrigin(): Promise<string | undefined> {
+  const rawHost = await getRequestHost();
+  const candidate = rawHost.replace(/^https?:\/\//i, "").split("/")[0].split(",")[0].trim();
+  if (!candidate || !/^[a-z0-9.:[\]-]+(?::\d+)?$/i.test(candidate)) return undefined;
+
+  try {
+    const parsed = new URL(\`https://\${candidate}\`);
+    const hostname = parsed.hostname.toLowerCase().replace(/\.$/, "");
+    const isLocal = hostname === "localhost" || hostname.endsWith(".localhost")
+      || hostname === "127.0.0.1" || hostname === "[::1]";
+    const labels = hostname.split(".");
+    const isDomain = hostname.length <= 253 && labels.length >= 2
+      && labels.every((label) => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label));
+
+    if (!isLocal && !isDomain) return undefined;
+
+    if (isLocal) {
+      return \`http://\${hostname}\${parsed.port ? \`:\${parsed.port}\` : ""}\`;
+    }
+
+    return \`https://\${hostname}\`;
+  } catch {
+    return undefined;
+  }
+}
+
 export async function getWebsitePageData(): Promise<WebsitePageData> {
   const apiBase = process.env.JCP_API_BASE_URL?.trim().replace(/\/+$/, "");
   if (!apiBase) return { config: null, apiConfigured: process.env.NODE_ENV === "production" };
