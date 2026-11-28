@@ -5,6 +5,7 @@ const tenantHosts = new Map([
   ["tenant-b.localhost", "tenant-beta"],
   ["mismatch.localhost", "tenant-mismatch"],
   ["tenant-empty.localhost", "tenant-empty"],
+  ["tenant-invalid.localhost", "tenant-invalid"],
 ]);
 
 function createSiteConfig(tenantId, name, slug, includeContact = true) {
@@ -89,10 +90,19 @@ function createSiteConfig(tenantId, name, slug, includeContact = true) {
   };
 }
 
+const invalidContactSite = createSiteConfig("tenant-invalid", "Invalid Contact", "invalid");
+invalidContactSite.contact = {
+  phone: "call us",
+  whatsapp: "javascript:alert(1)",
+  email: "not-an-email",
+  mapUrl: "javascript:alert(1)",
+};
+
 const sites = new Map([
   ["tenant-alpha", createSiteConfig("tenant-alpha", "Alpha", "alpha")],
   ["tenant-beta", createSiteConfig("tenant-beta", "Beta", "beta")],
   ["tenant-empty", createSiteConfig("tenant-empty", "Empty", "empty", false)],
+  ["tenant-invalid", invalidContactSite],
 ]);
 
 const publicTemples = [
