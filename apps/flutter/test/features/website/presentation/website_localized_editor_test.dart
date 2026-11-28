@@ -96,6 +96,14 @@ void main() {
             },
           ],
         },
+        'localizedContent': {
+          'hi': {
+            'hero': {'title': 'Existing Hindi title'},
+          },
+          'en': {
+            'hero': {'title': 'Existing English title'},
+          },
+        },
         'quickInfo': [],
         'contact': {},
         'footer': {'tagline': 'Base footer'},
@@ -167,6 +175,16 @@ void main() {
       expect(
         (marathi['hero'] as Map<String, dynamic>)['title'],
         'मराठी मंदिर शीर्षक',
+      );
+      expect(
+        ((localized['hi'] as Map<String, dynamic>)['hero']
+            as Map<String, dynamic>)['title'],
+        'Existing Hindi title',
+      );
+      expect(
+        ((localized['en'] as Map<String, dynamic>)['hero']
+            as Map<String, dynamic>)['title'],
+        'Existing English title',
       );
       final eventOverrides = (marathi['events']
           as Map<String, dynamic>)['items'] as Map<String, dynamic>;
