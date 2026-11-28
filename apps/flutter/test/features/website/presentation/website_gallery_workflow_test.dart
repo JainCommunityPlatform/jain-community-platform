@@ -559,8 +559,8 @@ void main() {
     '',
     'https://',
     'https://user:password@cdn.example.test/gallery/image.jpg',
-    r'https:\\cdn.example.test\\gallery\\image.jpg',
-    'https://cdn.example.test/gallery/image\\u0000.jpg',
+    r'https:\cdn.example.test\gallery\image.jpg',
+    'https://cdn.example.test/gallery/image\u0000.jpg',
   ]) {
     testWidgets('rejects invalid gallery upload URL: "$invalidUrl"',
         (tester) async {
