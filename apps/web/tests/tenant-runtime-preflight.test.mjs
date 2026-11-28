@@ -217,6 +217,51 @@ test("flags non-string public contact values without exposing their values", () 
   assert.ok(!warningText.includes("67890"));
 });
 
+test("flags non-string optional media and action fields without exposing values", () => {
+  const audit = auditTenantContent({
+    hero: { imageUrl: "https://images.example/hero.jpg" },
+    about: { title: "About", body: "Tenant-authored information" },
+    header: { languages: ["hi"] },
+    events: {
+      enabled: true,
+      items: [{
+        id: "event-1",
+        title: "Program",
+        imageUrl: 12345,
+        ctaUrl: { href: "javascript:alert(1)" },
+      }],
+    },
+    quickInfo: [{
+      type: "timings",
+      title: "Darshan",
+      value: "Tenant-authored timing",
+      actionUrl: 67890,
+    }],
+    seva: {
+      enabled: true,
+      items: [{
+        id: "seva-1",
+        label: "Volunteer",
+        target: ["https://attacker.example"],
+      }],
+    },
+  });
+
+  assert.equal(audit.events.invalidImageCount, 1);
+  assert.equal(audit.events.invalidCtaCount, 1);
+  assert.equal(audit.darshan.invalidActionCount, 1);
+  assert.equal(audit.seva.invalidTargetCount, 1);
+  const warningText = audit.warnings.join(" ");
+  assert.ok(warningText.includes("1 event image URL"));
+  assert.ok(warningText.includes("1 event CTA URL"));
+  assert.ok(warningText.includes("1 darshan action URL"));
+  assert.ok(warningText.includes("1 seva action URL"));
+  assert.ok(!warningText.includes("12345"));
+  assert.ok(!warningText.includes("67890"));
+  assert.ok(!warningText.includes("javascript:"));
+  assert.ok(!warningText.includes("attacker.example"));
+});
+
 test("matches public renderer rules for HTTPS media and action URLs", () => {
   const audit = auditTenantContent({
     hero: { imageUrl: "https:\\images.example/hero.jpg" },
