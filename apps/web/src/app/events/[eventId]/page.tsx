@@ -57,7 +57,9 @@ export default async function TenantEventPage({ params }: EventPageProps) {
   const ctaHref = safeHref(event.ctaUrl);
 
   return (
-    <main className="event-detail-page" style={tenantTheme}>
+    <>
+      <a className="skip-link" href="#main-content">मुख्य सामग्री पर जाएँ</a>
+      <main className="event-detail-page" style={tenantTheme}>
       <header className="events-page-header">
         <Link className="brand" href="/" aria-label="मंदिर होम">
           {config.header.logoUrl?.startsWith("https://")
@@ -71,7 +73,7 @@ export default async function TenantEventPage({ params }: EventPageProps) {
         <Link className="event-back-link" href="/events">सभी कार्यक्रम <span aria-hidden="true">↗</span></Link>
       </header>
 
-      <article className="event-detail-content" aria-labelledby="event-detail-title">
+      <article className="event-detail-content" id="main-content" tabIndex={-1} aria-labelledby="event-detail-title">
         <nav className="event-breadcrumbs" aria-label="ब्रेडक्रम्ब">
           <Link href="/">मुख्य पृष्ठ</Link>
           <span aria-hidden="true">/</span>
@@ -96,5 +98,6 @@ export default async function TenantEventPage({ params }: EventPageProps) {
       </article>
       <MobileBottomNav config={config} active="events" />
     </main>
+    </>
   );
 }
