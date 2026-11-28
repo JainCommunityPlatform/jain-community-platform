@@ -213,9 +213,10 @@ const server = createServer((request, response) => {
   }
 
   if (apiPath === "/website/site") {
-    const tenantId = request.headers["x-jcp-tenant-id"];
-    if (typeof tenantId !== "string") {
-      sendJson(response, 400, { message: "Tenant header required" });
+    const hostname = url.searchParams.get("hostname")?.toLowerCase();
+    const tenantId = hostname ? tenantHosts.get(hostname) : undefined;
+    if (!tenantId) {
+      sendJson(response, 404, { message: "Tenant website not found" });
       return;
     }
 

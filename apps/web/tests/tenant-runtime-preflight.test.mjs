@@ -61,8 +61,10 @@ test("resolves a verified hostname and reads the matching tenant website", async
   const resolveUrl = new URL(requests[0].url);
   assert.equal(resolveUrl.pathname, "/api/tenant/resolve");
   assert.equal(resolveUrl.searchParams.get("hostname"), "www.badebabakharadi.com");
-  assert.equal(requests[1].url, "https://api.example.test/api/website/site");
-  assert.equal(requests[1].init.headers["x-jcp-tenant-id"], "tenant-1");
+  const siteUrl = new URL(requests[1].url);
+  assert.equal(siteUrl.pathname, "/api/website/site");
+  assert.equal(siteUrl.searchParams.get("hostname"), "www.badebabakharadi.com");
+  assert.deepEqual(requests[1].init.headers, { accept: "application/json" });
 });
 
 test("reports optional content gaps without treating them as runtime failures", () => {

@@ -183,14 +183,14 @@ export async function verifyTenantRuntime({
 
   let siteResponse;
   try {
-    siteResponse = await fetchImpl(apiBase + "/website/site", {
-      method: "GET",
-      headers: {
-        accept: "application/json",
-        "x-jcp-tenant-id": tenantId,
+    siteResponse = await fetchImpl(
+      apiBase + "/website/site?hostname=" + encodeURIComponent(tenantHostname),
+      {
+        method: "GET",
+        headers: { accept: "application/json" },
+        signal: AbortSignal.timeout(timeoutMs),
       },
-      signal: AbortSignal.timeout(timeoutMs),
-    });
+    );
   } catch (error) {
     throw new Error("Tenant website request failed (" + (error?.name ?? "network error") + ").");
   }
