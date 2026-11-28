@@ -35,6 +35,20 @@ npm run test:e2e
 
 The tests cover hostname-based tenant isolation, fail-closed behavior for unknown or mismatched tenants, event details, gallery and seva routes, directory search, and tenant-specific metadata/sitemap/robots output.
 
+## Tenant runtime preflight
+
+Before a tenant hostname is attached to the Worker, run the read-only API preflight with the same server-side API base URL configured for the Worker:
+
+```bash
+JCP_API_BASE_URL="https://<your-jcp-api-host>/api" \
+JCP_TENANT_HOSTNAME="badebabakharadi.com" \
+npm run preflight:tenant
+```
+
+Optionally set `JCP_EXPECTED_TENANT_ID` when the expected tenant ID is known. The command verifies that the API resolves the hostname as an active, DNS-verified tenant and that the public website configuration returned for that tenant has the same tenant ID and a non-empty hero title. It prints no API response body or credentials.
+
+The preflight is read-only: it does not create or update tenant records, change DNS, publish content or deploy the Worker. HTTP API URLs are accepted only for localhost development; remote API endpoints must use HTTPS. Its deterministic tests run in CI with `npm run test:preflight`.
+
 ## Cloudflare development and deployment
 
 The app is configured for Cloudflare Workers using `@opennextjs/cloudflare`. OpenNext adapts the existing Next.js application for the Workers runtime; do not use a static export because tenant resolution depends on the incoming request hostname and server-side API calls.

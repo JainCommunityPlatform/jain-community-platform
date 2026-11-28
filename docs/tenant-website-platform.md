@@ -80,6 +80,7 @@ For generated tenant subdomains, configure:
 - the web host/reverse proxy to route verified tenant hostnames to the standalone Next.js application;
 - set server-only `JCP_API_BASE_URL` to the JCP API base URL including the `/api` prefix;
 - the API to be reachable from the Next.js server. The Next.js server resolves the incoming hostname through `/tenant/resolve` and then reads `/website/site` using the returned tenant ID. If hostname resolution fails, it returns a not-found page rather than displaying another tenant's content;
+- before attaching a custom hostname, run the read-only `apps/web` tenant runtime preflight with the same `JCP_API_BASE_URL` and intended `JCP_TENANT_HOSTNAME`. It confirms the API resolves an active, verified hostname and that the website configuration belongs to the resolved tenant; it does not change DNS, Firestore or deployment state;
 - keep Android/Flutter CI and release workflows independent from the website build.
 
 For image uploads, FIREBASE_STORAGE_BUCKET may be set explicitly. If it is omitted, the backend resolves the Firebase project's current default bucket (<project>.firebasestorage.app) and falls back to the legacy <project>.appspot.com bucket.
