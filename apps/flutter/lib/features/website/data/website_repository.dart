@@ -23,6 +23,7 @@ class WebsiteRepository {
       'events',
       'gallery',
       'seva',
+      'team',
       'contact',
       'footer',
       'localizedContent',

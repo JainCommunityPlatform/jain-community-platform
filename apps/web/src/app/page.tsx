@@ -279,7 +279,7 @@ export default async function HomePage() {
           <div className="team-grid">
             {teamItems.slice(0, 20).map((member) => {
               const imageHref = safeHref(member.imageUrl);
-              const imageSrc = imageHref?.startsWith("https://") ? imageHref : undefined;
+              const imageSrc = imageHref && /^https:\/\//i.test(imageHref) ? imageHref : undefined;
               const imageAlt = typeof member.imageAlt === "string" && member.imageAlt.trim()
                 ? member.imageAlt
                 : `${member.name} — ${member.role}`;

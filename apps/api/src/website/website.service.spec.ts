@@ -35,8 +35,8 @@ describe('WebsiteService', () => {
   });
 
   it('adds the disabled public team default to legacy tenant website documents', async () => {
-    const legacy = defaultWebsiteConfig('tenant-1', 'Temple One') as Record<string, unknown>;
-    delete legacy.team;
+    const legacy = defaultWebsiteConfig('tenant-1', 'Temple One');
+    delete (legacy as unknown as { team?: unknown }).team;
     firestore.getWebsiteConfig.mockResolvedValue(legacy);
     const service = new WebsiteService(firestore as never, tenantContext as never, audit as never);
 

@@ -22,6 +22,13 @@ void main() {
       expect(payload.containsKey('version'), isFalse);
       expect(payload['hero'], {'title': 'Updated'});
       expect(payload['theme'], {'primary': '#F57C00'});
+      expect(payload['team'], {
+        'enabled': true,
+        'title': 'Temple team',
+        'items': [
+          {'id': 'member-1', 'name': 'Trustee', 'role': 'Temple trustee'},
+        ],
+      });
       expect(payload['localizedContent'], {
         'en': {
           'hero': {'title': 'Temple One in English'},
@@ -48,6 +55,13 @@ void main() {
       'version': 7,
       'hero': {'title': 'Updated'},
       'theme': {'primary': '#F57C00'},
+      'team': {
+        'enabled': true,
+        'title': 'Temple team',
+        'items': [
+          {'id': 'member-1', 'name': 'Trustee', 'role': 'Temple trustee'},
+        ],
+      },
       'localizedContent': {
         'en': {
           'hero': {'title': 'Temple One in English'},
