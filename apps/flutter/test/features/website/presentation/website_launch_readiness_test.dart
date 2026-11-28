@@ -136,6 +136,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Website content readiness'), findsOneWidget);
+    await tester.tap(find.text('Website content readiness'));
+    await tester.pumpAndSettle();
     expect(find.textContaining('field presence only'), findsOneWidget);
     expect(find.textContaining('+919876543210'), findsNothing);
     expect(find.textContaining('Private address value'), findsNothing);
