@@ -4,12 +4,12 @@ import { setTimeout as delay } from "node:timers/promises";
 
 const cwd = process.cwd();
 const apiUrl = "http://127.0.0.1:4318";
-const requestTimeoutMs = 5_000;
 const recentLogs = new Map();
 
 function startProcess(label, command, args) {
   const child = spawn(command, args, {
     cwd,
+    detached: process.platform !== "win32",
     env: { ...process.env, CI: "true", WRANGLER_SEND_METRICS: "false", NO_UPDATE_NOTIFIER: "1" },
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -22,7 +22,9 @@ function startProcess(label, command, args) {
   child.stdout.on("data", append);
   child.stderr.on("data", append);
   child.on("error", (error) => append("\nProcess error: " + error.message));
-  return child;
+
+  const closed = new Promise((resolveClose) => child.once("close", resolveClose));
+  return { child, closed };
 }
 
 function diagnostics() {
@@ -31,24 +33,38 @@ function diagnostics() {
     .join("\n\n");
 }
 
-async function stopProcess(child) {
-  if (!child || child.exitCode !== null || child.signalCode !== null) return;
-  child.kill("SIGTERM");
-  await Promise.race([
-    new Promise((resolveExit) => child.once("exit", resolveExit)),
-    delay(5_000),
-  ]);
-  if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
+function signalProcessTree(handle, signal) {
+  if (!handle?.child) return;
+  const child = handle.child;
+  if (process.platform !== "win32" && child.pid) {
+    try {
+      process.kill(-child.pid, signal);
+    } catch {
+      // The process group may already have exited.
+    }
+  } else if (child.exitCode === null) {
+    child.kill(signal);
+  }
 }
 
-async function waitForApi(child) {
+async function stopProcess(handle) {
+  if (!handle?.child) return;
+  signalProcessTree(handle, "SIGTERM");
+  await Promise.race([handle.closed, delay(5_000)]);
+  // npx/wrangler starts workerd and helper children. Kill the entire detached
+  // process group so CI does not leave orphan workers after a successful smoke.
+  signalProcessTree(handle, "SIGKILL");
+  await Promise.race([handle.closed, delay(2_000)]);
+  handle.child.stdout?.destroy();
+  handle.child.stderr?.destroy();
+}
+
+async function waitForApi(handle) {
   const deadline = Date.now() + 20_000;
   while (Date.now() < deadline) {
-    if (child.exitCode !== null) throw new Error("Mock API exited before becoming ready.\n" + diagnostics());
+    if (handle.child.exitCode !== null) throw new Error("Mock API exited before becoming ready.\n" + diagnostics());
     try {
-      const response = await fetch(apiUrl + "/health", {
-        signal: AbortSignal.timeout(requestTimeoutMs),
-      });
+      const response = await fetch(apiUrl + "/health");
       if (response.ok) return;
     } catch {
       // The server is still starting.
@@ -59,16 +75,13 @@ async function waitForApi(child) {
 }
 
 async function get(hostname, path, headers = {}) {
-  return fetch("http://" + hostname + ":8787" + path, {
-    headers,
-    signal: AbortSignal.timeout(requestTimeoutMs),
-  });
+  return fetch("http://" + hostname + ":8787" + path, { headers });
 }
 
-async function waitForWorker(child) {
+async function waitForWorker(handle) {
   const deadline = Date.now() + 120_000;
   while (Date.now() < deadline) {
-    if (child.exitCode !== null) throw new Error("Local Cloudflare Worker exited during startup.\n" + diagnostics());
+    if (handle.child.exitCode !== null) throw new Error("Local Cloudflare Worker exited during startup.\n" + diagnostics());
     try {
       const response = await get("tenant-a.localhost", "/");
       const body = await response.text();
