@@ -321,10 +321,34 @@ export async function getPublicTemples(): Promise<PublicTemple[]> {
 }
 
 export function safeHref(value?: string): string | undefined {
-  if (!value) return undefined;
-  const trimmed = value.trim();
-  if (/^(#|\/(?!\/))/.test(trimmed)) return trimmed;
-  if (/^(https?:|mailto:|tel:|upi:)/i.test(trimmed)) return trimmed;
+  if (typeof value !== "string" || !value.trim()) return undefined;
+  const href = value.trim();
+
+  // Browsers normalize backslashes as slashes for HTTP(S) URLs. Reject them
+  // and control characters before treating a tenant value as a local path.
+  if (/[\\\u0000-\u001f\u007f]/.test(href)) return undefined;
+
+  if (href.startsWith("#")) return href;
+  if (/^\/(?!\/)/.test(href)) {
+    try {
+      return new URL(href, "https://tenant.invalid").origin === "https://tenant.invalid"
+        ? href
+        : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+  if (/^https?:\/\//i.test(href)) {
+    try {
+      const parsed = new URL(href);
+      return parsed.hostname && !parsed.username && !parsed.password ? href : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+  if (/^mailto:[^\s]+$/i.test(href)) return href;
+  if (/^tel:\+?[\d\s().-]{3,30}$/i.test(href)) return href;
+  if (/^upi:[^\s]+$/i.test(href)) return href;
   return undefined;
 }
 
@@ -333,29 +357,41 @@ export function getPublicContactDetails(
 ): PublicContactDetails {
   if (!contact) return {};
 
-  const addressCandidate = contact.address?.trim();
-  const address = addressCandidate && addressCandidate.length <= 500 ? addressCandidate : undefined;
+  const addressCandidate = typeof contact.address === "string" ? contact.address.trim() : "";
+  const address = addressCandidate &&
+    addressCandidate.length <= 500 &&
+    !/[\u0000-\u001f\u007f]/.test(addressCandidate)
+    ? addressCandidate
+    : undefined;
 
-  const phoneCandidate = contact.phone?.trim().replace(/[^+0-9]/g, "") ?? "";
-  const phone = /^\+?\d{7,15}$/.test(phoneCandidate) ? phoneCandidate : undefined;
+  // Only remove conventional phone-number separators. Do not turn arbitrary
+  // text such as "call 1234567890" into a public phone action.
+  const phoneCandidate = typeof contact.phone === "string" ? contact.phone.trim() : "";
+  const compactPhone = phoneCandidate.replace(/[\s().-]/g, "");
+  const phone = /^\+?\d{7,15}$/.test(compactPhone) ? compactPhone : undefined;
 
-  const whatsappCandidate = contact.whatsapp?.replace(/\D/g, "") ?? "";
-  const whatsapp = /^\d{8,15}$/.test(whatsappCandidate) ? whatsappCandidate : undefined;
+  const whatsappCandidate = typeof contact.whatsapp === "string" ? contact.whatsapp.trim() : "";
+  const compactWhatsapp = whatsappCandidate.replace(/[\s().-]/g, "");
+  const whatsapp = /^\+?\d{8,15}$/.test(compactWhatsapp)
+    ? compactWhatsapp.replace(/^\+/, "")
+    : undefined;
 
-  const emailCandidate = contact.email?.trim() ?? "";
+  const emailCandidate = typeof contact.email === "string" ? contact.email.trim() : "";
   const email = emailCandidate.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailCandidate)
     ? emailCandidate
     : undefined;
 
-  const mapCandidate = contact.mapUrl?.trim() ?? "";
+  const mapCandidate = typeof contact.mapUrl === "string" ? contact.mapUrl.trim() : "";
   let mapUrl: string | undefined;
-  try {
-    const parsed = new URL(mapCandidate);
-    if (parsed.protocol === "https:" && !parsed.username && !parsed.password) {
-      mapUrl = parsed.toString();
+  if (!/[\\\u0000-\u001f\u007f]/.test(mapCandidate)) {
+    try {
+      const parsed = new URL(mapCandidate);
+      if (parsed.protocol === "https:" && parsed.hostname && !parsed.username && !parsed.password) {
+        mapUrl = parsed.toString();
+      }
+    } catch {
+      mapUrl = undefined;
     }
-  } catch {
-    mapUrl = undefined;
   }
 
   return { address, phone, whatsapp, email, mapUrl };
