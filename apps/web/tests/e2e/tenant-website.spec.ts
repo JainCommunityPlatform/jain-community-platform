@@ -107,10 +107,12 @@ test("generates tenant-specific metadata, sitemap and robots routes", async ({ p
 test("fails closed for unknown hosts and mismatched tenant configuration", async ({ page }) => {
   const unknownHostResponse = await page.goto("http://unknown.localhost:3000/");
   expect(unknownHostResponse?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "यह पृष्ठ उपलब्ध नहीं है" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Alpha Temple" })).toHaveCount(0);
 
   const mismatchedResponse = await page.goto("http://mismatch.localhost:3000/");
   expect(mismatchedResponse?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "यह पृष्ठ उपलब्ध नहीं है" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Alpha Temple" })).toHaveCount(0);
 });
 
