@@ -98,44 +98,44 @@ function mergeLocalizedContent(
   const next: WebsiteLocalizedContentMap = { ...current };
   for (const [locale, patch] of Object.entries(incoming) as [WebsiteLocale, WebsiteLocalizedContent][]) {
     const existing = current?.[locale] ?? {};
-    next[locale] = {
-      ...existing,
-      ...patch,
-      header: patch.header
-        ? {
-          ...existing.header,
-          ...patch.header,
-          navItems: { ...existing.header?.navItems, ...patch.header.navItems },
-        }
-        : existing.header,
-      hero: patch.hero ? { ...existing.hero, ...patch.hero } : existing.hero,
-      about: patch.about ? { ...existing.about, ...patch.about } : existing.about,
-      templeDirectory: patch.templeDirectory
-        ? { ...existing.templeDirectory, ...patch.templeDirectory }
-        : existing.templeDirectory,
-      events: patch.events
-        ? {
-          ...existing.events,
-          ...patch.events,
-          items: { ...existing.events?.items, ...patch.events.items },
-        }
-        : existing.events,
-      gallery: patch.gallery
-        ? {
-          ...existing.gallery,
-          ...patch.gallery,
-          items: { ...existing.gallery?.items, ...patch.gallery.items },
-        }
-        : existing.gallery,
-      seva: patch.seva
-        ? {
-          ...existing.seva,
-          ...patch.seva,
-          items: { ...existing.seva?.items, ...patch.seva.items },
-        }
-        : existing.seva,
-      footer: patch.footer ? { ...existing.footer, ...patch.footer } : existing.footer,
-    };
+    const merged: WebsiteLocalizedContent = { ...existing, ...patch };
+
+    if (patch.header) {
+      const header = { ...existing.header, ...patch.header };
+      if (existing.header?.navItems || patch.header.navItems) {
+        header.navItems = { ...existing.header?.navItems, ...patch.header.navItems };
+      }
+      merged.header = header;
+    }
+    if (patch.hero) merged.hero = { ...existing.hero, ...patch.hero };
+    if (patch.about) merged.about = { ...existing.about, ...patch.about };
+    if (patch.templeDirectory) {
+      merged.templeDirectory = { ...existing.templeDirectory, ...patch.templeDirectory };
+    }
+    if (patch.events) {
+      const events = { ...existing.events, ...patch.events };
+      if (existing.events?.items || patch.events.items) {
+        events.items = { ...existing.events?.items, ...patch.events.items };
+      }
+      merged.events = events;
+    }
+    if (patch.gallery) {
+      const gallery = { ...existing.gallery, ...patch.gallery };
+      if (existing.gallery?.items || patch.gallery.items) {
+        gallery.items = { ...existing.gallery?.items, ...patch.gallery.items };
+      }
+      merged.gallery = gallery;
+    }
+    if (patch.seva) {
+      const seva = { ...existing.seva, ...patch.seva };
+      if (existing.seva?.items || patch.seva.items) {
+        seva.items = { ...existing.seva?.items, ...patch.seva.items };
+      }
+      merged.seva = seva;
+    }
+    if (patch.footer) merged.footer = { ...existing.footer, ...patch.footer };
+
+    next[locale] = merged;
   }
 
   return next;
