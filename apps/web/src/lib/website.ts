@@ -24,6 +24,14 @@ export interface WebsitePageData {
   apiConfigured: boolean;
 }
 
+export interface PublicContactDetails {
+  address?: string;
+  phone?: string;
+  whatsapp?: string;
+  email?: string;
+  mapUrl?: string;
+}
+
 async function getRequestHost(): Promise<string> {
   const requestHeaders = await headers();
   const forwardedHost = requestHeaders.get("x-forwarded-host")?.split(",")[0]?.trim();
@@ -96,7 +104,6 @@ export async function getWebsitePageData(): Promise<WebsitePageData> {
   }
 }
 
-
 export async function getPublicTemples(): Promise<PublicTemple[]> {
   const apiBase = process.env.JCP_API_BASE_URL?.trim().replace(/\/+$/, "");
   if (!apiBase) return [];
@@ -141,4 +148,43 @@ export function safeHref(value?: string): string | undefined {
   if (/^(#|\/(?!\/))/.test(trimmed)) return trimmed;
   if (/^(https?:|mailto:|tel:|upi:)/i.test(trimmed)) return trimmed;
   return undefined;
+}
+
+export function getPublicContactDetails(
+  contact?: WebsiteSiteConfig["contact"] | null,
+): PublicContactDetails {
+  if (!contact) return {};
+
+  const addressCandidate = contact.address?.trim();
+  const address = addressCandidate && addressCandidate.length <= 500 ? addressCandidate : undefined;
+
+  const phoneCandidate = contact.phone?.trim().replace(/[^+0-9]/g, "") ?? "";
+  const phone = /^\+?\d{7,15}$/.test(phoneCandidate) ? phoneCandidate : undefined;
+
+  const whatsappCandidate = contact.whatsapp?.replace(/\D/g, "") ?? "";
+  const whatsapp = /^\d{8,15}$/.test(whatsappCandidate) ? whatsappCandidate : undefined;
+
+  const emailCandidate = contact.email?.trim() ?? "";
+  const email = emailCandidate.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailCandidate)
+    ? emailCandidate
+    : undefined;
+
+  const mapCandidate = contact.mapUrl?.trim() ?? "";
+  let mapUrl: string | undefined;
+  try {
+    const parsed = new URL(mapCandidate);
+    if (parsed.protocol === "https:" && !parsed.username && !parsed.password) {
+      mapUrl = parsed.toString();
+    }
+  } catch {
+    mapUrl = undefined;
+  }
+
+  return { address, phone, whatsapp, email, mapUrl };
+}
+
+export function hasPublicContactDetails(
+  contact?: WebsiteSiteConfig["contact"] | null,
+): boolean {
+  return Object.values(getPublicContactDetails(contact)).some(Boolean);
 }
