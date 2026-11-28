@@ -37,6 +37,8 @@ describe('WebsiteService', () => {
     const config = defaultWebsiteConfig('tenant-1', 'Temple One');
 
     expect(config.about.title).toBe('मंदिर परिचय');
+    expect(config.hero.ctaTarget).toBe('#about');
+    expect(config.header.navItems.some((item) => item.target === '#darshan')).toBe(false);
     expect(config.quickInfo).toEqual([]);
     expect(config.seva.items).toEqual([]);
     expect(config.contact).toEqual({});
