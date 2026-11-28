@@ -1,0 +1,43 @@
+# Node.js dependencies (root and nested workspaces)
+**/node_modules/
+
+# Next.js build output and deployment artifacts
+**/.next/
+**/out/
+
+# Build output
+**/dist/
+**/build/
+**/coverage/
+
+# Tool caches
+**/.turbo/
+**/.vercel/
+**/.cache/
+**/.parcel-cache/
+**/.eslintcache
+
+# TypeScript incremental build files
+*.tsbuildinfo
+
+# Package-manager and Node debug logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Local environment files (keep example templates versioned)
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Local runtime files
+*.pid
+*.seed
+*.pid.lock
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
