@@ -185,12 +185,29 @@ test("uses a tenant-safe recovery link only for a resolved tenant", async ({ pag
 });
 
 
+test("rejects backslash-based external paths in tenant navigation and content actions", async ({ page }) => {
+  await page.goto("http://tenant-invalid.localhost:3000/");
+
+  await expect(page.locator(".hero-actions .button-primary")).toHaveAttribute("href", "#about");
+  await expect(
+    page.getByRole("navigation", { name: "मुख्य नेविगेशन" }).getByRole("link", { name: "Unsafe path" }),
+  ).toHaveCount(0);
+  await expect(page.locator(".quick-info-grid a.quick-info-card")).toHaveCount(0);
+
+  await page.goto("http://tenant-invalid.localhost:3000/events/invalid-event");
+  await expect(page.locator(".event-detail-actions a.button-primary")).toHaveCount(0);
+
+  await page.goto("http://tenant-invalid.localhost:3000/darshan");
+  await expect(page.locator(".quick-info-grid a.quick-info-card")).toHaveCount(0);
+});
+
 test("filters invalid contact actions on the seva page", async ({ page }) => {
   await page.goto("http://tenant-invalid.localhost:3000/seva");
 
   const actions = page.locator(".seva-page-contact-actions");
   await expect(actions.locator('a[href^="tel:"]')).toHaveCount(0);
   await expect(actions.locator('a[href^="https://wa.me/"]')).toHaveCount(0);
+  await expect(page.locator(".seva-page-card")).toHaveAttribute("href", "/#contact");
   await expect(actions.locator('a[href^="mailto:"]')).toHaveCount(0);
   await expect(actions.locator('a[href^="javascript:"]')).toHaveCount(0);
   await expect(actions.getByRole("link", { name: /संपर्क विवरण/ })).toHaveAttribute("href", "/#contact");
