@@ -1,4 +1,4 @@
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import type { PublicTemple } from "./website-shared";
 
 export type { PublicTemple } from "./website-shared";
@@ -17,11 +17,36 @@ export interface WebsiteSiteConfig {
   seva: { enabled: boolean; title: string; items: Array<{ id: string; icon: string; label: string; subtitle?: string; target?: string }> };
   contact: { address?: string; phone?: string; whatsapp?: string; email?: string; mapUrl?: string };
   footer: { tagline?: string };
+  localizedContent?: Partial<Record<WebsiteLocale, WebsiteLocalizedContent>>;
+}
+
+export type WebsiteLocale = "hi" | "mr" | "en" | "gu";
+
+export interface WebsiteLocalizedContent {
+  header?: { navItems?: Record<string, string> };
+  hero?: Partial<Pick<WebsiteSiteConfig["hero"], "eyebrow" | "title" | "subtitle" | "description" | "ctaLabel">>;
+  about?: Partial<Pick<WebsiteSiteConfig["about"], "title" | "body" | "ctaLabel">>;
+  templeDirectory?: Partial<Pick<WebsiteSiteConfig["templeDirectory"], "title" | "subtitle">>;
+  events?: {
+    title?: string;
+    items?: Record<string, Partial<Pick<WebsiteSiteConfig["events"]["items"][number], "badge" | "title" | "dateLabel" | "description" | "ctaLabel">>>;
+  };
+  gallery?: {
+    title?: string;
+    items?: Record<string, Partial<Pick<WebsiteSiteConfig["gallery"]["items"][number], "title" | "alt">>>;
+  };
+  seva?: {
+    title?: string;
+    items?: Record<string, Partial<Pick<WebsiteSiteConfig["seva"]["items"][number], "label" | "subtitle">>>;
+  };
+  footer?: { tagline?: string };
 }
 
 export interface WebsitePageData {
   config: WebsiteSiteConfig | null;
   apiConfigured: boolean;
+  locale: WebsiteLocale;
+  availableLocales: WebsiteLocale[];
 }
 
 export interface PublicContactDetails {
@@ -63,26 +88,148 @@ export async function getWebsiteRequestOrigin(): Promise<string | undefined> {
   }
 }
 
+const localeByLanguage: Record<string, WebsiteLocale> = {
+  hi: "hi",
+  mr: "mr",
+  en: "en",
+  gu: "gu",
+  "हिन्दी": "hi",
+  Hindi: "hi",
+  "मराठी": "mr",
+  Marathi: "mr",
+  English: "en",
+  "ગુજરાતી": "gu",
+  Gujarati: "gu",
+};
+
+const openGraphLocale: Record<WebsiteLocale, string> = {
+  hi: "hi_IN",
+  mr: "mr_IN",
+  en: "en_IN",
+  gu: "gu_IN",
+};
+
+export function getConfiguredWebsiteLocales(
+  languages: string[] | undefined,
+): WebsiteLocale[] {
+  const locales = (languages ?? [])
+    .map((language) => {
+      if (typeof language !== "string") return undefined;
+      const key = language.trim();
+      return Object.prototype.hasOwnProperty.call(localeByLanguage, key)
+        ? localeByLanguage[key]
+        : undefined;
+    })
+    .filter((locale): locale is WebsiteLocale => Boolean(locale));
+  return locales.length ? [...new Set(locales)] : ["hi"];
+}
+
+export function getOpenGraphLocale(locale: WebsiteLocale): string {
+  return openGraphLocale[locale];
+}
+
+function mergeLocalizedText<T extends object>(
+  base: T,
+  overrides?: object,
+): T {
+  const next = Object.assign({}, base) as Record<string, unknown>;
+  for (const [key, value] of Object.entries(overrides ?? {})) {
+    // Empty fields intentionally fall back to the tenant's base copy.
+    if (typeof value === "string" && value.trim().length > 0) {
+      next[key] = value;
+    }
+  }
+  return next as T;
+}
+
+function applyLocalizedWebsiteContent(
+  config: WebsiteSiteConfig,
+  locale: WebsiteLocale,
+): WebsiteSiteConfig {
+  const localized = config.localizedContent?.[locale];
+  if (!localized) return config;
+
+  return {
+    ...config,
+    header: {
+      ...config.header,
+      navItems: config.header.navItems.map((item) => {
+        const label = localized.header?.navItems?.[item.target];
+        return typeof label === "string" && label.trim()
+          ? { ...item, label }
+          : item;
+      }),
+    },
+    hero: mergeLocalizedText(config.hero, localized.hero),
+    about: mergeLocalizedText(config.about, localized.about),
+    templeDirectory: mergeLocalizedText(
+      config.templeDirectory,
+      localized.templeDirectory,
+    ),
+    events: {
+      ...config.events,
+      title: localized.events?.title?.trim()
+        ? localized.events.title
+        : config.events.title,
+      items: config.events.items.map((item) =>
+        mergeLocalizedText(item, localized.events?.items?.[item.id]),
+      ),
+    },
+    gallery: {
+      ...config.gallery,
+      title: localized.gallery?.title?.trim()
+        ? localized.gallery.title
+        : config.gallery.title,
+      items: config.gallery.items.map((item) =>
+        mergeLocalizedText(item, localized.gallery?.items?.[item.id]),
+      ),
+    },
+    seva: {
+      ...config.seva,
+      title: localized.seva?.title?.trim()
+        ? localized.seva.title
+        : config.seva.title,
+      items: config.seva.items.map((item) =>
+        mergeLocalizedText(item, localized.seva?.items?.[item.id]),
+      ),
+    },
+    footer: mergeLocalizedText(config.footer, localized.footer),
+  };
+}
+
 export async function getWebsitePageData(): Promise<WebsitePageData> {
   const apiBase = process.env.JCP_API_BASE_URL?.trim().replace(/\/+$/, "");
-  if (!apiBase) return { config: null, apiConfigured: process.env.NODE_ENV === "production" };
+  if (!apiBase) {
+    return {
+      config: null,
+      apiConfigured: process.env.NODE_ENV === "production",
+      locale: "hi",
+      availableLocales: [],
+    };
+  }
 
   const requestHeaders = await headers();
   const forwardedHost = requestHeaders.get("x-forwarded-host")?.split(",")[0]?.trim();
   const rawHost = forwardedHost || requestHeaders.get("host") || "";
   const hostname = rawHost.replace(/^https?:\/\//i, "").split("/")[0].split(":")[0].toLowerCase();
 
-  if (!hostname) return { config: null, apiConfigured: true };
+  if (!hostname) {
+    return { config: null, apiConfigured: true, locale: "hi", availableLocales: [] };
+  }
 
   try {
     const tenantResponse = await fetch(
       `${apiBase}/tenant/resolve?hostname=${encodeURIComponent(hostname)}`,
       { cache: "no-store", headers: { accept: "application/json" } },
     );
-    if (!tenantResponse.ok) return { config: null, apiConfigured: true };
+    if (!tenantResponse.ok) {
+      return { config: null, apiConfigured: true, locale: "hi", availableLocales: [] };
+    }
 
     const tenant: { id: string } = await tenantResponse.json();
-    if (!tenant?.id) return { config: null, apiConfigured: true };
+    if (!tenant?.id) {
+      return { config: null, apiConfigured: true, locale: "hi", availableLocales: [] };
+    }
 
     const siteResponse = await fetch(`${apiBase}/website/site`, {
       cache: "no-store",
@@ -91,16 +238,31 @@ export async function getWebsitePageData(): Promise<WebsitePageData> {
         "x-jcp-tenant-id": tenant.id,
       },
     });
-    if (!siteResponse.ok) return { config: null, apiConfigured: true };
+    if (!siteResponse.ok) {
+      return { config: null, apiConfigured: true, locale: "hi", availableLocales: [] };
+    }
 
     const config = (await siteResponse.json()) as WebsiteSiteConfig;
     if (config.tenantId !== tenant.id || !config.hero?.title) {
-      return { config: null, apiConfigured: true };
+      return { config: null, apiConfigured: true, locale: "hi", availableLocales: [] };
     }
-    return { config, apiConfigured: true };
+
+    const availableLocales = getConfiguredWebsiteLocales(config.header?.languages);
+    const cookieStore = await cookies();
+    const requestedLocale = cookieStore.get("jcp_locale")?.value;
+    const locale = availableLocales.includes(requestedLocale as WebsiteLocale)
+      ? requestedLocale as WebsiteLocale
+      : availableLocales[0] ?? "hi";
+
+    return {
+      config: applyLocalizedWebsiteContent(config, locale),
+      apiConfigured: true,
+      locale,
+      availableLocales,
+    };
   } catch {
     // Fail closed when the API is configured: never display one tenant's content on another host.
-    return { config: null, apiConfigured: true };
+    return { config: null, apiConfigured: true, locale: "hi", availableLocales: [] };
   }
 }
 

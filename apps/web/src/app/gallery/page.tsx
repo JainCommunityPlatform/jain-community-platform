@@ -3,11 +3,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { getWebsitePageData } from "@/lib/website";
+import { getOpenGraphLocale, getWebsitePageData } from "@/lib/website";
 import { MobileBottomNav } from "../mobile-bottom-nav";
+import { WebsiteLanguageSelector } from "../website-language-selector";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { config } = await getWebsitePageData();
+  const { config, locale } = await getWebsitePageData();
   const title = config?.gallery.title ?? "मंदिर गैलरी";
   const description = "मंदिर और समाज की प्रकाशित तस्वीरों का संग्रह।";
   const imageUrl = config?.gallery.items.find((item) => item.imageUrl.startsWith("https://"))?.imageUrl;
@@ -20,13 +21,14 @@ export async function generateMetadata(): Promise<Metadata> {
       title,
       description,
       type: "website",
+      locale: getOpenGraphLocale(locale),
       ...(imageUrl ? { images: [{ url: imageUrl, alt: title }] } : {}),
     },
   };
 }
 
 export default async function GalleryPage() {
-  const { config, apiConfigured } = await getWebsitePageData();
+  const { config, apiConfigured, locale, availableLocales } = await getWebsitePageData();
   if (apiConfigured && !config) notFound();
   if (config && !config.gallery.enabled) notFound();
 
@@ -53,7 +55,10 @@ export default async function GalleryPage() {
             <small>{config?.about.title ?? "श्री आदिनाथ जिनालय"}</small>
           </span>
         </Link>
-        <Link className="event-back-link" href="/">मुख्य पृष्ठ पर लौटें <span aria-hidden="true">↗</span></Link>
+        <div className="events-page-actions">
+          <WebsiteLanguageSelector locales={availableLocales} activeLocale={locale} />
+          <Link className="event-back-link" href="/">मुख्य पृष्ठ पर लौटें <span aria-hidden="true">↗</span></Link>
+        </div>
       </header>
 
       <section className="gallery-page-content" id="main-content" tabIndex={-1} aria-labelledby="gallery-page-title">

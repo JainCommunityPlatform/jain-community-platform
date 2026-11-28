@@ -4,14 +4,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import {
+  getOpenGraphLocale,
   getPublicContactDetails,
   getWebsitePageData,
   hasPublicContactDetails,
 } from "@/lib/website";
 import { MobileBottomNav } from "../mobile-bottom-nav";
+import { WebsiteLanguageSelector } from "../website-language-selector";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { config } = await getWebsitePageData();
+  const { config, locale } = await getWebsitePageData();
   const title = config?.hero.title
     ? `${config.hero.title} — संपर्क`
     : "मंदिर संपर्क";
@@ -21,12 +23,12 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: "/contact" },
-    openGraph: { title, description, type: "website" },
+    openGraph: { title, description, type: "website", locale: getOpenGraphLocale(locale) },
   };
 }
 
 export default async function ContactPage() {
-  const { config, apiConfigured } = await getWebsitePageData();
+  const { config, apiConfigured, locale, availableLocales } = await getWebsitePageData();
   if (apiConfigured && !config) notFound();
   if (!config || !hasPublicContactDetails(config.contact)) notFound();
 
@@ -53,7 +55,10 @@ export default async function ContactPage() {
             <small>{config.about.title}</small>
           </span>
         </Link>
-        <Link className="event-back-link" href="/">मुख्य पृष्ठ पर लौटें <span aria-hidden="true">↗</span></Link>
+        <div className="events-page-actions">
+          <WebsiteLanguageSelector locales={availableLocales} activeLocale={locale} />
+          <Link className="event-back-link" href="/">मुख्य पृष्ठ पर लौटें <span aria-hidden="true">↗</span></Link>
+        </div>
       </header>
 
       <section className="contact-page-content" id="main-content" tabIndex={-1} aria-labelledby="contact-page-title">
