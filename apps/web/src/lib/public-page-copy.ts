@@ -2,6 +2,7 @@ import type { WebsiteLocale } from "./website";
 
 export interface PublicPageCopy {
   skipToMain: string;
+  languageLabel: string;
   homeAria: string;
   backHome: string;
   allEvents: string;
@@ -57,6 +58,7 @@ export interface PublicPageCopy {
 const copyByLocale: Record<WebsiteLocale, PublicPageCopy> = {
   hi: {
     skipToMain: "मुख्य सामग्री पर जाएँ",
+    languageLabel: "वेबसाइट की भाषा",
     homeAria: "मंदिर होम",
     backHome: "मुख्य पृष्ठ पर लौटें",
     allEvents: "सभी कार्यक्रम",
@@ -110,6 +112,7 @@ const copyByLocale: Record<WebsiteLocale, PublicPageCopy> = {
   },
   mr: {
     skipToMain: "मुख्य मजकुराकडे जा",
+    languageLabel: "वेबसाइटची भाषा",
     homeAria: "मंदिराचे मुख्य पृष्ठ",
     backHome: "मुख्य पृष्ठावर परत जा",
     allEvents: "सर्व कार्यक्रम",
@@ -163,6 +166,7 @@ const copyByLocale: Record<WebsiteLocale, PublicPageCopy> = {
   },
   en: {
     skipToMain: "Skip to main content",
+    languageLabel: "Website language",
     homeAria: "Temple home",
     backHome: "Back to home",
     allEvents: "All events",
@@ -216,6 +220,7 @@ const copyByLocale: Record<WebsiteLocale, PublicPageCopy> = {
   },
   gu: {
     skipToMain: "મુખ્ય સામગ્રી પર જાઓ",
+    languageLabel: "વેબસાઇટની ભાષા",
     homeAria: "મંદિરનું મુખ્ય પૃષ્ઠ",
     backHome: "મુખ્ય પૃષ્ઠ પર પાછા જાઓ",
     allEvents: "બધા કાર્યક્રમો",
