@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { getWebsitePageData, safeHref } from "@/lib/website";
+import { MobileBottomNav } from "../mobile-bottom-nav";
 
 const sevaGlyphs: Record<string, string> = {
   temple_hindu: "ॐ",
@@ -99,6 +100,7 @@ export default async function SevaPage() {
           </div>
         </aside>
       </section>
+      <MobileBottomNav config={config} active="seva" />
     </main>
   );
 }
