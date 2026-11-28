@@ -50,7 +50,7 @@ export default async function EventsPage() {
           </span>
         </Link>
         <div className="events-page-actions">
-          <WebsiteLanguageSelector locales={availableLocales} activeLocale={locale} />
+          <WebsiteLanguageSelector locales={availableLocales} activeLocale={locale} label={copy.languageLabel} />
           <Link className="event-back-link" href="/">{copy.backHome} <span aria-hidden="true">↗</span></Link>
         </div>
       </header>
