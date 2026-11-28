@@ -10,7 +10,7 @@ const fallbackNavigation = [
   { label: "मंदिर परिचय", target: "#about" },
   { label: "कार्यक्रम", target: "#events" },
   { label: "सेवा एवं दान", target: "#seva" },
-  { label: "गैलरी", target: "#gallery" },
+  { label: "गैलरी", target: "/gallery" },
   { label: "संपर्क", target: "#contact" },
 ];
 
