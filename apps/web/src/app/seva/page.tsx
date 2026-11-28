@@ -24,9 +24,14 @@ function getSevaHref(target?: string): string {
 
 export async function generateMetadata(): Promise<Metadata> {
   const { config } = await getWebsitePageData();
+  const title = config?.seva.title ?? "सेवा एवं सहयोग";
+  const description = "मंदिर और समाज के प्रकाशित सेवा अवसरों की जानकारी।";
+
   return {
-    title: config?.seva.title ?? "सेवा एवं सहयोग",
-    description: "मंदिर और समाज के सेवा अवसरों की जानकारी।",
+    title,
+    description,
+    alternates: { canonical: "/seva" },
+    openGraph: { title, description, type: "website" },
   };
 }
 
