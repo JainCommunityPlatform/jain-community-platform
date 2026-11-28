@@ -172,6 +172,9 @@ export function auditTenantContent(site, campaigns = []) {
     site?.header?.languages,
   );
 
+  const darshanTimingCount = quickInfo.filter(
+    (item) => item?.type === "timings" && hasText(item?.title) && hasText(item?.value),
+  ).length;
   const darshanMissingContentCount = quickInfo.filter(
     (item) => !hasText(item?.title) || !hasText(item?.value),
   ).length;
@@ -243,6 +246,9 @@ export function auditTenantContent(site, campaigns = []) {
     warnings.push(String(sevaInvalidTargetCount) + " seva action URL(s) are unsafe and will be omitted.");
   }
 
+  if (darshanTimingCount === 0) {
+    warnings.push("No darshan timings card is configured; confirm whether temple hours should be published.");
+  }
   if (darshanMissingContentCount > 0) {
     warnings.push(String(darshanMissingContentCount) + " darshan item(s) are missing a title or value.");
   }
@@ -268,6 +274,7 @@ export function auditTenantContent(site, campaigns = []) {
     darshan: {
       available: quickInfo.length > 0,
       count: quickInfo.length,
+      timingCount: darshanTimingCount,
       missingContentCount: darshanMissingContentCount,
       invalidActionCount: darshanInvalidActionCount,
     },
