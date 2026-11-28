@@ -137,7 +137,7 @@ export function defaultWebsiteConfig(tenantId: string, name: string): WebsiteSit
     // Tenant-specific timings, announcements and location details must be published by an administrator.
     quickInfo: [],
     about: {
-      title: name + ' भगवान',
+      title: 'मंदिर परिचय',
       body: 'मंदिर के इतिहास, आराध्य देव और समुदाय के बारे में जानकारी यहां प्रकाशित करें।',
       ctaLabel: 'मंदिर के बारे में',
       ctaTarget: '#temple',
