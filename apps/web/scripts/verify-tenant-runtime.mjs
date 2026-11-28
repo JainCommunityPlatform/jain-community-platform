@@ -192,6 +192,9 @@ export function auditTenantContent(site, campaigns = []) {
     (item) => hasText(item?.ctaUrl) && !isSafePublicHref(item.ctaUrl),
   ).length;
 
+  const galleryMissingIdCount = gallery.filter(
+    (item) => !hasText(item?.id),
+  ).length;
   const galleryMissingAltCount = gallery.filter(
     (item) => !hasText(item?.alt) && !hasText(item?.title),
   ).length;
@@ -200,7 +203,7 @@ export function auditTenantContent(site, campaigns = []) {
   ).length;
 
   const sevaMissingLabelCount = seva.filter(
-    (item) => !hasText(item?.label),
+    (item) => !hasText(item?.id) || !hasText(item?.label),
   ).length;
   const sevaInvalidTargetCount = seva.filter(
     (item) => hasText(item?.target) && !isSafePublicHref(item.target),
@@ -229,6 +232,9 @@ export function auditTenantContent(site, campaigns = []) {
   if (site?.gallery?.enabled === true && gallery.length === 0) {
     warnings.push("Gallery is enabled but no images are published.");
   }
+  if (galleryMissingIdCount > 0) {
+    warnings.push(String(galleryMissingIdCount) + " gallery item(s) are missing a stable ID.");
+  }
   if (galleryMissingAltCount > 0) {
     warnings.push(String(galleryMissingAltCount) + " gallery image(s) have no descriptive alt text.");
   }
@@ -240,7 +246,7 @@ export function auditTenantContent(site, campaigns = []) {
     warnings.push("Seva is enabled but no opportunities are published.");
   }
   if (sevaMissingLabelCount > 0) {
-    warnings.push(String(sevaMissingLabelCount) + " seva item(s) are missing a public label.");
+    warnings.push(String(sevaMissingLabelCount) + " seva item(s) are missing a stable ID or public label.");
   }
   if (sevaInvalidTargetCount > 0) {
     warnings.push(String(sevaInvalidTargetCount) + " seva action URL(s) are unsafe and will be omitted.");
@@ -289,6 +295,7 @@ export function auditTenantContent(site, campaigns = []) {
     gallery: {
       enabled: site?.gallery?.enabled === true,
       count: gallery.length,
+      missingIdCount: galleryMissingIdCount,
       missingAltCount: galleryMissingAltCount,
       invalidImageCount: galleryInvalidImageCount,
     },
