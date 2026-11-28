@@ -47,6 +47,7 @@ export interface WebsitePageData {
   apiConfigured: boolean;
   locale: WebsiteLocale;
   availableLocales: WebsiteLocale[];
+  hostname: string | null;
 }
 
 export interface PublicContactDetails {
@@ -206,44 +207,59 @@ export async function getWebsitePageData(): Promise<WebsitePageData> {
       apiConfigured: process.env.NODE_ENV === "production",
       locale: "hi",
       availableLocales: [],
+      hostname: null,
     };
   }
 
   const rawHost = await getRequestHost();
-  const hostname = rawHost.replace(/^https?:\/\//i, "").split("/")[0].split(":")[0].toLowerCase();
+  const hostname = rawHost
+    .replace(/^https?:\/\//i, "")
+    .split("/")[0]
+    .split(":")[0]
+    .toLowerCase()
+    .replace(/\.$/, "");
 
   if (!hostname) {
-    return { config: null, apiConfigured: true, locale: "hi", availableLocales: [] };
+    return {
+      config: null,
+      apiConfigured: true,
+      locale: "hi",
+      availableLocales: [],
+      hostname: null,
+    };
   }
 
   try {
     const tenantResponse = await fetch(
-      `${apiBase}/tenant/resolve?hostname=${encodeURIComponent(hostname)}`,
+      apiBase + "/tenant/resolve?hostname=" + encodeURIComponent(hostname),
       { cache: "no-store", headers: { accept: "application/json" } },
     );
     if (!tenantResponse.ok) {
-      return { config: null, apiConfigured: true, locale: "hi", availableLocales: [] };
+      return { config: null, apiConfigured: true, locale: "hi", availableLocales: [], hostname };
     }
 
     const tenant: { id: string } = await tenantResponse.json();
     if (!tenant?.id) {
-      return { config: null, apiConfigured: true, locale: "hi", availableLocales: [] };
+      return { config: null, apiConfigured: true, locale: "hi", availableLocales: [], hostname };
     }
 
-    const siteResponse = await fetch(`${apiBase}/website/site`, {
-      cache: "no-store",
-      headers: {
-        accept: "application/json",
-        "x-jcp-tenant-id": tenant.id,
+    // The shared API host is not itself a tenant hostname. Ask the backend to
+    // resolve the original request hostname again instead of trusting a
+    // caller-supplied tenant ID header.
+    const siteResponse = await fetch(
+      apiBase + "/website/site?hostname=" + encodeURIComponent(hostname),
+      {
+        cache: "no-store",
+        headers: { accept: "application/json" },
       },
-    });
+    );
     if (!siteResponse.ok) {
-      return { config: null, apiConfigured: true, locale: "hi", availableLocales: [] };
+      return { config: null, apiConfigured: true, locale: "hi", availableLocales: [], hostname };
     }
 
     const config = (await siteResponse.json()) as WebsiteSiteConfig;
     if (config.tenantId !== tenant.id || !config.hero?.title) {
-      return { config: null, apiConfigured: true, locale: "hi", availableLocales: [] };
+      return { config: null, apiConfigured: true, locale: "hi", availableLocales: [], hostname };
     }
 
     const availableLocales = getConfiguredWebsiteLocales(config.header?.languages);
@@ -258,10 +274,11 @@ export async function getWebsitePageData(): Promise<WebsitePageData> {
       apiConfigured: true,
       locale,
       availableLocales,
+      hostname,
     };
   } catch {
     // Fail closed when the API is configured: never display one tenant's content on another host.
-    return { config: null, apiConfigured: true, locale: "hi", availableLocales: [] };
+    return { config: null, apiConfigured: true, locale: "hi", availableLocales: [], hostname };
   }
 }
 
