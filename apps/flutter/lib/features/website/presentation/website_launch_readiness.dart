@@ -60,19 +60,25 @@ WebsiteReadinessReport analyzeWebsiteReadiness(
         )
       : false;
   final timingCount = quickInfo
-      .where((item) => item['type'] == 'timings')
+      .where((item) =>
+          item['type'] == 'timings' &&
+          _hasText(item['title']) &&
+          _hasText(item['value']))
       .length;
   final publishedEventCount = eventItems
-      .where((item) => _hasText(item['title']))
+      .where((item) => _hasText(item['id']) && _hasText(item['title']))
       .length;
   final publishedGalleryCount = galleryItems
-      .where((item) => _isHttps(item['imageUrl']))
+      .where((item) => _hasText(item['id']) && _isHttps(item['imageUrl']))
       .length;
   final publishedSevaCount = sevaItems
-      .where((item) => _hasText(item['label']))
+      .where((item) => _hasText(item['id']) && _hasText(item['label']))
       .length;
   final missingAltCount = galleryItems
-      .where((item) => !_isHttps(item['imageUrl']) || !_hasText(item['alt']))
+      .where((item) =>
+          _isHttps(item['imageUrl']) &&
+          !_hasText(item['alt']) &&
+          !_hasText(item['title']))
       .length;
   final contactMethods = ['phone', 'whatsapp', 'email']
       .where((key) => _hasText(contact[key]))
