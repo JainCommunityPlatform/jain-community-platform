@@ -22,6 +22,19 @@ npm run lint
 npm run build
 ```
 
+## Browser smoke tests
+
+The Playwright suite runs the production Next.js server against a deterministic local JCP API fixture. It does not require a live Firebase project, tenant records or production API credentials.
+
+From this directory, after building the app:
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
+
+The tests cover hostname-based tenant isolation, fail-closed behavior for unknown or mismatched tenants, event details, gallery and seva routes, directory search, and tenant-specific metadata/sitemap/robots output.
+
 ## Cloudflare development and deployment
 
 The app is configured for Cloudflare Workers using `@opennextjs/cloudflare`. OpenNext adapts the existing Next.js application for the Workers runtime; do not use a static export because tenant resolution depends on the incoming request hostname and server-side API calls.
@@ -32,10 +45,11 @@ npm run preview
 npm run deploy
 ```
 
-Before deploying, configure `JCP_API_BASE_URL` as a Worker runtime variable/secret in Cloudflare. Set `NEXT_PUBLIC_SITE_URL` as a build variable when building if you need to override the default:
+Before deploying, configure `JCP_API_BASE_URL` as a Worker runtime variable/secret in Cloudflare:
 
 - `JCP_API_BASE_URL`: server-only JCP API base URL including the `/api` prefix, e.g. `https://<your-jcp-api-host>/api`.
-- `NEXT_PUBLIC_SITE_URL`: canonical URL used for metadata; defaults to `https://badebabakharadi.com`. Because it is prefixed with `NEXT_PUBLIC_`, provide it to the build environment if overriding the default.
+
+Canonical metadata, Open Graph previews, `/sitemap.xml` and `/robots.txt` derive their origin from the validated incoming tenant hostname. Do not set a shared first-tenant canonical URL as a global build variable.
 
 For GitHub Actions deployment, add repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, then set the repository Actions variable `CLOUDFLARE_DEPLOY_ENABLED=true`. Until that variable is enabled, pull requests still run validation but production deployment is skipped. The deploy script passes Wrangler's `--keep-vars` option so runtime variables and secrets configured in the Cloudflare dashboard are retained across subsequent GitHub Actions deployments.
 

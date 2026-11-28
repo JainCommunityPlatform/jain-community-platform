@@ -1,0 +1,174 @@
+import { createServer } from "node:http";
+
+const tenantHosts = new Map([
+  ["tenant-a.localhost", "tenant-alpha"],
+  ["tenant-b.localhost", "tenant-beta"],
+  ["mismatch.localhost", "tenant-mismatch"],
+]);
+
+function createSiteConfig(tenantId, name, slug) {
+  return {
+    tenantId,
+    version: 1,
+    theme: {
+      primary: "#8b3f24",
+      secondary: "#426b50",
+      background: "#fbf7ef",
+      surface: "#fffdf8",
+      accent: "#c79b45",
+    },
+    header: {
+      navItems: [
+        { label: "About", target: "#about" },
+        { label: "Events", target: "/events" },
+        { label: "Gallery", target: "/gallery" },
+        { label: "Seva", target: "/seva" },
+      ],
+      languages: ["hi"],
+    },
+    hero: {
+      title: `${name} Temple`,
+      description: `Public website for ${name}.`,
+      ctaLabel: "About this temple",
+      ctaTarget: "#about",
+    },
+    quickInfo: [],
+    about: {
+      title: `${name} About`,
+      body: `Introduction for ${name}.`,
+    },
+    templeDirectory: {
+      enabled: true,
+      title: "Find a temple",
+      subtitle: "Search public temple listings.",
+      showSearch: true,
+      limit: 10,
+    },
+    events: {
+      enabled: true,
+      title: `${name} Events`,
+      items: [{
+        id: `${slug}-event`,
+        title: `${name} Annual Event`,
+        dateLabel: "15 December",
+        description: `Event details for ${name}.`,
+      }],
+    },
+    gallery: {
+      enabled: true,
+      title: `${name} Gallery`,
+      items: [{
+        id: `${slug}-photo`,
+        title: `${name} Photo`,
+        imageUrl: `https://images.example.test/${slug}.jpg`,
+        alt: `A photograph from ${name}`,
+      }],
+    },
+    seva: {
+      enabled: true,
+      title: `${name} Seva`,
+      items: [{
+        id: `${slug}-seva`,
+        icon: "self_improvement",
+        label: `Volunteer with ${name}`,
+        subtitle: `Service opportunities at ${name}.`,
+        target: "/#contact",
+      }],
+    },
+    contact: {
+      phone: "+911234567890",
+    },
+    footer: {
+      tagline: `Serving the ${name} community.`,
+    },
+  };
+}
+
+const sites = new Map([
+  ["tenant-alpha", createSiteConfig("tenant-alpha", "Alpha", "alpha")],
+  ["tenant-beta", createSiteConfig("tenant-beta", "Beta", "beta")],
+]);
+
+const publicTemples = [
+  {
+    id: "tenant-alpha",
+    slug: "alpha",
+    name: "Temple Alpha",
+    hostname: "tenant-a.localhost",
+    city: "Pune",
+    state: "Maharashtra",
+  },
+  {
+    id: "tenant-beta",
+    slug: "beta",
+    name: "Temple Beta",
+    hostname: "tenant-b.localhost",
+    city: "Jaipur",
+    state: "Rajasthan",
+  },
+];
+
+function sendJson(response, status, payload) {
+  response.writeHead(status, {
+    "content-type": "application/json; charset=utf-8",
+    "cache-control": "no-store",
+  });
+  response.end(JSON.stringify(payload));
+}
+
+const server = createServer((request, response) => {
+  const url = new URL(request.url ?? "/", "http://127.0.0.1");
+
+  if (request.method !== "GET") {
+    sendJson(response, 405, { message: "Method not allowed" });
+    return;
+  }
+
+  if (url.pathname === "/health") {
+    sendJson(response, 200, { ok: true });
+    return;
+  }
+
+  if (url.pathname === "/tenant/resolve") {
+    const hostname = (url.searchParams.get("hostname") ?? "").toLowerCase();
+    const tenantId = tenantHosts.get(hostname);
+    if (!tenantId) {
+      sendJson(response, 404, { message: "Tenant not found" });
+      return;
+    }
+    sendJson(response, 200, { id: tenantId });
+    return;
+  }
+
+  if (url.pathname === "/website/site") {
+    const tenantId = request.headers["x-jcp-tenant-id"];
+    if (typeof tenantId !== "string") {
+      sendJson(response, 400, { message: "Tenant header required" });
+      return;
+    }
+
+    // Deliberately return a mismatched tenant for this fixture to verify fail-closed behavior.
+    if (tenantId === "tenant-mismatch") {
+      sendJson(response, 200, sites.get("tenant-alpha"));
+      return;
+    }
+
+    const config = sites.get(tenantId);
+    if (!config) {
+      sendJson(response, 404, { message: "Website not found" });
+      return;
+    }
+    sendJson(response, 200, config);
+    return;
+  }
+
+  if (url.pathname === "/directory/temples") {
+    sendJson(response, 200, publicTemples);
+    return;
+  }
+
+  sendJson(response, 404, { message: "Not found" });
+});
+
+const port = Number(process.env.MOCK_API_PORT ?? 4318);
+server.listen(port, "127.0.0.1");
