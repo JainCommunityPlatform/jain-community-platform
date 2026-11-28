@@ -258,7 +258,7 @@ class _LocalizedWebsiteContentEditorState
             ),
             const SizedBox(height: 14),
             DropdownButtonFormField<String>(
-              value: _selectedLocale,
+              initialValue: _selectedLocale,
               decoration: const InputDecoration(
                 labelText: 'Editing language',
                 border: OutlineInputBorder(),
