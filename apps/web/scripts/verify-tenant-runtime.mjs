@@ -227,10 +227,15 @@ async function runCli() {
     });
     console.log("Tenant runtime preflight passed for " + result.hostname + ".");
     const audit = result.contentAudit;
+    const moduleSummary = (module) =>
+      module.enabled ? "enabled (" + module.count + ")" : "disabled";
     console.log(
-      "Content inventory: events " + audit.events.count +
-      ", gallery " + audit.gallery.count +
-      ", seva " + audit.seva.count +
+      "Content inventory: about " + (audit.aboutConfigured ? "configured" : "missing") +
+      ", hero image " + (audit.heroImageConfigured ? "configured" : "missing") +
+      ", events " + moduleSummary(audit.events) +
+      ", gallery " + moduleSummary(audit.gallery) +
+      ", seva " + moduleSummary(audit.seva) +
+      ", gallery alt gaps " + audit.gallery.missingAltCount +
       ", contact fields " + audit.contactFields.length +
       ", locales " + (audit.locales.join(", ") || "default only") + ".",
     );
