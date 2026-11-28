@@ -592,10 +592,8 @@ void main() {
       matching: find.byType(Scrollable),
     ).first;
     await tester.scrollUntilVisible(heading, 240, scrollable: editorScrollable);
-    if (!tester.any(find.text('Choose image'))) {
-      await tester.tap(heading);
-      await tester.pumpAndSettle();
-    }
+    await tester.tap(heading);
+    await tester.pumpAndSettle();
 
     final heroField = find.byWidgetPredicate(
       (widget) => widget is TextField &&
