@@ -1,0 +1,50 @@
+import type { CSSProperties } from "react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+
+import { getWebsitePageData } from "@/lib/website";
+import { EventCard } from "../event-card";
+
+export default async function EventsPage() {
+  const { config, apiConfigured } = await getWebsitePageData();
+  if (apiConfigured && !config) notFound();
+  if (config && !config.events.enabled) notFound();
+
+  const events = config?.events.items ?? [];
+  const tenantTheme = config ? ({
+    "--saffron": config.theme.primary,
+    "--green": config.theme.secondary,
+    "--paper": config.theme.background,
+    "--surface": config.theme.surface,
+    "--gold": config.theme.accent,
+  } as CSSProperties) : undefined;
+
+  return (
+    <main className="events-page" style={tenantTheme}>
+      <header className="events-page-header">
+        <Link className="brand" href="/" aria-label="मंदिर होम">
+          <span className="brand-mark" aria-hidden="true">ॐ</span>
+          <span>
+            <strong>{config?.hero.title ?? "बड़े बाबा खाराड़ी"}</strong>
+            <small>{config?.about.title ?? "श्री आदिनाथ जिनालय"}</small>
+          </span>
+        </Link>
+        <Link className="event-back-link" href="/">मुख्य पृष्ठ पर लौटें <span aria-hidden="true">↗</span></Link>
+      </header>
+
+      <section className="events-page-content" aria-labelledby="events-page-title">
+        <p className="section-kicker">समाज और जिनशासन</p>
+        <h1 id="events-page-title">{config?.events.title ?? "कार्यक्रम एवं आयोजन"}</h1>
+        <p className="events-page-intro">मंदिर और समाज के आगामी आयोजनों की जानकारी यहाँ देखें। किसी कार्यक्रम से जुड़ने के लिए उसका विवरण खोलें।</p>
+
+        {events.length ? (
+          <div className="events-page-grid">
+            {events.map((event) => <EventCard event={event} key={event.id || event.title} />)}
+          </div>
+        ) : (
+          <p className="events-page-empty">अभी कोई कार्यक्रम प्रकाशित नहीं है। कृपया कुछ समय बाद फिर देखें।</p>
+        )}
+      </section>
+    </main>
+  );
+}

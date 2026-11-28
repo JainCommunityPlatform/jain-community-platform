@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublicTemples, getWebsitePageData, safeHref } from "@/lib/website";
 import { TempleDirectory } from "./temple-directory";
+import { EventCard } from "./event-card";
 
 const fallbackNavigation = [
   { label: "मंदिर परिचय", target: "#about" },
@@ -167,18 +168,19 @@ export default async function HomePage() {
         />
       ) : null}
 
-      <section className="events-band" id="events">
-        <div><p className="section-kicker">{config?.events.title ?? "समाज और जिनशासन"}</p><h2>धर्म से जुड़ें।<br /><em>समाज के साथ बढ़ें।</em></h2></div>
-        <div className="event-list">
-          {events.length ? events.slice(0, 3).map((event) => <article className="event-item" key={event.id}>
-            {event.dateLabel ? <small>{event.dateLabel}</small> : null}
-            <strong>{event.title}</strong>
-            {event.description ? <p>{event.description}</p> : null}
-            {event.ctaUrl && safeHref(event.ctaUrl) ? <a className="text-link" href={safeHref(event.ctaUrl)}>{event.ctaLabel ?? "और जानें"} →</a> : null}
-          </article>) : <p>आगामी कार्यक्रमों, धार्मिक अवसरों और समाज की गतिविधियों की जानकारी यहाँ प्रकाशित होगी।</p>}
-        </div>
-        <a className="button-primary" href="#contact">संपर्क करें <span aria-hidden="true">↗</span></a>
-      </section>
+      {(!config || config.events.enabled) ? (
+        <section className="events-band" id="events" aria-labelledby="events-heading">
+          <div className="events-heading">
+            <p className="section-kicker">{config?.events.title ?? "समाज और जिनशासन"}</p>
+            <h2 id="events-heading">धर्म से जुड़ें।<br /><em>समाज के साथ बढ़ें।</em></h2>
+            {events.length > 3 ? <Link className="event-all-link" href="/events">सभी कार्यक्रम देखें <span aria-hidden="true">↗</span></Link> : null}
+          </div>
+          <div className="event-list">
+            {events.length ? events.slice(0, 3).map((event) => <EventCard event={event} compact key={event.id || event.title} />) : <p>आगामी कार्यक्रमों, धार्मिक अवसरों और समाज की गतिविधियों की जानकारी यहाँ प्रकाशित होगी।</p>}
+          </div>
+          <a className="button-primary" href="#contact">संपर्क करें <span aria-hidden="true">↗</span></a>
+        </section>
+      ) : null}
 
       {gallery.length ? <section className="gallery-section section-wrap" id="gallery">
         <div className="section-kicker">{config?.gallery.title ?? "मंदिर गैलरी"} <span>✳</span></div>
