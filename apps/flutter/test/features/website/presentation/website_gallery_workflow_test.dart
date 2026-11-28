@@ -733,4 +733,102 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('publishes tenant-configured public team profiles through website config',
+      (tester) async {
+    final site = <String, dynamic>{
+      'tenantId': 'tenant-1',
+      'theme': {
+        'primary': '#F57C00',
+        'secondary': '#8B2E1B',
+        'background': '#FFF4DE',
+        'surface': '#FFFDF8',
+        'accent': '#E65100',
+      },
+      'header': {'languages': ['हिन्दी']},
+      'hero': {'title': 'Bade Baba Kharadi'},
+      'about': {},
+      'contact': {},
+      'templeDirectory': {'enabled': true, 'limit': 6},
+      'events': {'enabled': true, 'items': []},
+      'gallery': {'enabled': true, 'items': []},
+      'seva': {'enabled': true, 'items': []},
+      'team': {'enabled': false, 'title': 'मंदिर की टीम', 'items': []},
+      'quickInfo': [],
+    };
+    final repository = RecordingWebsiteRepository(site);
+
+    await tester.pumpWidget(MaterialApp(
+      home: WebsiteEditorPage(
+        repository: repository,
+        tenantName: 'Bade Baba Kharadi',
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    final editorList = find.byKey(const Key('website-editor-scroll'));
+
+    Future<void> revealEditorItem(Finder target) async {
+      // ListView builds later sections lazily. Drag its viewport until the
+      // target is built, then let ensureVisible use the target's actual
+      // enclosing Scrollable instead of guessing among nested scrollables.
+      for (var attempt = 0; attempt < 30 && target.evaluate().isEmpty; attempt++) {
+        await tester.drag(editorList, const Offset(0, -240));
+        await tester.pumpAndSettle();
+      }
+      expect(target, findsOneWidget, reason: 'Expected editor item to be built');
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+    }
+
+    final sectionControls = find.text('Section controls');
+    await revealEditorItem(sectionControls);
+    await tester.tap(sectionControls);
+    await tester.pumpAndSettle();
+
+    final teamToggle = find.text('Public temple team section');
+    await revealEditorItem(teamToggle);
+    await tester.tap(teamToggle);
+    await tester.pumpAndSettle();
+
+    final teamHeading = find.text('Public temple team / सार्वजनिक टीम');
+    await revealEditorItem(teamHeading);
+    await tester.tap(teamHeading);
+    await tester.pumpAndSettle();
+    final teamCard = find.ancestor(of: teamHeading, matching: find.byType(Card)).first;
+    final addButton = find.descendant(of: teamCard, matching: find.text('Add'));
+    await revealEditorItem(addButton);
+    await tester.tap(addButton);
+    await tester.pumpAndSettle();
+
+    Future<void> enterField(String label, String value) async {
+      final field = find.byWidgetPredicate(
+        (widget) => widget is TextField &&
+            widget.decoration?.labelText == label,
+      );
+      expect(field, findsOneWidget, reason: 'Expected public team field: $label');
+      await tester.enterText(field, value);
+    }
+
+    await enterField('Member name', 'Approved public trustee');
+    await enterField('Role', 'Temple trustee');
+    await enterField('Biography', 'A tenant-approved public profile.');
+    await tester.tap(find.text('Save').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Save & Publish Website'));
+    await tester.pumpAndSettle();
+
+    expect(repository.published, isNotNull);
+    final team = repository.published!['team'] as Map<String, dynamic>;
+    expect(team['enabled'], isTrue);
+    expect(team['title'], 'मंदिर की टीम');
+    final members = team['items'] as List<dynamic>;
+    expect(members, hasLength(1));
+    expect((members.single as Map<String, dynamic>)['id'], isNotEmpty);
+    expect(members.single, containsPair('name', 'Approved public trustee'));
+    expect(members.single, containsPair('role', 'Temple trustee'));
+    expect(members.single, containsPair('bio', 'A tenant-approved public profile.'));
+    expect(tester.takeException(), isNull);
+  });
 }

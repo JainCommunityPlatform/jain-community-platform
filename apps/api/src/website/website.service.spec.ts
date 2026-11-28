@@ -28,9 +28,22 @@ describe('WebsiteService', () => {
       about: { title: 'मंदिर परिचय' },
       quickInfo: [],
       seva: { items: [] },
+      team: { enabled: false, items: [] },
       contact: {},
     });
     expect(firestore.getWebsiteConfig).toHaveBeenCalledWith('tenant-1');
+  });
+
+  it('adds the disabled public team default to legacy tenant website documents', async () => {
+    const legacy = defaultWebsiteConfig('tenant-1', 'Temple One');
+    delete (legacy as unknown as { team?: unknown }).team;
+    firestore.getWebsiteConfig.mockResolvedValue(legacy);
+    const service = new WebsiteService(firestore as never, tenantContext as never, audit as never);
+
+    await expect(service.getCurrent()).resolves.toMatchObject({
+      tenantId: 'tenant-1',
+      team: { enabled: false, title: 'मंदिर की टीम', items: [] },
+    });
   });
 
   it('does not publish assumed timings, seva opportunities, or contact details by default', () => {
@@ -44,6 +57,7 @@ describe('WebsiteService', () => {
     expect(config.about.ctaTarget).toBe('#about');
     expect(config.quickInfo).toEqual([]);
     expect(config.seva.items).toEqual([]);
+    expect(config.team).toEqual({ enabled: false, title: 'मंदिर की टीम', items: [] });
     expect(config.contact).toEqual({});
   });
 
@@ -115,6 +129,64 @@ describe('WebsiteService', () => {
     })).rejects.toThrow('at most 12 seva actions');
 
     await expect(service.updateCurrent({
+      team: {
+        items: Array.from({ length: 21 }, (_, index) => ({
+          id: `member-${index}`, name: 'Member', role: 'Trustee',
+        })),
+      },
+    })).rejects.toThrow('at most 20 public team members');
+
+    await expect(service.updateCurrent({
+      team: { items: [{ id: 'member-1', name: 'Member', role: '' }] },
+    })).rejects.toThrow('requires a role');
+
+    await expect(service.updateCurrent({
+      team: { items: [{
+        id: 'member-1', name: 'Member', role: 'Trustee',
+        imageUrl: 'https://user:password@images.example.test/member.jpg',
+        imageAlt: 'Portrait',
+      }] },
+    })).rejects.toThrow('safe HTTPS URLs');
+
+    await expect(service.updateCurrent({
+      team: { items: [{
+        id: 'member-1', name: 'Member', role: 'Trustee',
+        imageUrl: 'https://images.example.test/member.jpg',
+      }] },
+    })).rejects.toThrow('require descriptive alternative text');
+
+    await expect(service.updateCurrent({
+      team: {
+        enabled: true,
+        items: [{
+          id: 'member-1',
+          name: 'Approved trustee',
+          role: 'Temple trustee',
+          imageUrl: 'https://images.example.test/member.jpg',
+          imageAlt: 'Portrait of approved trustee',
+        }],
+      },
+    })).resolves.toMatchObject({
+      team: {
+        enabled: true,
+        items: [{ id: 'member-1', name: 'Approved trustee' }],
+      },
+    });
+
+    await expect(service.updateCurrent({
+      team: { items: [
+        { id: 'duplicate', name: 'First', role: 'Trustee' },
+        { id: 'duplicate', name: 'Second', role: 'Coordinator' },
+      ] },
+    })).rejects.toThrow('IDs must be unique');
+
+    await expect(service.updateCurrent({
+      team: { items: [{
+        id: 'member-1', name: 'Member', role: 'Trustee', email: 'private@example.test',
+      }] },
+    })).rejects.toThrow('only approved profile fields');
+
+    await expect(service.updateCurrent({
       hero: { title: '   ' },
     })).rejects.toThrow('Website hero title is required');
   });
@@ -122,6 +194,7 @@ describe('WebsiteService', () => {
   it('preserves unrelated published fields and increments the version on a partial update', async () => {
     const current = defaultWebsiteConfig('tenant-1', 'Temple One');
     current.gallery.items = [{ id: 'existing-gallery-item', imageUrl: 'https://example.test/existing.jpg' }];
+    current.team.items = [{ id: 'member-1', name: 'Trustee', role: 'Temple trustee' }];
     firestore.getWebsiteConfig.mockResolvedValue(current);
     const service = new WebsiteService(firestore as never, tenantContext as never, audit as never);
 
@@ -129,6 +202,7 @@ describe('WebsiteService', () => {
 
     expect(result.hero.title).toBe('New hero title');
     expect(result.gallery.items).toEqual(current.gallery.items);
+    expect(result.team.items).toEqual(current.team.items);
     expect(result.version).toBe(current.version + 1);
     expect(firestore.setWebsiteConfig).toHaveBeenCalledWith('tenant-1', result);
     expect(audit.record).toHaveBeenCalledWith(expect.objectContaining({
@@ -158,6 +232,7 @@ describe('WebsiteService', () => {
         events: { items: { 'event-1': { title: 'Annual event' } } },
         gallery: { items: { 'gallery-1': { title: 'Main shrine', alt: 'Shrine view' } } },
         seva: { items: { 'seva-1': { label: 'Food seva', subtitle: 'Daily service' } } },
+        team: { items: { 'member-1': { name: 'Temple trustee', role: 'Trustee' } } },
       },
     };
     firestore.getWebsiteConfig.mockResolvedValue(current);
@@ -170,6 +245,7 @@ describe('WebsiteService', () => {
           events: { items: { 'event-1': { dateLabel: '15 December' } } },
           gallery: { items: { 'gallery-1': { alt: 'मुख्य मंदिर' } } },
           seva: { items: { 'seva-1': { subtitle: 'नियमित सेवा' } } },
+          team: { items: { 'member-1': { role: 'मंदिर न्यासी' } } },
         },
         mr: { hero: { title: 'मराठी मंदिर' } },
       },
@@ -191,6 +267,10 @@ describe('WebsiteService', () => {
     expect(result.localizedContent?.en?.seva?.items?.['seva-1']).toEqual({
       label: 'Food seva',
       subtitle: 'नियमित सेवा',
+    });
+    expect(result.localizedContent?.en?.team?.items?.['member-1']).toEqual({
+      name: 'Temple trustee',
+      role: 'मंदिर न्यासी',
     });
     expect(result.localizedContent?.mr?.hero?.title).toBe('मराठी मंदिर');
     expect(result.localizedContent?.mr).toStrictEqual({ hero: { title: 'मराठी मंदिर' } });
@@ -227,6 +307,27 @@ describe('WebsiteService', () => {
     await expect(service.updateCurrent({
       localizedContent: { en: { events: { items: eventOverrides } } },
     })).rejects.toThrow('at most 20 event overrides');
+
+    await expect(service.updateCurrent({
+      localizedContent: { en: { team: { items: [] } } } as never,
+    })).rejects.toThrow('Localized website team items for en must be an object');
+
+    const teamOverrides = Object.fromEntries(
+      Array.from({ length: 21 }, (_, index) => [`member-${index}`, { name: 'Member' }]),
+    );
+    await expect(service.updateCurrent({
+      localizedContent: { en: { team: { items: teamOverrides } } },
+    })).rejects.toThrow('at most 20 team overrides');
+
+    await expect(service.updateCurrent({
+      localizedContent: {
+        en: { team: { items: { 'member-1': { email: 'private@example.test' } } } },
+      } as never,
+    })).rejects.toThrow('only approved profile fields');
+
+    await expect(service.updateCurrent({
+      localizedContent: { en: { team: { email: 'private@example.test' } } } as never,
+    })).rejects.toThrow('only title and items');
   });
 
 });

@@ -47,12 +47,14 @@ WebsiteReadinessReport analyzeWebsiteReadiness(
   final events = _readinessMap(config['events']);
   final gallery = _readinessMap(config['gallery']);
   final seva = _readinessMap(config['seva']);
+  final team = _readinessMap(config['team']);
   final contact = _readinessMap(config['contact']);
 
   final quickInfo = _readinessItems(config['quickInfo']);
   final eventItems = _readinessItems(events['items']);
   final galleryItems = _readinessItems(gallery['items']);
   final sevaItems = _readinessItems(seva['items']);
+  final teamItems = _readinessItems(team['items']);
 
   final hasHindi = (header['languages'] is List)
       ? (header['languages'] as List).any(
@@ -73,6 +75,15 @@ WebsiteReadinessReport analyzeWebsiteReadiness(
       .length;
   final publishedSevaCount = sevaItems
       .where((item) => _hasText(item['id']) && _hasText(item['label']))
+      .length;
+  final publishedTeamCount = teamItems
+      .where((item) => _hasText(item['id']) && _hasText(item['name']) && _hasText(item['role']))
+      .length;
+  final invalidTeamImageCount = teamItems
+      .where((item) => _hasConfiguredValue(item['imageUrl']) && !_isHttps(item['imageUrl']))
+      .length;
+  final missingTeamAltCount = teamItems
+      .where((item) => _isHttps(item['imageUrl']) && !_hasText(item['imageAlt']))
       .length;
   final missingAltCount = galleryItems
       .where((item) =>
@@ -176,6 +187,21 @@ WebsiteReadinessReport analyzeWebsiteReadiness(
       status: seva['enabled'] == false || publishedSevaCount > 0
           ? WebsiteReadinessStatus.review
           : WebsiteReadinessStatus.missing,
+    ),
+    WebsiteReadinessItem(
+      title: 'Public temple team',
+      detail: team['enabled'] != true
+          ? 'The public team section is disabled; confirm that this is intentional.'
+          : publishedTeamCount == 0
+              ? 'The public team section is enabled but has no complete member profiles.'
+              : '$publishedTeamCount public profile(s) configured; verify names, roles, consent and image permissions.'
+                  '${invalidTeamImageCount > 0 ? ' $invalidTeamImageCount profile image URL(s) are invalid.' : ''}'
+                  '${missingTeamAltCount > 0 ? ' $missingTeamAltCount profile image(s) need alternative text.' : ''}',
+      status: team['enabled'] != true
+          ? WebsiteReadinessStatus.review
+          : publishedTeamCount > 0 && invalidTeamImageCount == 0 && missingTeamAltCount == 0
+              ? WebsiteReadinessStatus.review
+              : WebsiteReadinessStatus.missing,
     ),
     WebsiteReadinessItem(
       title: 'Public contact',

@@ -45,8 +45,11 @@ The reusable configuration currently supports:
 - event/activity cards;
 - gallery;
 - seva actions;
+- an optional, tenant-authored public Team section with stable member IDs, names, roles, short biographies and accessible image descriptions;
 - contact information and map handoff;
 - section visibility and titles.
+
+The public Team section is disabled and empty by default. It is separate from tenant membership/role administration: membership emails, phone numbers and internal permissions are never copied into public profiles. A tenant administrator must explicitly enable it and publish only approved names, roles, biographies and photographs.
 
 The configuration is intentionally data-driven and shared across web and mobile. A tenant must not require a dedicated UI module or service. Homepage navigation omits stale targets for disabled modules and optional public routes without their required tenant data (for example, contact, darshan, campaigns and the temple directory). The footer contact anchor remains available as a stable page landmark. The header call-to-action uses enabled seva when available, otherwise the published contact page; it is omitted when neither destination exists.
 
@@ -107,7 +110,7 @@ The website's event cards are configuration content in this vertical slice. They
 
 The shared website configuration supports an optional `localizedContent` map keyed by stable locale codes: `hi`, `mr`, `en`, and `gu`. Existing base fields remain the default fallback and existing tenant documents do not require migration.
 
-Localized section copy can override hero, about, directory, events, gallery, seva, navigation labels and footer text. Event, gallery and seva overrides are keyed by the existing stable item IDs rather than array positions. Images, route targets, contact details and other operational fields remain shared until a tenant-authored localization workflow explicitly supports them.
+Localized section copy can override hero, about, directory, events, gallery, seva, Team, navigation labels and footer text. Event, gallery, seva and Team overrides are keyed by the existing stable item IDs rather than array positions. Images, route targets, contact details and other operational fields remain shared until a tenant-authored localization workflow explicitly supports them.
 
 The API merges partial locale updates without replacing other locales or base content, and rejects unsupported locale keys. The Flutter repository forwards the optional field while continuing to omit server-owned fields. The tenant-admin editor and public language selector/rendering are implemented in [PR #310](https://github.com/JainCommunityPlatform/jain-community-platform/pull/310) and [PR #311](https://github.com/JainCommunityPlatform/jain-community-platform/pull/311). The selector offers only tenant-enabled locales, stores a host-only preference cookie, validates that preference against the resolved tenant, and falls back to base content when a translation is missing. No translation is generated automatically and no temple facts are inferred.
 

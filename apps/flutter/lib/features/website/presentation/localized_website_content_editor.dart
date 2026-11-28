@@ -13,6 +13,7 @@ class LocalizedWebsiteContentEditor extends StatefulWidget {
     required this.events,
     required this.gallery,
     required this.seva,
+    required this.team,
     required this.onChanged,
     super.key,
   });
@@ -23,6 +24,7 @@ class LocalizedWebsiteContentEditor extends StatefulWidget {
   final List<Map<String, dynamic>> events;
   final List<Map<String, dynamic>> gallery;
   final List<Map<String, dynamic>> seva;
+  final List<Map<String, dynamic>> team;
   final ValueChanged<Map<String, dynamic>> onChanged;
 
   @override
@@ -178,6 +180,7 @@ class _LocalizedWebsiteContentEditorState
               title: Text(
                 item['title']?.toString() ??
                     item['label']?.toString() ??
+                    item['name']?.toString() ??
                     item['id'].toString(),
               ),
               subtitle: Text(
@@ -217,6 +220,14 @@ class _LocalizedWebsiteContentEditorState
         return 'Image alternative text';
       case 'label':
         return 'Seva label';
+      case 'name':
+        return 'Member name';
+      case 'role':
+        return 'Role';
+      case 'bio':
+        return 'Biography';
+      case 'imageAlt':
+        return 'Image alternative text';
       case 'subtitle':
         return 'Subtitle';
       default:
@@ -332,6 +343,11 @@ class _LocalizedWebsiteContentEditorState
               label: 'Seva section title',
             ),
             _field(
+              section: 'team',
+              field: 'title',
+              label: 'Public team section title',
+            ),
+            _field(
               section: 'footer',
               field: 'tagline',
               label: 'Footer tagline',
@@ -360,6 +376,12 @@ class _LocalizedWebsiteContentEditorState
               title: 'Seva translations / सेवा',
               items: widget.seva,
               fields: const ['label', 'subtitle'],
+            ),
+            _itemOverrides(
+              section: 'team',
+              title: 'Public team translations / सार्वजनिक टीम',
+              items: widget.team,
+              fields: const ['name', 'role', 'bio', 'imageAlt'],
             ),
           ],
         ),

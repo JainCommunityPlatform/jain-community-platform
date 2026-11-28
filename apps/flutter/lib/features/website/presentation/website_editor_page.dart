@@ -67,6 +67,8 @@ class _WebsiteEditorPageState extends State<WebsiteEditorPage> {
   final _eventsTitle = TextEditingController();
   final _galleryTitle = TextEditingController();
   final _sevaTitle = TextEditingController();
+  final _teamTitle = TextEditingController();
+  bool _teamEnabled = false;
   bool _directoryEnabled = true;
   bool _eventsEnabled = true;
   bool _galleryEnabled = true;
@@ -84,7 +86,7 @@ class _WebsiteEditorPageState extends State<WebsiteEditorPage> {
       _heroTitle, _heroSubtitle, _heroDescription, _heroCta, _heroImage,
       _aboutTitle, _aboutBody, _aboutImage, _address, _phone, _whatsapp, _email, _mapUrl,
       _primaryColor, _secondaryColor, _backgroundColor, _surfaceColor, _accentColor, _logoUrl,
-      _directoryTitle, _directorySubtitle, _directoryLimit, _eventsTitle, _galleryTitle, _sevaTitle,
+      _directoryTitle, _directorySubtitle, _directoryLimit, _eventsTitle, _galleryTitle, _sevaTitle, _teamTitle,
     ]) {
       controller.dispose();
     }
@@ -104,6 +106,7 @@ class _WebsiteEditorPageState extends State<WebsiteEditorPage> {
       final events = _map(site['events']);
       final gallery = _map(site['gallery']);
       final seva = _map(site['seva']);
+      final team = _map(site['team']);
       _heroTitle.text = hero['title'] as String? ?? widget.tenantName;
       _heroSubtitle.text = hero['subtitle'] as String? ?? '';
       _heroDescription.text = hero['description'] as String? ?? '';
@@ -141,6 +144,8 @@ class _WebsiteEditorPageState extends State<WebsiteEditorPage> {
       _eventsTitle.text = events['title'] as String? ?? 'चालू एवं आगामी कार्यक्रम';
       _galleryTitle.text = gallery['title'] as String? ?? 'हमारे मंदिर की एक झलक';
       _sevaTitle.text = seva['title'] as String? ?? 'सेवा में सहभागी बनें';
+      _teamTitle.text = team['title'] as String? ?? 'मंदिर की टीम';
+      _teamEnabled = team['enabled'] as bool? ?? false;
       _directoryEnabled = directory['enabled'] as bool? ?? true;
       _eventsEnabled = events['enabled'] as bool? ?? true;
       _galleryEnabled = gallery['enabled'] as bool? ?? true;
@@ -278,6 +283,11 @@ class _WebsiteEditorPageState extends State<WebsiteEditorPage> {
       'enabled': _sevaEnabled,
       'title': _sevaTitle.text.trim(),
     };
+    next['team'] = {
+      ..._map(current['team']),
+      'enabled': _teamEnabled,
+      'title': _teamTitle.text.trim(),
+    };
     next['contact'] = {
       ..._map(current['contact']),
       'address': _address.text.trim(),
@@ -340,6 +350,11 @@ class _WebsiteEditorPageState extends State<WebsiteEditorPage> {
       ..._map(current['seva']),
       'enabled': _sevaEnabled,
     };
+    current['team'] = {
+      ..._map(current['team']),
+      'enabled': _teamEnabled,
+      'title': _teamTitle.text.trim(),
+    };
     current['contact'] = {
       ..._map(current['contact']),
       'address': _address.text.trim(),
@@ -388,7 +403,7 @@ class _WebsiteEditorPageState extends State<WebsiteEditorPage> {
                     for (final field in fields) ...[
                       TextField(
                         controller: controllers[field],
-                        maxLines: field == 'description' || field == 'body' ? 4 : 1,
+                        maxLines: field == 'description' || field == 'body' || field == 'bio' ? 4 : 1,
                         decoration: InputDecoration(labelText: _label(field)),
                       ),
                       const SizedBox(height: 10),
@@ -513,11 +528,13 @@ class _WebsiteEditorPageState extends State<WebsiteEditorPage> {
     );
     if (result == null || !mounted) return;
 
+    // Preserve stable IDs and any future fields that are not editable in this dialog.
+    final updatedItem = <String, dynamic>{...initial, ...result};
     final next = [...items];
     if (index == null) {
-      next.add(result);
+      next.add(updatedItem);
     } else {
-      next[index] = result;
+      next[index] = updatedItem;
     }
     setState(() {
       final sectionMap = _map(_site![section]);
@@ -587,6 +604,7 @@ class _WebsiteEditorPageState extends State<WebsiteEditorPage> {
         ),
       ),
       body: ListView(
+        key: const Key('website-editor-scroll'),
         padding: const EdgeInsets.all(20),
         children: [
           if (_message != null) _Message(message: _message!),
@@ -653,6 +671,12 @@ class _WebsiteEditorPageState extends State<WebsiteEditorPage> {
                 title: const Text('Seva section'),
               ),
               _field(_sevaTitle, 'Seva section title'),
+              SwitchListTile(
+                value: _teamEnabled,
+                onChanged: (value) => setState(() => _teamEnabled = value),
+                title: const Text('Public temple team section'),
+              ),
+              _field(_teamTitle, 'Public team section title'),
             ],
           ),
           _EditorSection(
@@ -763,6 +787,34 @@ class _WebsiteEditorPageState extends State<WebsiteEditorPage> {
             ),
             onDelete: (index) => _removeItem('seva', index),
           ),
+          _ListEditorSection(
+            title: 'Public temple team / सार्वजनिक टीम',
+            items: _items('team'),
+            itemTitle: (item) => item['name']?.toString() ?? 'Team member',
+            onAdd: () => _addOrEditItem(
+              section: 'team',
+              title: 'Public team member',
+              emptyItem: {
+                'id': DateTime.now().microsecondsSinceEpoch.toString(),
+                'name': '',
+                'role': '',
+                'bio': '',
+                'imageUrl': '',
+                'imageAlt': '',
+              },
+              fields: ['name', 'role', 'bio', 'imageUrl', 'imageAlt'],
+              imageField: 'imageUrl',
+            ),
+            onEdit: (index) => _addOrEditItem(
+              section: 'team',
+              title: 'Public team member',
+              emptyItem: {},
+              fields: ['name', 'role', 'bio', 'imageUrl', 'imageAlt'],
+              imageField: 'imageUrl',
+              index: index,
+            ),
+            onDelete: (index) => _removeItem('team', index),
+          ),
           _EditorSection(
             title: 'Shared tenant configuration',
             children: const [
@@ -780,6 +832,7 @@ class _WebsiteEditorPageState extends State<WebsiteEditorPage> {
             events: _items('events'),
             gallery: _items('gallery'),
             seva: _items('seva'),
+            team: _items('team'),
             onChanged: (content) {
               // Keep the in-memory site payload current without rebuilding the
               // whole editor on every keystroke. Save & Publish reads this map.
@@ -799,6 +852,7 @@ class _WebsiteEditorPageState extends State<WebsiteEditorPage> {
               _whatsapp,
               _email,
               _mapUrl,
+              _teamTitle,
             ]),
             builder: (context, child) => WebsiteLaunchReadinessSection(
               config: _readinessConfig(),
@@ -1143,6 +1197,10 @@ String _label(String field) => switch (field) {
   'ctaLabel' => 'Button text',
   'ctaUrl' => 'Button target URL',
   'alt' => 'Alt text',
+  'imageAlt' => 'Image alternative text',
+  'name' => 'Member name',
+  'role' => 'Role',
+  'bio' => 'Biography',
   'secondary' => 'Secondary text',
   _ => field,
 };

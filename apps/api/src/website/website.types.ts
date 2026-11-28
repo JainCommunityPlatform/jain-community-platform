@@ -37,6 +37,22 @@ export interface WebsiteSevaItem {
   target?: string;
 }
 
+/** Public profile fields only; tenant access memberships are never exposed here. */
+export interface WebsiteTeamMember {
+  id: string;
+  name: string;
+  role: string;
+  bio?: string;
+  imageUrl?: string;
+  imageAlt?: string;
+}
+
+export interface WebsiteTeamSection {
+  enabled: boolean;
+  title: string;
+  items: WebsiteTeamMember[];
+}
+
 export interface WebsiteSiteConfig {
   tenantId: string;
   version: number;
@@ -91,6 +107,7 @@ export interface WebsiteSiteConfig {
     title: string;
     items: WebsiteSevaItem[];
   };
+  team: WebsiteTeamSection;
   contact: {
     address?: string;
     phone?: string;
@@ -126,6 +143,10 @@ export interface WebsiteLocalizedContent {
   seva?: {
     title?: string;
     items?: Record<string, Partial<Pick<WebsiteSevaItem, 'label' | 'subtitle'>>>;
+  };
+  team?: {
+    title?: string;
+    items?: Record<string, Partial<Pick<WebsiteTeamMember, 'name' | 'role' | 'bio' | 'imageAlt'>>>;
   };
   footer?: { tagline?: string };
 }
@@ -191,6 +212,12 @@ export function defaultWebsiteConfig(tenantId: string, name: string): WebsiteSit
       enabled: true,
       title: 'सेवा में सहभागी बनें',
       // Do not imply a temple offers a specific service until it is configured and verified.
+      items: [],
+    },
+    // Public team profiles are opt-in and remain empty until approved by the tenant.
+    team: {
+      enabled: false,
+      title: 'मंदिर की टीम',
       items: [],
     },
     contact: {},

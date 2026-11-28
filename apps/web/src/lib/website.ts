@@ -15,6 +15,7 @@ export interface WebsiteSiteConfig {
   events: { enabled: boolean; title: string; items: Array<{ id: string; badge?: string; title: string; dateLabel?: string; description?: string; imageUrl?: string; ctaLabel?: string; ctaUrl?: string }> };
   gallery: { enabled: boolean; title: string; items: Array<{ id: string; title?: string; imageUrl: string; alt?: string }> };
   seva: { enabled: boolean; title: string; items: Array<{ id: string; icon: string; label: string; subtitle?: string; target?: string }> };
+  team?: { enabled: boolean; title: string; items: Array<{ id: string; name: string; role: string; bio?: string; imageUrl?: string; imageAlt?: string }> };
   contact: { address?: string; phone?: string; whatsapp?: string; email?: string; mapUrl?: string };
   footer: { tagline?: string };
   localizedContent?: Partial<Record<WebsiteLocale, WebsiteLocalizedContent>>;
@@ -38,6 +39,10 @@ export interface WebsiteLocalizedContent {
   seva?: {
     title?: string;
     items?: Record<string, Partial<Pick<WebsiteSiteConfig["seva"]["items"][number], "label" | "subtitle">>>;
+  };
+  team?: {
+    title?: string;
+    items?: Record<string, Partial<Pick<NonNullable<WebsiteSiteConfig["team"]>["items"][number], "name" | "role" | "bio" | "imageAlt">>>;
   };
   footer?: { tagline?: string };
 }
@@ -195,6 +200,15 @@ function applyLocalizedWebsiteContent(
         mergeLocalizedText(item, localized.seva?.items?.[item.id]),
       ),
     },
+    ...(config.team ? {
+      team: {
+        ...config.team,
+        title: localized.team?.title?.trim() ? localized.team.title : config.team.title,
+        items: config.team.items.map((item) =>
+          mergeLocalizedText(item, localized.team?.items?.[item.id]),
+        ),
+      },
+    } : {}),
     footer: mergeLocalizedText(config.footer, localized.footer),
   };
 }

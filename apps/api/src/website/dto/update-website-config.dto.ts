@@ -40,6 +40,10 @@ export class UpdateWebsiteConfigDto {
 
   @IsOptional()
   @IsObject()
+  team?: Record<string, unknown>;
+
+  @IsOptional()
+  @IsObject()
   contact?: Record<string, unknown>;
 
   @IsOptional()
