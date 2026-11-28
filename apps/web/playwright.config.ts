@@ -28,7 +28,7 @@ export default defineConfig({
       reuseExistingServer: false,
       timeout: 120_000,
       env: {
-        JCP_API_BASE_URL: "http://127.0.0.1:4318",
+        JCP_API_BASE_URL: "http://127.0.0.1:4318/api",
         NEXT_TELEMETRY_DISABLED: "1",
       },
     },
