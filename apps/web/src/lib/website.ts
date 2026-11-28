@@ -75,7 +75,7 @@ export interface PublicTemple {
 }
 
 export async function getPublicTemples(): Promise<PublicTemple[]> {
-  const apiBase = process.env.JCP_API_BASE_URL?.trim().replace(/\\/+$/, "");
+  const apiBase = process.env.JCP_API_BASE_URL?.trim().replace(/\/+$/, "");
   if (!apiBase) return [];
 
   try {
@@ -114,7 +114,7 @@ export async function getPublicTemples(): Promise<PublicTemple[]> {
 
 export function templeWebsiteHref(hostname: string): string | undefined {
   const normalized = hostname.trim().toLowerCase();
-  if (!/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(normalized)) {
+  if (!/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(normalized)) {
     return undefined;
   }
   return `https://${normalized}`;
