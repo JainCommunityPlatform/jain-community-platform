@@ -55,7 +55,9 @@ export default async function SevaPage() {
   const mapUrl = contact.mapUrl;
 
   return (
-    <main className="seva-page" style={tenantTheme}>
+    <>
+      <a className="skip-link" href="#main-content">मुख्य सामग्री पर जाएँ</a>
+      <main className="seva-page" style={tenantTheme}>
       <header className="events-page-header">
         <Link className="brand" href="/" aria-label="मंदिर होम">
           {config?.header.logoUrl?.startsWith("https://")
@@ -69,7 +71,7 @@ export default async function SevaPage() {
         <Link className="event-back-link" href="/">मुख्य पृष्ठ पर लौटें <span aria-hidden="true">↗</span></Link>
       </header>
 
-      <section className="seva-page-content" aria-labelledby="seva-page-title">
+      <section className="seva-page-content" id="main-content" tabIndex={-1} aria-labelledby="seva-page-title">
         <p className="section-kicker">सेवा, समर्पण और सहभागिता</p>
         <h1 id="seva-page-title">{config?.seva.title ?? "सेवा एवं सहयोग"}</h1>
         <p className="seva-page-intro">मंदिर और समाज के सेवा कार्यों में अपनी रुचि और सहभागिता दर्ज करें। प्रत्येक अवसर के बारे में अधिक जानकारी के लिए संबंधित विकल्प चुनें।</p>
@@ -108,5 +110,6 @@ export default async function SevaPage() {
       </section>
       <MobileBottomNav config={config} active="seva" />
     </main>
+    </>
   );
 }
