@@ -73,7 +73,8 @@ jobs:
               frontend=true
             fi
             if grep -q '^apps/web/' <<< "$changed_files"; then web=true; fi
-            if grep -q '^apps/api/src/website/' <<< "$changed_files"; then web=true; fi
+            # The public site consumes tenant resolution, directory, website config and Firestore-backed API contracts.
+            if grep -Eq '^apps/api/(src/(website|tenant|directory|database)/|package(-lock)?\\.json$)' <<< "$changed_files"; then web=true; fi
 
             # CI and shared root build configuration changes require the full suite.
             if grep -Eq '(^\.github/workflows/ci\.yml$|^package\.json$|^package-lock\.json$|^pnpm-lock\.yaml$|^yarn\.lock$|^tsconfig\.json$)' <<< "$changed_files"; then
