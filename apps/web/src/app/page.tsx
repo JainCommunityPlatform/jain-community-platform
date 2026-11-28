@@ -14,6 +14,7 @@ import { MobileBottomNav } from "./mobile-bottom-nav";
 import { WebsiteLanguageSelector } from "./website-language-selector";
 import { CampaignsSection } from "./campaigns-section";
 import { getCampaignCopy, getPublicGivingCampaigns } from "@/lib/giving";
+import { getDarshanCopy } from "@/lib/darshan";
 
 const fallbackNavigation = [
   { label: "मंदिर परिचय", target: "#about" },
@@ -44,6 +45,7 @@ export default async function HomePage() {
   if (apiConfigured && !config) notFound();
   const campaigns = hostname ? await getPublicGivingCampaigns(hostname) : [];
   const campaignCopy = getCampaignCopy(locale);
+  const darshanCopy = getDarshanCopy(locale);
 
   const configuredNavigation = config?.header.navItems.length
     ? config.header.navItems
@@ -53,7 +55,7 @@ export default async function HomePage() {
       if (item.target === "#events" || item.target === "/events") return config?.events.enabled ?? true;
       if (item.target === "#gallery" || item.target === "/gallery") return config?.gallery.enabled ?? true;
       if (item.target === "#seva" || item.target === "/seva") return config?.seva.enabled ?? true;
-      if (item.target === "#darshan") return Boolean(config?.quickInfo.length);
+      if (item.target === "#darshan" || item.target === "/darshan") return Boolean(config?.quickInfo?.length);
       if (item.target === "/campaigns") return campaigns.length > 0;
       return true;
     })
@@ -62,7 +64,7 @@ export default async function HomePage() {
       : item);
   const navigation = [
     ...visibleNavigation,
-    ...(config?.quickInfo.length && !visibleNavigation.some((item) => item.target === "#darshan")
+    ...(config?.quickInfo?.length && !visibleNavigation.some((item) => item.target === "#darshan" || item.target === "/darshan")
       ? [{ label: "दर्शन", target: "#darshan" }]
       : []),
     ...(config?.templeDirectory.enabled && !visibleNavigation.some((item) => item.target === "#temples")
@@ -178,6 +180,7 @@ export default async function HomePage() {
               );
             })}
           </div>
+          <Link className="quick-info-view-all" href="/darshan">{darshanCopy.viewAll} <span aria-hidden="true">↗</span></Link>
         </section>
       ) : null}
 

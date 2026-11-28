@@ -149,6 +149,11 @@ async function main() {
     await assertTenantPage("tenant-a.localhost", "/gallery", "Alpha Photo");
     await assertTenantPage("tenant-a.localhost", "/seva", "Volunteer with Alpha");
     await assertTenantPage("tenant-a.localhost", "/contact", "alpha@temple.example");
+    await assertTenantPage("tenant-a.localhost", "/darshan", "Fixture-only timing");
+    const betaDarshan = await get("tenant-b.localhost", "/darshan");
+    assert.equal(betaDarshan.status, 404, "tenant B must not expose a darshan route without configured quick info");
+    const emptyDarshan = await get("tenant-empty.localhost", "/darshan");
+    assert.equal(emptyDarshan.status, 404, "legacy tenants without quickInfo must fail closed");
     const alphaCampaigns = await assertTenantPage("tenant-a.localhost", "/campaigns", "Alpha Temple Renovation");
     assert.ok(!alphaCampaigns.body.includes("Alpha Paused Campaign"));
     assert.ok(!alphaCampaigns.body.includes("<form"));
@@ -183,7 +188,11 @@ async function main() {
     const sitemapBody = await sitemap.text();
     assert.ok(sitemapBody.includes("http://tenant-a.localhost:8787/events/alpha-event"));
     assert.ok(sitemapBody.includes("http://tenant-a.localhost:8787/campaigns"));
+    assert.ok(sitemapBody.includes("http://tenant-a.localhost:8787/darshan"));
     assert.ok(!sitemapBody.includes("tenant-b.localhost"));
+    const betaSitemap = await get("tenant-b.localhost", "/sitemap.xml");
+    const betaSitemapBody = await betaSitemap.text();
+    assert.ok(!betaSitemapBody.includes("/darshan"));
 
     const robots = await get("tenant-a.localhost", "/robots.txt");
     assert.equal(robots.status, 200);

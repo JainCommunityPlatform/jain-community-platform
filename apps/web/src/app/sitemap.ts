@@ -36,6 +36,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
   }
 
+  if ((config.quickInfo?.length ?? 0) > 0) {
+    entries.push({
+      url: new URL("/darshan", siteOrigin).toString(),
+      changeFrequency: "weekly",
+      priority: 0.6,
+    });
+  }
+
   if (config.events.enabled) {
     entries.push({
       url: new URL("/events", siteOrigin).toString(),

@@ -388,3 +388,9 @@ a.quick-info-card:hover{transform:translateY(-3px);border-color:#c8a879}
     border-radius: 0.85rem;
   }
 }
+
+.quick-info-view-all{display:inline-flex;align-items:center;gap:8px;margin-top:18px;color:var(--saffron);font-size:12px;font-weight:600;text-decoration:none}
+.quick-info-view-all:hover{text-decoration:underline;text-underline-offset:4px}
+.darshan-info-strip{padding:0;margin-top:28px}
+.darshan-info-grid{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+@media(max-width:680px){.darshan-info-grid{grid-template-columns:1fr}}

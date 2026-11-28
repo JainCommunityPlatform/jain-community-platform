@@ -24,7 +24,7 @@ function navigationLabel(
 
 export function MobileBottomNav({ config, active }: MobileBottomNavProps) {
   const showEvents = config?.events.enabled ?? true;
-  const showDarshan = Boolean(config?.quickInfo.length);
+  const showDarshan = Boolean(config?.quickInfo?.length);
   const showGallery = config?.gallery.enabled ?? false;
   const showSeva = config?.seva.enabled ?? true;
 
@@ -41,7 +41,7 @@ export function MobileBottomNav({ config, active }: MobileBottomNavProps) {
     : active === "seva" && showSeva && primary?.id !== "seva"
       ? { id: "seva", label: navigationLabel(config, ["/seva", "#seva"], "सेवा"), href: "/seva", icon: "✳" }
       : showDarshan
-        ? { id: "darshan", label: navigationLabel(config, ["#darshan"], "दर्शन"), href: "/#darshan", icon: "◷" }
+        ? { id: "darshan", label: navigationLabel(config, ["/darshan", "#darshan"], "दर्शन"), href: "/darshan", icon: "◷" }
         : showGallery && primary?.id !== "gallery"
           ? { id: "gallery", label: navigationLabel(config, ["/gallery", "#gallery"], "गैलरी"), href: "/gallery", icon: "▧" }
           : showSeva && primary?.id !== "seva"
