@@ -1,27 +1,36 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import "./globals.css";
-import { getWebsitePageData } from "@/lib/website";
+import { getWebsitePageData, getWebsiteRequestOrigin } from "@/lib/website";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [{ config }, requestHeaders] = await Promise.all([
+  const [{ config }, siteOrigin] = await Promise.all([
     getWebsitePageData(),
-    headers(),
+    getWebsiteRequestOrigin(),
   ]);
-  const forwardedHost = requestHeaders.get("x-forwarded-host")?.split(",")[0]?.trim();
-  const rawHost = forwardedHost || requestHeaders.get("host") || "";
-  const hostname = rawHost.replace(/^https?:\/\//i, "").split("/")[0].split(":")[0].toLowerCase();
-  const canonicalUrl = process.env.NEXT_PUBLIC_SITE_URL
-    ?? (/^[a-z0-9.-]+$/.test(hostname) ? `https://${hostname}` : "https://badebabakharadi.com");
-  const title = config?.hero.title ?? "Bade Baba Kharadi | Shri Adinath Jinalay";
+  const title = config?.hero.title ?? "जैन मंदिर";
   const description = config?.hero.description
-    ?? "Official temple website with temple information, events, seva and community updates.";
+    ?? "मंदिर की जानकारी, धार्मिक कार्यक्रमों और सेवा के अवसरों के लिए आधिकारिक वेबसाइट।";
+  const imageUrl = config?.hero.imageUrl?.startsWith("https://")
+    ? config.hero.imageUrl
+    : undefined;
 
   return {
     title: { default: title, template: `%s | ${title}` },
     description,
-    metadataBase: new URL(canonicalUrl),
-    openGraph: { title, description, type: "website", locale: "hi_IN" },
+    ...(siteOrigin ? {
+      metadataBase: new URL(siteOrigin),
+      alternates: { canonical: "/" },
+    } : {}),
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      locale: "hi_IN",
+      ...(imageUrl ? { images: [{ url: imageUrl, alt: title }] } : {}),
+    },
+    twitter: imageUrl
+      ? { card: "summary_large_image", images: [imageUrl] }
+      : { card: "summary" },
   };
 }
 
