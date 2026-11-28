@@ -341,29 +341,9 @@ bool _isValidPublicAddress(Object? value) {
 
 bool _isValidPublicPhone(Object? value, {int minimumDigits = 7}) {
   if (!_hasText(value)) return false;
-  final compact = (value as String).trim().replaceAll(RegExp(r'[\\s().-]'), '');
+  final compact = (value as String).trim().replaceAll(RegExp(r'[\s().-]'), '');
   final digits = compact.startsWith('+') ? compact.substring(1) : compact;
-  return RegExp(r'^\\+?\\d{7,15}
-
-IconData _statusIcon(WebsiteReadinessStatus status) => switch (status) {
-      WebsiteReadinessStatus.configured => Icons.check_circle_outline,
-      WebsiteReadinessStatus.missing => Icons.error_outline,
-      WebsiteReadinessStatus.review => Icons.fact_check_outlined,
-    };
-
-String _statusLabel(WebsiteReadinessStatus status) => switch (status) {
-      WebsiteReadinessStatus.configured => 'Configured',
-      WebsiteReadinessStatus.missing => 'Incomplete',
-      WebsiteReadinessStatus.review => 'Review',
-    };
-
-Color _statusColor(ColorScheme colors, WebsiteReadinessStatus status) =>
-    switch (status) {
-      WebsiteReadinessStatus.configured => colors.primary,
-      WebsiteReadinessStatus.missing => colors.error,
-      WebsiteReadinessStatus.review => colors.secondary,
-    };
-).hasMatch(compact) &&
+  return RegExp(r'^\+?\d{7,15}$').hasMatch(compact) &&
       digits.length >= minimumDigits;
 }
 
@@ -371,27 +351,7 @@ bool _isValidPublicEmail(Object? value) {
   if (!_hasText(value)) return false;
   final normalized = (value as String).trim();
   return normalized.length <= 254 &&
-      RegExp(r'^[^\\s@]+@[^\\s@]+\\.[^\\s@]+
-
-IconData _statusIcon(WebsiteReadinessStatus status) => switch (status) {
-      WebsiteReadinessStatus.configured => Icons.check_circle_outline,
-      WebsiteReadinessStatus.missing => Icons.error_outline,
-      WebsiteReadinessStatus.review => Icons.fact_check_outlined,
-    };
-
-String _statusLabel(WebsiteReadinessStatus status) => switch (status) {
-      WebsiteReadinessStatus.configured => 'Configured',
-      WebsiteReadinessStatus.missing => 'Incomplete',
-      WebsiteReadinessStatus.review => 'Review',
-    };
-
-Color _statusColor(ColorScheme colors, WebsiteReadinessStatus status) =>
-    switch (status) {
-      WebsiteReadinessStatus.configured => colors.primary,
-      WebsiteReadinessStatus.missing => colors.error,
-      WebsiteReadinessStatus.review => colors.secondary,
-    };
-).hasMatch(normalized);
+      RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(normalized);
 }
 
 IconData _statusIcon(WebsiteReadinessStatus status) => switch (status) {
