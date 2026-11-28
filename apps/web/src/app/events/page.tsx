@@ -58,6 +58,7 @@ export default async function EventsPage() {
         <h1 id="events-page-title">{config?.events.title ?? "कार्यक्रम एवं आयोजन"}</h1>
         <p className="events-page-intro">मंदिर और समाज के आगामी आयोजनों की जानकारी यहाँ देखें। किसी कार्यक्रम से जुड़ने के लिए उसका विवरण खोलें।</p>
 
+        <h2 className="section-kicker">प्रकाशित कार्यक्रम</h2>
         {events.length ? (
           <div className="events-page-grid">
             {events.map((event) => <EventCard event={event} key={event.id || event.title} />)}
