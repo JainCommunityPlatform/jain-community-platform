@@ -766,27 +766,42 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
+    final verticalScrollable = find.byWidgetPredicate(
+      (widget) => widget is Scrollable && widget.axisDirection == AxisDirection.down,
+    ).first;
     final sectionControls = find.text('Section controls');
-    await tester.ensureVisible(sectionControls);
-    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      sectionControls,
+      240,
+      scrollable: verticalScrollable,
+    );
     await tester.tap(sectionControls);
     await tester.pumpAndSettle();
 
     final teamToggle = find.text('Public temple team section');
-    await tester.ensureVisible(teamToggle);
-    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      teamToggle,
+      240,
+      scrollable: verticalScrollable,
+    );
     await tester.tap(teamToggle);
     await tester.pumpAndSettle();
 
     final teamHeading = find.text('Public temple team / सार्वजनिक टीम');
-    await tester.ensureVisible(teamHeading);
-    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      teamHeading,
+      240,
+      scrollable: verticalScrollable,
+    );
     await tester.tap(teamHeading);
     await tester.pumpAndSettle();
     final teamCard = find.ancestor(of: teamHeading, matching: find.byType(Card)).first;
     final addButton = find.descendant(of: teamCard, matching: find.text('Add'));
-    await tester.ensureVisible(addButton);
-    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      addButton,
+      240,
+      scrollable: verticalScrollable,
+    );
     await tester.tap(addButton);
     await tester.pumpAndSettle();
 
