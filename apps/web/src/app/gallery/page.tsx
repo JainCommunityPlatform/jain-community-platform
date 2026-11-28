@@ -54,8 +54,8 @@ export default async function GalleryPage() {
             ? <img className="tenant-logo" src={config.header.logoUrl} alt="" />
             : <span className="brand-mark" aria-hidden="true">ॐ</span>}
           <span>
-            <strong>{config?.hero.title ?? "बड़े बाबा खाराड़ी"}</strong>
-            <small>{config?.about.title ?? "श्री आदिनाथ जिनालय"}</small>
+            <strong>{config?.hero.title ?? copy.navTemple}</strong>
+            {config?.about.title ? <small>{config.about.title}</small> : null}
           </span>
         </Link>
         <div className="events-page-actions">
