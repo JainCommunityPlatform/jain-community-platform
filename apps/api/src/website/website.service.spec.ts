@@ -181,6 +181,7 @@ describe('WebsiteService', () => {
       dateLabel: '15 December',
     });
     expect(result.localizedContent?.mr?.hero?.title).toBe('मराठी मंदिर');
+    expect(result.localizedContent?.mr).toStrictEqual({ hero: { title: 'मराठी मंदिर' } });
   });
 
   it('rejects unsupported locale keys and oversized localized event override maps', async () => {
