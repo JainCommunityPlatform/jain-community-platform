@@ -113,18 +113,15 @@ void main() {
     final mrItems = mrTeam['items'] as Map<String, dynamic>;
     expect((mrItems['member-1'] as Map<String, dynamic>)['name'], 'नया नाम');
     expect((mrItems['member-2'] as Map<String, dynamic>)['name'], 'दुसरे नाव');
-    expect(
-      ((((original['mr'] as Map<String, dynamic>)['team']
-          as Map<String, dynamic>)['items'] as Map<String, dynamic>)['member-1']
-          as Map<String, dynamic>)['name'],
-      'जुने नाव',
-    );
-    expect(
-      (((updated['hi'] as Map<String, dynamic>)['team']
-          as Map<String, dynamic>)['items'] as Map<String, dynamic>)['member-1']
-          as Map<String, dynamic>)['name'],
-      'हिन्दी नाम',
-    );
+    final originalMrTeam = (original['mr'] as Map<String, dynamic>)['team']
+        as Map<String, dynamic>;
+    final originalMrItems = originalMrTeam['items'] as Map<String, dynamic>;
+    expect((originalMrItems['member-1'] as Map<String, dynamic>)['name'], 'जुने नाव');
+
+    final hindiTeam = (updated['hi'] as Map<String, dynamic>)['team']
+        as Map<String, dynamic>;
+    final hindiItems = hindiTeam['items'] as Map<String, dynamic>;
+    expect((hindiItems['member-1'] as Map<String, dynamic>)['name'], 'हिन्दी नाम');
   });
 
   testWidgets(

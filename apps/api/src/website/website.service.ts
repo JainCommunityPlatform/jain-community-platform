@@ -84,10 +84,7 @@ function mergeConfig(current: WebsiteSiteConfig, dto: UpdateWebsiteConfigDto): W
     gallery: { ...current.gallery, ...(dto.gallery ?? {}) },
     seva: { ...current.seva, ...(dto.seva ?? {}) },
     team: {
-      enabled: false,
-      title: 'मंदिर की टीम',
-      items: [],
-      ...(current.team ?? {}),
+      ...(current.team ?? { enabled: false, title: 'मंदिर की टीम', items: [] }),
       ...(dto.team ?? {}),
     },
     contact: { ...current.contact, ...(dto.contact ?? {}) },
