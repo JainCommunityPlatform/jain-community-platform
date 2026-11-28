@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { TenantImage, TenantLogo } from "../tenant-image";
 import { notFound } from "next/navigation";
 
 import { getOpenGraphLocale, getWebsitePageData } from "@/lib/website";
@@ -48,7 +49,7 @@ export default async function GalleryPage() {
       <header className="events-page-header">
         <Link className="brand" href="/" aria-label="मंदिर होम">
           {config?.header.logoUrl?.startsWith("https://")
-            ? <img className="tenant-logo" src={config.header.logoUrl} alt="" />
+            ? <TenantLogo src={config.header.logoUrl} />
             : <span className="brand-mark" aria-hidden="true">ॐ</span>}
           <span>
             <strong>{config?.hero.title ?? "बड़े बाबा खाराड़ी"}</strong>
@@ -71,8 +72,9 @@ export default async function GalleryPage() {
             <div className="gallery-grid gallery-page-grid">
               {items.map((item) => (
                 <figure key={item.id}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={item.imageUrl} alt={item.alt ?? item.title ?? "मंदिर की तस्वीर"} loading="lazy" />
+                  <div className="gallery-image-frame">
+                    <TenantImage src={item.imageUrl} alt={item.alt ?? item.title ?? "मंदिर की तस्वीर"} sizes="(max-width: 680px) 50vw, 33vw" />
+                  </div>
                   {item.title ? <figcaption>{item.title}</figcaption> : null}
                 </figure>
               ))}

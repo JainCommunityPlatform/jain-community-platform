@@ -11,6 +11,7 @@ import {
 } from "@/lib/website";
 import { MobileBottomNav } from "../mobile-bottom-nav";
 import { WebsiteLanguageSelector } from "../website-language-selector";
+import { TenantLogo } from "../tenant-image";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { config, locale } = await getWebsitePageData();
@@ -48,7 +49,7 @@ export default async function ContactPage() {
       <header className="events-page-header">
         <Link className="brand" href="/" aria-label="मंदिर होम">
           {config.header.logoUrl?.startsWith("https://")
-            ? <img className="tenant-logo" src={config.header.logoUrl} alt="" />
+            ? <TenantLogo src={config.header.logoUrl} />
             : <span className="brand-mark" aria-hidden="true">ॐ</span>}
           <span>
             <strong>{config.hero.title}</strong>

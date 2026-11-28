@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { TenantImage, TenantLogo } from "../../tenant-image";
 import { notFound } from "next/navigation";
 
 import { getOpenGraphLocale, getWebsitePageData, safeHref } from "@/lib/website";
@@ -65,7 +66,7 @@ export default async function TenantEventPage({ params }: EventPageProps) {
       <header className="events-page-header">
         <Link className="brand" href="/" aria-label="मंदिर होम">
           {config.header.logoUrl?.startsWith("https://")
-            ? <img className="tenant-logo" src={config.header.logoUrl} alt="" />
+            ? <TenantLogo src={config.header.logoUrl} />
             : <span className="brand-mark" aria-hidden="true">ॐ</span>}
           <span>
             <strong>{config.hero.title}</strong>
@@ -91,8 +92,7 @@ export default async function TenantEventPage({ params }: EventPageProps) {
         <h1 id="event-detail-title">{event.title}</h1>
         {imageUrl ? (
           <div className="event-detail-image">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={imageUrl} alt={event.title} />
+            <TenantImage src={imageUrl} alt={event.title} sizes="(max-width: 760px) 100vw, 960px" />
           </div>
         ) : null}
         {event.description ? <p className="event-detail-description">{event.description}</p> : null}

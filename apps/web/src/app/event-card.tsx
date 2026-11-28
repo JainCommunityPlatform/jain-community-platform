@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TenantImage } from "./tenant-image";
 
 import { safeHref, type WebsiteSiteConfig } from "@/lib/website";
 
@@ -22,8 +23,7 @@ export function EventCard({ event, compact = false }: EventCardProps) {
     <article className={"event-card" + (compact ? " event-card-compact" : "")}>
       {imageUrl ? (
         <div className="event-card-image">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={imageUrl} alt="" loading="lazy" />
+          <TenantImage src={imageUrl} alt="" sizes={compact ? "(max-width: 680px) 76px, 128px" : "(max-width: 680px) 104px, 128px"} />
         </div>
       ) : (
         <div className="event-card-symbol" aria-hidden="true">✳</div>

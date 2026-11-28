@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -10,6 +11,7 @@ import {
 } from "@/lib/website";
 import { TempleDirectory } from "./temple-directory";
 import { EventCard } from "./event-card";
+import { TenantImage, TenantLogo } from "./tenant-image";
 import { MobileBottomNav } from "./mobile-bottom-nav";
 import { WebsiteLanguageSelector } from "./website-language-selector";
 import { CampaignsSection } from "./campaigns-section";
@@ -109,7 +111,7 @@ export default async function HomePage() {
       <header className="site-header">
         <Link className="brand" href="/" aria-label="मंदिर होम">
           {config?.header.logoUrl?.startsWith("https://")
-            ? <img className="tenant-logo" src={config.header.logoUrl} alt="" />
+            ? <TenantLogo src={config.header.logoUrl} />
             : <span className="brand-mark" aria-hidden="true">ॐ</span>}
           <span><strong>{config?.hero.title ?? "जैन मंदिर"}</strong><small>{config?.about.title ?? "मंदिर परिचय"}</small></span>
         </Link>
@@ -138,7 +140,7 @@ export default async function HomePage() {
         <div className="hero-art" role="img" aria-label={config?.hero.imageUrl?.startsWith("https://") ? "मंदिर की तस्वीर" : "मंदिर का चित्र"}>
           <div className="art-frame">
             {config?.hero.imageUrl?.startsWith("https://") ? (
-              <img className="hero-photo" src={config.hero.imageUrl} alt="मंदिर की तस्वीर" />
+              <Image className="hero-photo" src={config.hero.imageUrl} alt="" width={820} height={850} sizes="(max-width: 680px) 100vw, 40vw" priority unoptimized />
             ) : (
               <>
                 <div className="sun-disc" />
@@ -225,7 +227,7 @@ export default async function HomePage() {
           <div className="section-kicker">{config?.gallery.title ?? "मंदिर गैलरी"} <span>✳</span></div>
           <Link className="gallery-all-link" href="/gallery">पूरी गैलरी देखें <span aria-hidden="true">↗</span></Link>
         </div>
-        <div className="gallery-grid">{gallery.filter((item) => item.imageUrl.startsWith("https://")).slice(0, 12).map((item) => <figure key={item.id}><img src={item.imageUrl} alt={item.alt ?? item.title ?? "मंदिर की तस्वीर"} loading="lazy" /><figcaption>{item.title}</figcaption></figure>)}</div>
+        <div className="gallery-grid">{gallery.filter((item) => item.imageUrl.startsWith("https://")).slice(0, 12).map((item) => <figure key={item.id}><div className="gallery-image-frame"><TenantImage src={item.imageUrl} alt={item.alt ?? item.title ?? "मंदिर की तस्वीर"} sizes="(max-width: 680px) 50vw, 30vw" /></div><figcaption>{item.title}</figcaption></figure>)}</div>
       </section> : null}
 
       {(!config || config.seva.enabled) ? (

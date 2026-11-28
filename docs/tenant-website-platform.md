@@ -78,6 +78,8 @@ The read-only tenant preflight reports content inventory and non-blocking warnin
 
 Public website reads on the shared API use the original request hostname, not a caller-supplied tenant ID. `GET /website/site?hostname=<verified-host>` and `GET /giving/campaigns?hostname=<verified-host>` resolve the hostname through the backend `TenantService`; the controller executes the read only after a verified tenant is found. Existing no-query calls retain their middleware-resolved tenant-context behavior. Unknown or unverified hostnames return not-found. The public Worker must never use `x-jcp-tenant-id` as an authority for selecting tenant content.
 
+Tenant-provided HTTPS media is rendered with Next Image in `unoptimized` mode until an approved CDN/image-loader policy exists. This avoids wildcard remote-host allowlists and server-side fetching of arbitrary tenant URLs. Fixed aspect-ratio containers prevent layout shifts, gallery/card images lazy-load, and the homepage hero image is prioritized. This improves loading behavior and removes raw `<img>` lint warnings, but does not resize or compress source media; selecting an approved image CDN/loader remains a separate performance decision.
+
 ## Deployment requirements
 
 The CI pipeline is the validation gate for the reusable tenant capability and remains mandatory before merge. A dedicated website job installs dependencies, runs ESLint/type-checking and builds the standalone Next.js output. It runs on pull requests without triggering the Android publishing pipeline.

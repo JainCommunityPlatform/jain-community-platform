@@ -70,6 +70,15 @@ test("renders tenant-configured darshan details and hides the route without publ
   await expect(emptyNavigation.getByRole("link", { name: "दर्शन" })).toHaveCount(0);
 });
 
+test("uses layout-safe Next Image rendering for tenant gallery media", async ({ page }) => {
+  await page.goto("/gallery");
+  const image = page.locator(".gallery-image-frame img").first();
+  await expect(image).toHaveAttribute("data-nimg", "fill");
+  await expect(image).toHaveAttribute("loading", "lazy");
+  await expect(image).toHaveAttribute("alt", "A photograph from Alpha");
+  await expect(page.locator(".gallery-image-frame")).toHaveCSS("aspect-ratio", "4 / 3");
+});
+
 test("renders tenant-configured gallery and seva routes", async ({ page }) => {
   await page.goto("/gallery");
   await expect(page.getByRole("heading", { name: "Alpha Gallery", level: 1 })).toBeVisible();

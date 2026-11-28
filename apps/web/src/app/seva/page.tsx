@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { TenantLogo } from "../tenant-image";
 import { notFound } from "next/navigation";
 
 import { getOpenGraphLocale, getPublicContactDetails, getWebsitePageData, safeHref } from "@/lib/website";
@@ -62,7 +63,7 @@ export default async function SevaPage() {
       <header className="events-page-header">
         <Link className="brand" href="/" aria-label="मंदिर होम">
           {config?.header.logoUrl?.startsWith("https://")
-            ? <img className="tenant-logo" src={config.header.logoUrl} alt="" />
+            ? <TenantLogo src={config.header.logoUrl} />
             : <span className="brand-mark" aria-hidden="true">ॐ</span>}
           <span>
             <strong>{config?.hero.title ?? "बड़े बाबा खाराड़ी"}</strong>

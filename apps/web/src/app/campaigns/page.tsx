@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { TenantLogo } from "../tenant-image";
 import { notFound } from "next/navigation";
 
 import {
@@ -60,7 +61,7 @@ export default async function CampaignsPage() {
         <header className="events-page-header">
           <Link className="brand" href="/" aria-label={copy.backHome}>
             {config.header.logoUrl?.startsWith("https://")
-              ? <img className="tenant-logo" src={config.header.logoUrl} alt="" />
+              ? <TenantLogo src={config.header.logoUrl} />
               : <span className="brand-mark" aria-hidden="true">ॐ</span>}
             <span>
               <strong>{config.hero.title}</strong>
