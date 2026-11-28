@@ -128,7 +128,12 @@ void main() {
       expect(localeDropdown, findsOneWidget);
       await tester.tap(localeDropdown);
       await tester.pumpAndSettle();
-      expect(find.text('ગુજરાતી'), findsNothing);
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is DropdownMenuItem<String> && widget.value == 'gu',
+        ),
+        findsNothing,
+      );
       await tester.tap(find.text('मराठी').last);
       await tester.pumpAndSettle();
 
