@@ -4,6 +4,7 @@ import { setTimeout as delay } from "node:timers/promises";
 
 const cwd = process.cwd();
 const apiUrl = "http://127.0.0.1:4318";
+const requestTimeoutMs = 5_000;
 const recentLogs = new Map();
 
 function startProcess(label, command, args) {
@@ -53,7 +54,9 @@ async function stopProcess(handle) {
   await Promise.race([handle.closed, delay(5_000)]);
   // npx/wrangler starts workerd and helper children. Kill the entire detached
   // process group so CI does not leave orphan workers after a successful smoke.
-  signalProcessTree(handle, "SIGKILL");
+  if (handle.child.exitCode === null && handle.child.signalCode === null) {
+    signalProcessTree(handle, "SIGKILL");
+  }
   await Promise.race([handle.closed, delay(2_000)]);
   handle.child.stdout?.destroy();
   handle.child.stderr?.destroy();
@@ -62,9 +65,11 @@ async function stopProcess(handle) {
 async function waitForApi(handle) {
   const deadline = Date.now() + 20_000;
   while (Date.now() < deadline) {
-    if (handle.child.exitCode !== null) throw new Error("Mock API exited before becoming ready.\n" + diagnostics());
+    if (handle.child.exitCode !== null || handle.child.signalCode !== null) throw new Error("Mock API exited before becoming ready.\n" + diagnostics());
     try {
-      const response = await fetch(apiUrl + "/health");
+      const response = await fetch(apiUrl + "/health", {
+        signal: AbortSignal.timeout(requestTimeoutMs),
+      });
       if (response.ok) return;
     } catch {
       // The server is still starting.
@@ -75,13 +80,16 @@ async function waitForApi(handle) {
 }
 
 async function get(hostname, path, headers = {}) {
-  return fetch("http://" + hostname + ":8787" + path, { headers });
+  return fetch("http://" + hostname + ":8787" + path, {
+    headers,
+    signal: AbortSignal.timeout(requestTimeoutMs),
+  });
 }
 
 async function waitForWorker(handle) {
   const deadline = Date.now() + 120_000;
   while (Date.now() < deadline) {
-    if (handle.child.exitCode !== null) throw new Error("Local Cloudflare Worker exited during startup.\n" + diagnostics());
+    if (handle.child.exitCode !== null || handle.child.signalCode !== null) throw new Error("Local Cloudflare Worker exited during startup.\n" + diagnostics());
     try {
       const response = await get("tenant-a.localhost", "/");
       const body = await response.text();
