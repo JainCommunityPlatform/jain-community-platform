@@ -75,7 +75,7 @@ Do not put service-account secrets or privileged Firebase credentials in `NEXT_P
 
 ## Tenant content readiness audit
 
-`npm run preflight:tenant` also reports a read-only content inventory after hostname resolution: about/hero-image configuration, enabled event/gallery/seva counts, public contact fields, configured languages and gallery alt-text gaps. Optional content warnings are non-blocking; the command never edits Firestore or publishes content. Review the warnings with the tenant administrator before launch.
+`npm run preflight:tenant` also reports a read-only content inventory after hostname resolution: about/hero-image configuration, configured darshan entry count, enabled event/gallery/seva counts, active public campaign count, public contact fields, configured languages and gallery alt-text gaps. It queries the same verified-host public campaign read used by the website. If that optional endpoint is unavailable, the preflight reports the inventory as unavailable without failing core tenant resolution. Optional content warnings are non-blocking; the command never edits Firestore or publishes content. Review the warnings with the tenant administrator before launch.
 
 ## Local Cloudflare Worker smoke test
 

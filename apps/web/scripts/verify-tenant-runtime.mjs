@@ -73,10 +73,19 @@ async function readJson(response, label) {
 }
 
 
-export function auditTenantContent(site) {
+export function auditTenantContent(site, campaigns = []) {
   const events = Array.isArray(site?.events?.items) ? site.events.items : [];
   const gallery = Array.isArray(site?.gallery?.items) ? site.gallery.items : [];
   const seva = Array.isArray(site?.seva?.items) ? site.seva.items : [];
+  const quickInfo = Array.isArray(site?.quickInfo) ? site.quickInfo : [];
+  const campaignsAvailable = Array.isArray(campaigns);
+  const activeCampaignCount = campaignsAvailable
+    ? campaigns.filter((campaign) =>
+        campaign?.status === "ACTIVE" &&
+        typeof campaign?.id === "string" && campaign.id.trim().length > 0 &&
+        typeof campaign?.name === "string" && campaign.name.trim().length > 0,
+      ).length
+    : 0;
   const aboutConfigured =
     typeof site?.about?.title === "string" &&
     site.about.title.trim().length > 0 &&
@@ -96,6 +105,9 @@ export function auditTenantContent(site) {
     (item) => typeof item?.alt !== "string" || item.alt.trim().length === 0,
   ).length;
   const warnings = [];
+  if (!campaignsAvailable) {
+    warnings.push("Public campaign inventory could not be verified.");
+  }
 
   if (!aboutConfigured) warnings.push("About section has no title or body text.");
   if (!heroImageConfigured) warnings.push("No approved hero image is configured.");
@@ -119,7 +131,9 @@ export function auditTenantContent(site) {
   return {
     aboutConfigured,
     heroImageConfigured,
+    darshan: { available: quickInfo.length > 0, count: quickInfo.length },
     events: { enabled: site?.events?.enabled === true, count: events.length },
+    campaigns: { available: campaignsAvailable, activeCount: activeCampaignCount },
     gallery: {
       enabled: site?.gallery?.enabled === true,
       count: gallery.length,
@@ -210,11 +224,31 @@ export async function verifyTenantRuntime({
     throw new Error("Tenant website configuration has no published hero title.");
   }
 
+  // Campaign discovery is optional content. A failure should be visible in the
+  // audit without preventing the tenant's core website from being verified.
+  let campaigns = null;
+  try {
+    const campaignsResponse = await fetchImpl(
+      apiBase + "/giving/campaigns?hostname=" + encodeURIComponent(tenantHostname),
+      {
+        method: "GET",
+        headers: { accept: "application/json" },
+        signal: AbortSignal.timeout(timeoutMs),
+      },
+    );
+    if (campaignsResponse.ok) {
+      const payload = await readJson(campaignsResponse, "Public campaigns endpoint");
+      if (Array.isArray(payload)) campaigns = payload;
+    }
+  } catch {
+    campaigns = null;
+  }
+
   return {
     hostname: tenantHostname,
     tenantId,
     siteTitle: site.hero.title.trim(),
-    contentAudit: auditTenantContent(site),
+    contentAudit: auditTenantContent(site, campaigns),
   };
 }
 
@@ -235,6 +269,8 @@ async function runCli() {
       ", events " + moduleSummary(audit.events) +
       ", gallery " + moduleSummary(audit.gallery) +
       ", seva " + moduleSummary(audit.seva) +
+      ", darshan " + (audit.darshan.available ? "available (" + audit.darshan.count + ")" : "not configured") +
+      ", active campaigns " + audit.campaigns.activeCount + (audit.campaigns.available ? "" : " (unavailable)") +
       ", gallery alt gaps " + audit.gallery.missingAltCount +
       ", contact fields " + audit.contactFields.length +
       ", locales " + (audit.locales.join(", ") || "default only") + ".",
