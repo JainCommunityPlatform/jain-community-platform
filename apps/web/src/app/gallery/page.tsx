@@ -1,0 +1,68 @@
+import type { CSSProperties } from "react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+
+import { getWebsitePageData } from "@/lib/website";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { config } = await getWebsitePageData();
+  return {
+    title: config?.gallery.title ?? "मंदिर गैलरी",
+    description: "मंदिर और समाज की तस्वीरों का संग्रह।",
+  };
+}
+
+export default async function GalleryPage() {
+  const { config, apiConfigured } = await getWebsitePageData();
+  if (apiConfigured && !config) notFound();
+  if (config && !config.gallery.enabled) notFound();
+
+  const items = (config?.gallery.items ?? []).filter((item) => item.imageUrl.startsWith("https://"));
+  const tenantTheme = config ? ({
+    "--saffron": config.theme.primary,
+    "--green": config.theme.secondary,
+    "--paper": config.theme.background,
+    "--surface": config.theme.surface,
+    "--gold": config.theme.accent,
+  } as CSSProperties) : undefined;
+
+  return (
+    <main className="gallery-page" style={tenantTheme}>
+      <header className="events-page-header">
+        <Link className="brand" href="/" aria-label="मंदिर होम">
+          {config?.header.logoUrl?.startsWith("https://")
+            ? <img className="tenant-logo" src={config.header.logoUrl} alt="" />
+            : <span className="brand-mark" aria-hidden="true">ॐ</span>}
+          <span>
+            <strong>{config?.hero.title ?? "बड़े बाबा खाराड़ी"}</strong>
+            <small>{config?.about.title ?? "श्री आदिनाथ जिनालय"}</small>
+          </span>
+        </Link>
+        <Link className="event-back-link" href="/">मुख्य पृष्ठ पर लौटें <span aria-hidden="true">↗</span></Link>
+      </header>
+
+      <section className="gallery-page-content" aria-labelledby="gallery-page-title">
+        <p className="section-kicker">दर्शन और स्मृतियाँ</p>
+        <h1 id="gallery-page-title">{config?.gallery.title ?? "मंदिर गैलरी"}</h1>
+        <p className="gallery-page-intro">मंदिर, धार्मिक आयोजनों और समाज की गतिविधियों की झलकियाँ।</p>
+        {items.length ? (
+          <>
+            <p className="gallery-image-count">{items.length} तस्वीरें</p>
+            <div className="gallery-grid gallery-page-grid">
+              {items.map((item) => (
+                <figure key={item.id}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={item.imageUrl} alt={item.alt ?? item.title ?? "मंदिर की तस्वीर"} loading="lazy" />
+                  {item.title ? <figcaption>{item.title}</figcaption> : null}
+                </figure>
+              ))}
+            </div>
+          </>
+        ) : (
+          <p className="gallery-page-empty">अभी कोई तस्वीर प्रकाशित नहीं है। कृपया कुछ समय बाद फिर देखें।</p>
+        )}
+      </section>
+    </main>
+  );
+}
