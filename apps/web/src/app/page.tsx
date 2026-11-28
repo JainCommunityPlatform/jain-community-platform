@@ -84,7 +84,7 @@ export default async function HomePage() {
             return href ? <a key={item.target + index} href={href}>{item.label}</a> : null;
           })}
         </nav>
-        <a className="header-cta" href={safeHref(config?.seva.items[0]?.target) ?? "#seva"}>सेवा से जुड़ें <span aria-hidden="true">↗</span></a>
+        <a className="header-cta" href={config ? (config.seva.enabled ? safeHref(config.seva.items[0]?.target) ?? "/seva" : "#contact") : "#seva"}>सेवा से जुड़ें <span aria-hidden="true">↗</span></a>
       </header>
 
       <section className="hero">
@@ -190,14 +190,19 @@ export default async function HomePage() {
         <div className="gallery-grid">{gallery.filter((item) => item.imageUrl.startsWith("https://")).slice(0, 12).map((item) => <figure key={item.id}><img src={item.imageUrl} alt={item.alt ?? item.title ?? "मंदिर की तस्वीर"} loading="lazy" /><figcaption>{item.title}</figcaption></figure>)}</div>
       </section> : null}
 
-      <section className="seva-section section-wrap" id="seva">
-        <div className="section-kicker">{config?.seva.title ?? "सेवा ही साधना"} <span>✳</span></div>
-        <div className="seva-grid"><h2>आपका सहयोग,<br /><em>सामूहिक संबल।</em></h2><div>
-          <p>मंदिर और समाज के सेवा कार्यों में अपनी सहभागिता दर्ज करें। सेवा के अवसरों और सहयोग की जानकारी के लिए संपर्क करें।</p>
-          {sevaItems.length ? <div className="seva-actions">{sevaItems.slice(0, 8).map((item) => <a className="text-link" href={safeHref(item.target) ?? "#contact"} key={item.id}>{item.label} <span aria-hidden="true">→</span></a>)}</div> : null}
-          <a className="text-link" href="#contact">सेवा के बारे में पूछें <span aria-hidden="true">→</span></a>
-        </div></div>
-      </section>
+      {(!config || config.seva.enabled) ? (
+        <section className="seva-section section-wrap" id="seva">
+          <div className="seva-section-heading">
+            <div className="section-kicker">{config?.seva.title ?? "सेवा ही साधना"} <span>✳</span></div>
+            {sevaItems.length ? <Link className="seva-all-link" href="/seva">सभी सेवा अवसर देखें <span aria-hidden="true">↗</span></Link> : null}
+          </div>
+          <div className="seva-grid"><h2>आपका सहयोग,<br /><em>सामूहिक संबल।</em></h2><div>
+            <p>मंदिर और समाज के सेवा कार्यों में अपनी सहभागिता दर्ज करें। सेवा के अवसरों और सहयोग की जानकारी के लिए संपर्क करें।</p>
+            {sevaItems.length ? <div className="seva-actions">{sevaItems.slice(0, 8).map((item) => <a className="text-link" href={safeHref(item.target) ?? "#contact"} key={item.id}>{item.label} <span aria-hidden="true">→</span></a>)}</div> : null}
+            <a className="text-link" href="#contact">सेवा के बारे में पूछें <span aria-hidden="true">→</span></a>
+          </div></div>
+        </section>
+      ) : null}
 
       <footer id="contact">
         <div className="footer-brand"><span className="brand-mark">ॐ</span><span><strong>{config?.hero.title ?? "बड़े बाबा खाराड़ी"}</strong><small>{config?.about.title ?? "श्री आदिनाथ जिनालय · पुणे"}</small></span></div>
