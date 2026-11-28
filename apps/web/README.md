@@ -32,12 +32,12 @@ npm run preview
 npm run deploy
 ```
 
-Before deploying, configure these values in the Cloudflare Worker settings:
+Before deploying, configure `JCP_API_BASE_URL` as a Worker runtime variable/secret in Cloudflare. Set `NEXT_PUBLIC_SITE_URL` as a build variable when building if you need to override the default:
 
 - `JCP_API_BASE_URL`: server-only JCP API base URL including the `/api` prefix, e.g. `https://<your-jcp-api-host>/api`.
-- `NEXT_PUBLIC_SITE_URL`: canonical URL used for metadata; defaults to `https://badebabakharadi.com`.
+- `NEXT_PUBLIC_SITE_URL`: canonical URL used for metadata; defaults to `https://badebabakharadi.com`. Because it is prefixed with `NEXT_PUBLIC_`, provide it to the build environment if overriding the default.
 
-For GitHub Actions deployment, add repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, then set the repository Actions variable `CLOUDFLARE_DEPLOY_ENABLED=true`. Until that variable is enabled, pull requests still run validation but production deployment is skipped.
+For GitHub Actions deployment, add repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, then set the repository Actions variable `CLOUDFLARE_DEPLOY_ENABLED=true`. Until that variable is enabled, pull requests still run validation but production deployment is skipped. The deploy script passes Wrangler's `--keep-vars` option so runtime variables and secrets configured in the Cloudflare dashboard are retained across subsequent GitHub Actions deployments.
 
 Do not put service-account secrets or privileged Firebase credentials in `NEXT_PUBLIC_*` variables. The public website only needs the API's public tenant-resolution and website-read endpoints.
 
