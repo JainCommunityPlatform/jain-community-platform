@@ -186,6 +186,27 @@ void main() {
       expect(map.status, WebsiteReadinessStatus.missing);
     });
 
+    test('flags non-string contact values without showing their contents', () {
+      final report = analyzeWebsiteReadiness({
+        'contact': {
+          'address': 12345,
+          'phone': 9876543210,
+          'whatsapp': {'number': '9876543210'},
+          'email': ['temple@example.test'],
+          'mapUrl': 12345,
+        },
+      });
+
+      final contact = report.items.singleWhere((entry) => entry.title == 'Public contact');
+      final map = report.items.singleWhere((entry) => entry.title == 'Map link');
+
+      expect(contact.status, WebsiteReadinessStatus.missing);
+      expect(contact.detail, contains('address, phone, whatsapp, email'));
+      expect(contact.detail, isNot(contains('12345')));
+      expect(contact.detail, isNot(contains('9876543210')));
+      expect(map.status, WebsiteReadinessStatus.missing);
+    });
+
     test('does not treat non-HTTPS media and map URLs as configured', () {
       final report = analyzeWebsiteReadiness({
         'hero': {'title': 'Temple', 'imageUrl': 'http://images.example.test/hero.jpg'},
