@@ -767,45 +767,37 @@ void main() {
     await tester.pumpAndSettle();
 
     final editorList = find.byKey(const Key('website-editor-scroll'));
-    // ListView is a child of its Scrollable; searching descendants selected
-    // an unrelated nested scrollable and left later controls off-screen.
-    final verticalScrollable = find.ancestor(
-      of: editorList,
-      matching: find.byType(Scrollable),
-    ).first;
+
+    Future<void> revealEditorItem(Finder target) async {
+      // ListView builds later sections lazily. Drag its viewport until the
+      // target is built, then let ensureVisible use the target's actual
+      // enclosing Scrollable instead of guessing among nested scrollables.
+      for (var attempt = 0; attempt < 30 && target.evaluate().isEmpty; attempt++) {
+        await tester.drag(editorList, const Offset(0, -240));
+        await tester.pumpAndSettle();
+      }
+      expect(target, findsOneWidget, reason: 'Expected editor item to be built');
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+    }
+
     final sectionControls = find.text('Section controls');
-    await tester.scrollUntilVisible(
-      sectionControls,
-      240,
-      scrollable: verticalScrollable,
-    );
+    await revealEditorItem(sectionControls);
     await tester.tap(sectionControls);
     await tester.pumpAndSettle();
 
     final teamToggle = find.text('Public temple team section');
-    await tester.scrollUntilVisible(
-      teamToggle,
-      240,
-      scrollable: verticalScrollable,
-    );
+    await revealEditorItem(teamToggle);
     await tester.tap(teamToggle);
     await tester.pumpAndSettle();
 
     final teamHeading = find.text('Public temple team / सार्वजनिक टीम');
-    await tester.scrollUntilVisible(
-      teamHeading,
-      240,
-      scrollable: verticalScrollable,
-    );
+    await revealEditorItem(teamHeading);
     await tester.tap(teamHeading);
     await tester.pumpAndSettle();
     final teamCard = find.ancestor(of: teamHeading, matching: find.byType(Card)).first;
     final addButton = find.descendant(of: teamCard, matching: find.text('Add'));
-    await tester.scrollUntilVisible(
-      addButton,
-      240,
-      scrollable: verticalScrollable,
-    );
+    await revealEditorItem(addButton);
     await tester.tap(addButton);
     await tester.pumpAndSettle();
 
