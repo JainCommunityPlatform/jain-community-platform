@@ -119,9 +119,10 @@ async function main() {
     api = startProcess("mock-api", process.execPath, ["tests/mock-api-server.mjs"]);
     await waitForApi(api);
 
-    const npx = process.platform === "win32" ? "npx.cmd" : "npx";
-    worker = startProcess("wrangler", npx, [
-      "wrangler",
+    const wrangler = process.platform === "win32"
+      ? "node_modules/.bin/wrangler.cmd"
+      : "node_modules/.bin/wrangler";
+    worker = startProcess("wrangler", wrangler, [
       "dev",
       "--local",
       "--ip",
