@@ -778,6 +778,11 @@ void main() {
     );
     await tester.tap(find.text('Section controls'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Public temple team section'),
+      240,
+      scrollable: editorScrollable,
+    );
     await tester.tap(find.text('Public temple team section'));
     await tester.pumpAndSettle();
 

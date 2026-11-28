@@ -794,7 +794,7 @@ class _WebsiteEditorPageState extends State<WebsiteEditorPage> {
               section: 'team',
               title: 'Public team member',
               emptyItem: {
-                'id': DateTime.now().millisecondsSinceEpoch.toString(),
+                'id': DateTime.now().microsecondsSinceEpoch.toString(),
                 'name': '',
                 'role': '',
                 'bio': '',
