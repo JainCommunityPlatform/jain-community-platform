@@ -31,6 +31,11 @@ void main() {
   testWidgets(
     'publishes localized hero and stable event overrides for enabled locales',
     (tester) async {
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
       final site = <String, dynamic>{
         'tenantId': 'tenant-1',
         'theme': {
@@ -118,36 +123,7 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      final listView = find.byType(ListView).first;
-      final editorScrollable = find.descendant(
-        of: listView,
-        matching: find.byType(Scrollable),
-      ).first;
-      final translationsHeading =
-          find.text('Website translations / वेबसाइट अनुवाद');
-      await tester.scrollUntilVisible(
-        translationsHeading,
-        260,
-        scrollable: editorScrollable,
-      );
       await tester.pumpAndSettle();
-
-      final editorScrollableFinder = find
-          .ancestor(
-            of: translationsHeading,
-            matching: find.byType(Scrollable),
-          )
-          .first;
-      Future<void> reveal(Finder finder) async {
-        final scrollable =
-            tester.state<ScrollableState>(editorScrollableFinder);
-        final position = scrollable.position;
-        final target = (position.pixels + tester.getRect(finder).top - 180)
-            .clamp(0.0, position.maxScrollExtent)
-            .toDouble();
-        position.jumpTo(target);
-        await tester.pumpAndSettle();
-      }
 
       final localeDropdown = find.byType(DropdownButtonFormField<String>);
       expect(localeDropdown, findsOneWidget);
@@ -169,13 +145,11 @@ void main() {
 
       final eventCardKey =
           const PageStorageKey<String>('localized.mr.events.event-1');
-      await reveal(find.byKey(eventCardKey));
       await tester.tap(find.byKey(eventCardKey));
       await tester.pumpAndSettle();
 
       final eventTitleKey =
           const ValueKey<String>('localized.mr.events.title.event-1');
-      await reveal(find.byKey(eventTitleKey));
       await tester.enterText(
         find.byKey(eventTitleKey),
         'मराठी कार्यक्रम शीर्षक',
