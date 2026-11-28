@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
@@ -553,11 +554,78 @@ void main() {
   });
 
 
+  testWidgets('hero image upload rejects an unsafe URL returned by the API',
+      (tester) async {
+    final site = <String, dynamic>{
+      'tenantId': 'tenant-1',
+      'theme': {'primary': '#F57C00', 'secondary': '#8B2E1B', 'background': '#FFF4DE', 'surface': '#FFFDF8', 'accent': '#E65100'},
+      'header': {'languages': ['हिन्दी']},
+      'hero': {'title': 'Bade Baba Kharadi', 'imageUrl': ''},
+      'about': {}, 'contact': {},
+      'templeDirectory': {'enabled': true, 'limit': 6},
+      'events': {'enabled': true, 'items': []},
+      'gallery': {'enabled': true, 'title': 'मंदिर गैलरी', 'items': []},
+      'seva': {'enabled': true, 'items': []},
+      'quickInfo': [],
+    };
+    final repository = RecordingWebsiteRepository(site)
+      ..uploadUrl = 'https://user:password@cdn.example.test/hero.jpg';
+
+    final imageBytes = base64Decode(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGP4DwQACfsD/fteaysAAAAASUVORK5CYII=',
+    );
+    await tester.pumpWidget(MaterialApp(
+      home: WebsiteEditorPage(
+        repository: repository,
+        tenantName: 'Bade Baba Kharadi',
+        imagePicker: () async => FilePickerResult([
+          PlatformFile(
+            name: 'hero.png',
+            size: imageBytes.length,
+            bytes: imageBytes,
+          ),
+        ]),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    final heading = find.text('Hero / मुख्य भाग');
+    final listView = find.byType(ListView).first;
+    final editorScrollable = find.descendant(
+      of: listView,
+      matching: find.byType(Scrollable),
+    ).first;
+    await tester.scrollUntilVisible(heading, 240, scrollable: editorScrollable);
+    await tester.tap(heading);
+    await tester.pumpAndSettle();
+
+    final heroField = find.byWidgetPredicate(
+      (widget) => widget is TextField &&
+          widget.decoration?.labelText == 'Hero image',
+    );
+    final heroRow = find.ancestor(of: heroField, matching: find.byType(Row)).first;
+    await tester.tap(find.descendant(of: heroRow, matching: find.text('Choose image')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirm upload'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('Image upload failed: FormatException: Upload returned an invalid image URL'),
+      findsOneWidget,
+    );
+    expect(tester.widget<TextField>(heroField).controller!.text, isEmpty);
+    expect(repository.uploadAttempts, 1);
+    expect(tester.takeException(), isNull);
+  });
+
   for (final invalidUrl in <String>[
     'http://cdn.example.test/gallery/image.jpg',
     '/gallery/image.jpg',
     '',
     'https://',
+    'https://user:password@cdn.example.test/gallery/image.jpg',
+    r'https:\cdn.example.test\gallery\image.jpg',
+    'https://cdn.example.test/gallery/image\u0000.jpg',
   ]) {
     testWidgets('rejects invalid gallery upload URL: "$invalidUrl"',
         (tester) async {

@@ -80,9 +80,21 @@ WebsiteReadinessReport analyzeWebsiteReadiness(
           !_hasText(item['alt']) &&
           !_hasText(item['title']))
       .length;
-  final contactMethods = ['phone', 'whatsapp', 'email']
-      .where((key) => _hasText(contact[key]))
-      .length;
+  final addressValid = _isValidPublicAddress(contact['address']);
+  final validContactMethods = <String>[
+    if (_isValidPublicPhone(contact['phone'])) 'phone',
+    if (_isValidPublicPhone(contact['whatsapp'], minimumDigits: 8)) 'whatsapp',
+    if (_isValidPublicEmail(contact['email'])) 'email',
+  ];
+  final invalidContactFields = <String>[
+    if (_hasConfiguredValue(contact['address']) && !addressValid) 'address',
+    if (_hasConfiguredValue(contact['phone']) && !_isValidPublicPhone(contact['phone'])) 'phone',
+    if (_hasConfiguredValue(contact['whatsapp']) &&
+        !_isValidPublicPhone(contact['whatsapp'], minimumDigits: 8))
+      'whatsapp',
+    if (_hasConfiguredValue(contact['email']) && !_isValidPublicEmail(contact['email']))
+      'email',
+  ];
 
   final items = <WebsiteReadinessItem>[
     WebsiteReadinessItem(
@@ -167,10 +179,18 @@ WebsiteReadinessReport analyzeWebsiteReadiness(
     ),
     WebsiteReadinessItem(
       title: 'Public contact',
-      detail: _hasText(contact['address']) && contactMethods > 0
-          ? 'Address and $contactMethods contact method(s) are configured; verify ownership and accuracy.'
-          : 'Add the verified temple address and at least one public phone, WhatsApp or email contact.',
-      status: _hasText(contact['address']) && contactMethods > 0
+      detail: addressValid && validContactMethods.isNotEmpty
+          ? 'Address and ${validContactMethods.length} valid contact method(s) are configured; '
+              '${invalidContactFields.isEmpty ? '' : 'correct invalid field(s): ${invalidContactFields.join(', ')}; '}'
+              'verify ownership and accuracy.'
+          : [
+              if (invalidContactFields.isNotEmpty)
+                'Correct invalid public contact field(s): ${invalidContactFields.join(', ')}.',
+              if (!addressValid) 'Add the verified temple address.',
+              if (validContactMethods.isEmpty)
+                'Add at least one valid phone, WhatsApp or email contact.',
+            ].join(' '),
+      status: addressValid && validContactMethods.isNotEmpty
           ? WebsiteReadinessStatus.review
           : WebsiteReadinessStatus.missing,
     ),
@@ -178,12 +198,12 @@ WebsiteReadinessReport analyzeWebsiteReadiness(
       title: 'Map link',
       detail: _isHttps(contact['mapUrl'])
           ? 'An HTTPS map link is configured; verify that it points to the correct temple entrance.'
-          : _hasText(contact['mapUrl'])
+          : _hasConfiguredValue(contact['mapUrl'])
               ? 'The map URL is not a valid HTTPS link; replace it with a verified map location.'
               : 'No map link is configured. Add one if a verified map location is available.',
       status: _isHttps(contact['mapUrl'])
           ? WebsiteReadinessStatus.review
-          : _hasText(contact['mapUrl'])
+          : _hasConfiguredValue(contact['mapUrl'])
               ? WebsiteReadinessStatus.missing
               : WebsiteReadinessStatus.review,
     ),
@@ -289,10 +309,49 @@ List<Map<String, dynamic>> _readinessItems(Object? value) {
 bool _hasText(Object? value) =>
     value is String && value.trim().isNotEmpty;
 
-bool _isHttps(Object? value) {
+bool _hasConfiguredValue(Object? value) {
+  if (value == null) return false;
+  return value is! String || value.trim().isNotEmpty;
+}
+
+bool _containsUnsafeUrlCharacters(String value) => value.runes.any(
+      (rune) => rune == 0x5c || rune <= 0x1f || rune == 0x7f,
+    );
+
+/// Mirrors the public website's HTTPS media/map URL requirements.
+bool isSecureWebsiteHttpsUrl(Object? value) {
   if (!_hasText(value)) return false;
-  final uri = Uri.tryParse((value as String).trim());
-  return uri != null && uri.scheme == 'https' && uri.host.isNotEmpty;
+  final normalized = (value as String).trim();
+  if (_containsUnsafeUrlCharacters(normalized)) return false;
+  final uri = Uri.tryParse(normalized);
+  return uri != null &&
+      uri.scheme == 'https' &&
+      uri.host.isNotEmpty &&
+      uri.userInfo.isEmpty;
+}
+
+bool _isHttps(Object? value) => isSecureWebsiteHttpsUrl(value);
+
+bool _isValidPublicAddress(Object? value) {
+  if (!_hasText(value)) return false;
+  final normalized = (value as String).trim();
+  return normalized.length <= 500 &&
+      !normalized.runes.any((rune) => rune <= 0x1f || rune == 0x7f);
+}
+
+bool _isValidPublicPhone(Object? value, {int minimumDigits = 7}) {
+  if (!_hasText(value)) return false;
+  final compact = (value as String).trim().replaceAll(RegExp(r'[\s().-]'), '');
+  final digits = compact.startsWith('+') ? compact.substring(1) : compact;
+  return RegExp(r'^\+?\d{7,15}$').hasMatch(compact) &&
+      digits.length >= minimumDigits;
+}
+
+bool _isValidPublicEmail(Object? value) {
+  if (!_hasText(value)) return false;
+  final normalized = (value as String).trim();
+  return normalized.length <= 254 &&
+      RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(normalized);
 }
 
 IconData _statusIcon(WebsiteReadinessStatus status) => switch (status) {

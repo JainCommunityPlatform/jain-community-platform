@@ -133,6 +133,95 @@ void main() {
       expect(item('Seva opportunities').status, WebsiteReadinessStatus.missing);
     });
 
+    test('rejects credentialed, backslash and control-character HTTPS URLs', () {
+      const invalidUrls = <String>[
+        'https://user:password@media.example.test/hero.jpg',
+        r'https:\media.example.test\hero.jpg',
+        'https://media.example.test/hero\u0000.jpg',
+      ];
+
+      for (final invalidUrl in invalidUrls) {
+        final report = analyzeWebsiteReadiness({
+          'hero': {'title': 'Temple', 'imageUrl': invalidUrl},
+          'gallery': {
+            'enabled': true,
+            'items': [
+              {'id': 'photo-1', 'imageUrl': invalidUrl, 'alt': 'Temple entrance'},
+            ],
+          },
+          'contact': {
+            'address': 'Temple road',
+            'phone': '+911234567890',
+            'mapUrl': invalidUrl,
+          },
+        });
+
+        WebsiteReadinessItem item(String title) =>
+            report.items.singleWhere((entry) => entry.title == title);
+
+        expect(item('Hero photograph').status, WebsiteReadinessStatus.missing);
+        expect(item('Gallery').status, WebsiteReadinessStatus.missing);
+        expect(item('Map link').status, WebsiteReadinessStatus.missing);
+      }
+    });
+
+    test('requires renderable public contact fields without exposing their values', () {
+      final report = analyzeWebsiteReadiness({
+        'contact': {
+          'address': 'Temple road',
+          'phone': 'call 1234567890',
+          'whatsapp': '12345678abc',
+          'email': 'not-an-email',
+          'mapUrl': 'https://user:password@maps.example.test/temple',
+        },
+      });
+
+      final contact = report.items.singleWhere((entry) => entry.title == 'Public contact');
+      final map = report.items.singleWhere((entry) => entry.title == 'Map link');
+
+      expect(contact.status, WebsiteReadinessStatus.missing);
+      expect(contact.detail, contains('phone, whatsapp, email'));
+      expect(contact.detail, isNot(contains('1234567890')));
+      expect(contact.detail, isNot(contains('not-an-email')));
+      expect(map.status, WebsiteReadinessStatus.missing);
+    });
+
+    test('accepts formatted public contact values supported by the website', () {
+      final report = analyzeWebsiteReadiness({
+        'contact': {
+          'address': 'Temple road',
+          'phone': '+91 (98765) 43210',
+          'whatsapp': '+91-98765-43210',
+          'email': 'temple@example.test',
+        },
+      });
+
+      final contact = report.items.singleWhere((entry) => entry.title == 'Public contact');
+      expect(contact.status, WebsiteReadinessStatus.review);
+      expect(contact.detail, contains('3 valid contact method(s)'));
+    });
+
+    test('flags non-string contact values without showing their contents', () {
+      final report = analyzeWebsiteReadiness({
+        'contact': {
+          'address': 12345,
+          'phone': 9876543210,
+          'whatsapp': {'number': '9876543210'},
+          'email': ['temple@example.test'],
+          'mapUrl': 12345,
+        },
+      });
+
+      final contact = report.items.singleWhere((entry) => entry.title == 'Public contact');
+      final map = report.items.singleWhere((entry) => entry.title == 'Map link');
+
+      expect(contact.status, WebsiteReadinessStatus.missing);
+      expect(contact.detail, contains('address, phone, whatsapp, email'));
+      expect(contact.detail, isNot(contains('12345')));
+      expect(contact.detail, isNot(contains('9876543210')));
+      expect(map.status, WebsiteReadinessStatus.missing);
+    });
+
     test('does not treat non-HTTPS media and map URLs as configured', () {
       final report = analyzeWebsiteReadiness({
         'hero': {'title': 'Temple', 'imageUrl': 'http://images.example.test/hero.jpg'},
