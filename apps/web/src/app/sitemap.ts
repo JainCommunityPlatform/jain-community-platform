@@ -36,7 +36,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
   }
 
-  if (config.quickInfo.length > 0) {
+  if ((config.quickInfo?.length ?? 0) > 0) {
     entries.push({
       url: new URL("/darshan", siteOrigin).toString(),
       changeFrequency: "weekly",
