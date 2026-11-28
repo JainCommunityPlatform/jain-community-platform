@@ -25,6 +25,10 @@ test("resolves a verified hostname and reads the matching tenant website", async
     tenantId: "tenant-1",
     header: { languages: ["hi", "mr"] },
     hero: { title: "Bade Baba Kharadi", imageUrl: "https://images.example/hero.jpg" },
+    quickInfo: [
+      { type: "darshan", title: "Darshan", value: "Published tenant schedule" },
+      { type: "event", title: "Program", value: "Published tenant program" },
+    ],
     about: { title: "About", body: "Temple information" },
     events: { enabled: true, items: [{ id: "event-1" }] },
     gallery: { enabled: true, items: [{ id: "photo-1", alt: "Temple courtyard" }] },
@@ -34,6 +38,10 @@ test("resolves a verified hostname and reads the matching tenant website", async
   const fetchImpl = createFetch([
     jsonResponse({ id: "tenant-1", hostname: "badebabakharadi.com" }),
     jsonResponse(site),
+    jsonResponse([
+      { id: "campaign-1", name: "Temple renovation", status: "ACTIVE" },
+      { id: "campaign-2", name: "Old campaign", status: "CLOSED" },
+    ]),
   ], requests);
 
   const result = await verifyTenantRuntime({
@@ -50,9 +58,11 @@ test("resolves a verified hostname and reads the matching tenant website", async
     contentAudit: {
       aboutConfigured: true,
       heroImageConfigured: true,
+      darshan: { available: true, count: 2 },
       events: { enabled: true, count: 1 },
       gallery: { enabled: true, count: 1, missingAltCount: 0 },
       seva: { enabled: true, count: 1 },
+      campaigns: { available: true, activeCount: 1 },
       contactFields: ["phone", "email"],
       locales: ["hi", "mr"],
       warnings: [],
@@ -65,6 +75,50 @@ test("resolves a verified hostname and reads the matching tenant website", async
   assert.equal(siteUrl.pathname, "/api/website/site");
   assert.equal(siteUrl.searchParams.get("hostname"), "www.badebabakharadi.com");
   assert.deepEqual(requests[1].init.headers, { accept: "application/json" });
+  const campaignsUrl = new URL(requests[2].url);
+  assert.equal(campaignsUrl.pathname, "/api/giving/campaigns");
+  assert.equal(campaignsUrl.searchParams.get("hostname"), "www.badebabakharadi.com");
+  assert.deepEqual(requests[2].init.headers, { accept: "application/json" });
+});
+
+
+test("reports darshan entries and active campaigns without exposing campaign values", async () => {
+  const result = await verifyTenantRuntime({
+    apiBaseUrl: "https://api.example.test/api",
+    hostname: "temple.example.test",
+    fetchImpl: createFetch([
+      jsonResponse({ id: "tenant-1" }),
+      jsonResponse({
+        tenantId: "tenant-1",
+        hero: { title: "Temple" },
+        quickInfo: [{ title: "Darshan", value: "Tenant-authored schedule" }],
+      }),
+      jsonResponse([
+        { id: "active-1", name: "Renovation", status: "ACTIVE" },
+        { id: "invalid", name: "", status: "ACTIVE" },
+        { id: "closed-1", name: "Closed", status: "CLOSED" },
+      ]),
+    ]),
+  });
+
+  assert.deepEqual(result.contentAudit.darshan, { available: true, count: 1 });
+  assert.deepEqual(result.contentAudit.campaigns, { available: true, activeCount: 1 });
+});
+
+test("keeps core runtime verification successful when optional campaign inventory is unavailable", async () => {
+  const result = await verifyTenantRuntime({
+    apiBaseUrl: "https://api.example.test/api",
+    hostname: "temple.example.test",
+    fetchImpl: createFetch([
+      jsonResponse({ id: "tenant-1" }),
+      jsonResponse({ tenantId: "tenant-1", hero: { title: "Temple" } }),
+      jsonResponse({ message: "Temporarily unavailable" }, 503),
+    ]),
+  });
+
+  assert.equal(result.tenantId, "tenant-1");
+  assert.deepEqual(result.contentAudit.campaigns, { available: false, activeCount: 0 });
+  assert.ok(result.contentAudit.warnings.some((warning) => warning.includes("campaign inventory")));
 });
 
 test("reports optional content gaps without treating them as runtime failures", () => {
@@ -186,6 +240,7 @@ test("allows an HTTP API only on localhost for local verification", async () => 
     fetchImpl: createFetch([
       jsonResponse({ id: "tenant-local" }),
       jsonResponse({ tenantId: "tenant-local", hero: { title: "Local Temple" } }),
+      jsonResponse([]),
     ]),
   });
   assert.equal(result.tenantId, "tenant-local");
