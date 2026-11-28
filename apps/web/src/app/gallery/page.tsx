@@ -75,7 +75,7 @@ export default async function GalleryPage() {
               {items.map((item) => (
                 <figure key={item.id}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={item.imageUrl} alt={item.alt ?? item.title ?? "मंदिर की तस्वीर"} loading="lazy" />
+                  <img src={item.imageUrl} alt={item.alt ?? item.title ?? copy.galleryTitleFallback} loading="lazy" />
                   {item.title ? <figcaption>{item.title}</figcaption> : null}
                 </figure>
               ))}
