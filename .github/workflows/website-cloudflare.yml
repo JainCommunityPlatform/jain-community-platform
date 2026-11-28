@@ -34,7 +34,7 @@ jobs:
 
   deploy:
     name: Deploy website to Cloudflare Workers
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && vars.CLOUDFLARE_DEPLOY_ENABLED == 'true'
     needs: validate
     runs-on: ubuntu-latest
     defaults:
