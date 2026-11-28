@@ -48,7 +48,7 @@ test("generates tenant-specific metadata, sitemap and robots routes", async ({ p
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "Alpha Temple");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
-    "http://tenant-a.localhost:3000/",
+    "http://tenant-a.localhost:3000",
   );
 
   const alphaSitemap = await page.request.get("http://tenant-a.localhost:3000/sitemap.xml");
