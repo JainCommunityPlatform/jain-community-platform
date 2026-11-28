@@ -36,7 +36,7 @@ const fallbackQuickLinks = [
 ];
 
 export default async function HomePage() {
-  const [{ config, apiConfigured, locale, availableLocales }, publicTemples] = await Promise.all([
+  const [{ config, apiConfigured, locale, availableLocales, hostname }, publicTemples] = await Promise.all([
     getWebsitePageData(),
     getPublicTemples(),
   ]);
