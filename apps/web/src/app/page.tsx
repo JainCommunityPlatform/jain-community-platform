@@ -12,6 +12,7 @@ import { TempleDirectory } from "./temple-directory";
 import { EventCard } from "./event-card";
 import { MobileBottomNav } from "./mobile-bottom-nav";
 import { WebsiteLanguageSelector } from "./website-language-selector";
+import { CampaignsSection } from "./campaigns-section";
 
 const fallbackNavigation = [
   { label: "मंदिर परिचय", target: "#about" },
@@ -40,6 +41,8 @@ export default async function HomePage() {
     getPublicTemples(),
   ]);
   if (apiConfigured && !config) notFound();
+  const campaigns = config?.tenantId ? await getPublicGivingCampaigns(config.tenantId) : [];
+  const campaignCopy = getCampaignCopy(locale);
 
   const configuredNavigation = config?.header.navItems.length
     ? config.header.navItems
@@ -50,6 +53,7 @@ export default async function HomePage() {
       if (item.target === "#gallery" || item.target === "/gallery") return config?.gallery.enabled ?? true;
       if (item.target === "#seva" || item.target === "/seva") return config?.seva.enabled ?? true;
       if (item.target === "#darshan") return Boolean(config?.quickInfo.length);
+      if (item.target === "/campaigns") return campaigns.length > 0;
       return true;
     })
     .map((item) => item.target === "#gallery" && !config?.gallery.items.length
@@ -62,6 +66,9 @@ export default async function HomePage() {
       : []),
     ...(config?.templeDirectory.enabled && !visibleNavigation.some((item) => item.target === "#temples")
       ? [{ label: "मंदिर खोजें", target: "#temples" }]
+      : []),
+    ...(campaigns.length && !visibleNavigation.some((item) => item.target === "/campaigns")
+      ? [{ label: campaignCopy.nav, target: "/campaigns" }]
       : []),
   ];
   const title = config?.hero.title ?? "आस्था का केंद्र। समाज की प्रेरणा।";
@@ -229,6 +236,10 @@ export default async function HomePage() {
             <a className="text-link" href={contactPageAvailable ? "/contact" : "#contact"}>सेवा के बारे में पूछें <span aria-hidden="true">→</span></a>
           </div></div>
         </section>
+      ) : null}
+
+      {campaigns.length ? (
+        <CampaignsSection campaigns={campaigns} locale={locale} hasContact={contactPageAvailable} />
       ) : null}
 
       <footer id="contact">
