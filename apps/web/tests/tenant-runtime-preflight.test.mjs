@@ -249,7 +249,7 @@ test("rejects malformed phone characters and backslash-based external links", ()
       items: [{
         id: "event-1",
         title: "Temple program",
-        ctaUrl: "/\\\\attacker.example/path",
+        ctaUrl: "/\\attacker.example/path",
       }],
     },
   });
