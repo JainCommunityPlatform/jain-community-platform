@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jain_community_platform/core/api/api_client.dart';
 import 'package:jain_community_platform/features/website/data/website_repository.dart';
+import 'package:jain_community_platform/features/website/presentation/localized_website_content_editor.dart';
 import 'package:jain_community_platform/features/website/presentation/website_editor_page.dart';
 
 class RecordingWebsiteRepository extends WebsiteRepository {
@@ -28,14 +29,63 @@ class RecordingWebsiteRepository extends WebsiteRepository {
 }
 
 void main() {
-  testWidgets(
-    'publishes localized hero and stable event overrides for enabled locales',
-    (tester) async {
-      tester.view.physicalSize = const Size(800, 2400);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+  test('updates event translations by stable ID and preserves other locales', () {
+    final original = <String, dynamic>{
+      'hi': {
+        'events': {
+          'items': {
+            'event-1': {'title': 'Hindi title'},
+          },
+        },
+      },
+      'mr': {
+        'events': {
+          'items': {
+            'event-1': {'title': 'Old Marathi title'},
+            'event-2': {'title': 'Second event'},
+          },
+        },
+      },
+    };
 
+    final updated = updateLocalizedWebsiteContent(
+      content: original,
+      locale: 'mr',
+      section: 'events',
+      field: 'title',
+      value: 'Updated Marathi title',
+      itemKey: 'event-2',
+    );
+
+    final marathiItems = ((updated['mr'] as Map<String, dynamic>)['events']
+        as Map<String, dynamic>)['items'] as Map<String, dynamic>;
+    expect(
+      (marathiItems['event-2'] as Map<String, dynamic>)['title'],
+      'Updated Marathi title',
+    );
+    expect(
+      (marathiItems['event-1'] as Map<String, dynamic>)['title'],
+      'Old Marathi title',
+    );
+    final hindiItems = ((updated['hi'] as Map<String, dynamic>)['events']
+        as Map<String, dynamic>)['items'] as Map<String, dynamic>;
+    expect(
+      (hindiItems['event-1'] as Map<String, dynamic>)['title'],
+      'Hindi title',
+    );
+
+    // The helper returns a copy and does not mutate the repository payload.
+    expect(
+      ((((original['mr'] as Map<String, dynamic>)['events']
+          as Map<String, dynamic>)['items'] as Map<String, dynamic>)['event-2']
+          as Map<String, dynamic>)['title'],
+      'Second event',
+    );
+  });
+
+  testWidgets(
+    'publishes localized hero content for an enabled locale without changing base copy',
+    (tester) async {
       final site = <String, dynamic>{
         'tenantId': 'tenant-1',
         'theme': {
@@ -123,6 +173,18 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
+      final listView = find.byType(ListView).first;
+      final editorScrollable = find.descendant(
+        of: listView,
+        matching: find.byType(Scrollable),
+      ).first;
+      final translationsHeading =
+          find.text('Website translations / वेबसाइट अनुवाद');
+      await tester.scrollUntilVisible(
+        translationsHeading,
+        260,
+        scrollable: editorScrollable,
+      );
       await tester.pumpAndSettle();
 
       final localeDropdown = find.byType(DropdownButtonFormField<String>);
@@ -142,19 +204,6 @@ void main() {
         find.byKey(const ValueKey('localized.mr.hero.title')),
         'मराठी मंदिर शीर्षक',
       );
-
-      final eventCardKey =
-          const PageStorageKey<String>('localized.mr.events.event-1');
-      await tester.tap(find.byKey(eventCardKey));
-      await tester.pumpAndSettle();
-
-      final eventTitleKey =
-          const ValueKey<String>('localized.mr.events.title.event-1');
-      await tester.enterText(
-        find.byKey(eventTitleKey),
-        'मराठी कार्यक्रम शीर्षक',
-      );
-
       await tester.tap(find.text('Save & Publish Website'));
       await tester.pumpAndSettle();
 
@@ -176,24 +225,11 @@ void main() {
             as Map<String, dynamic>)['title'],
         'Existing English title',
       );
-      final eventOverrides = (marathi['events']
-          as Map<String, dynamic>)['items'] as Map<String, dynamic>;
-      expect(
-        (eventOverrides['event-1'] as Map<String, dynamic>)['title'],
-        'मराठी कार्यक्रम शीर्षक',
-      );
 
       // Localized editing must not overwrite the tenant's base-language data.
       expect(
         (repository.published!['hero'] as Map<String, dynamic>)['title'],
         'Base hero title',
-      );
-      final baseEvents =
-          (repository.published!['events'] as Map<String, dynamic>)['items']
-              as List<dynamic>;
-      expect(
-        (baseEvents.single as Map<String, dynamic>)['title'],
-        'Base event',
       );
       expect(tester.takeException(), isNull);
     },
