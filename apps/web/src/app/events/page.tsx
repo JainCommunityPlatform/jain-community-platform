@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { getPublicPageCopy } from "@/lib/public-page-copy";
 import { getOpenGraphLocale, getWebsitePageData } from "@/lib/website";
 import { EventCard } from "../event-card";
 import { MobileBottomNav } from "../mobile-bottom-nav";
@@ -10,7 +11,7 @@ import { WebsiteLanguageSelector } from "../website-language-selector";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { config, locale } = await getWebsitePageData();
-  const title = config?.events.title ?? "कार्यक्रम एवं आयोजन";
+  const title = config?.events.title ?? copy.eventsTitleFallback;
   const description = "मंदिर और समाज के प्रकाशित कार्यक्रमों की जानकारी।";
 
   return {
@@ -23,6 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function EventsPage() {
   const { config, apiConfigured, locale, availableLocales } = await getWebsitePageData();
+  const copy = getPublicPageCopy(locale);
   if (apiConfigured && !config) notFound();
   if (config && !config.events.enabled) notFound();
 
@@ -37,10 +39,10 @@ export default async function EventsPage() {
 
   return (
     <>
-      <a className="skip-link" href="#main-content">मुख्य सामग्री पर जाएँ</a>
+      <a className="skip-link" href="#main-content">{copy.skipToMain}</a>
       <main className="events-page" style={tenantTheme}>
       <header className="events-page-header">
-        <Link className="brand" href="/" aria-label="मंदिर होम">
+        <Link className="brand" href="/" aria-label={copy.homeAria}>
           <span className="brand-mark" aria-hidden="true">ॐ</span>
           <span>
             <strong>{config?.hero.title ?? "बड़े बाबा खाराड़ी"}</strong>
@@ -49,25 +51,25 @@ export default async function EventsPage() {
         </Link>
         <div className="events-page-actions">
           <WebsiteLanguageSelector locales={availableLocales} activeLocale={locale} />
-          <Link className="event-back-link" href="/">मुख्य पृष्ठ पर लौटें <span aria-hidden="true">↗</span></Link>
+          <Link className="event-back-link" href="/">{copy.backHome} <span aria-hidden="true">↗</span></Link>
         </div>
       </header>
 
       <section className="events-page-content" id="main-content" tabIndex={-1} aria-labelledby="events-page-title">
-        <p className="section-kicker">समाज और जिनशासन</p>
+        <p className="section-kicker">{copy.eventsEyebrow}</p>
         <h1 id="events-page-title">{config?.events.title ?? "कार्यक्रम एवं आयोजन"}</h1>
-        <p className="events-page-intro">मंदिर और समाज के आगामी आयोजनों की जानकारी यहाँ देखें। किसी कार्यक्रम से जुड़ने के लिए उसका विवरण खोलें।</p>
+        <p className="events-page-intro">{copy.eventsIntro}</p>
 
-        <h2 className="section-kicker">प्रकाशित कार्यक्रम</h2>
+        <h2 className="section-kicker">{copy.publishedEvents}</h2>
         {events.length ? (
           <div className="events-page-grid">
             {events.map((event) => <EventCard event={event} key={event.id || event.title} />)}
           </div>
         ) : (
-          <p className="events-page-empty">अभी कोई कार्यक्रम प्रकाशित नहीं है। कृपया कुछ समय बाद फिर देखें।</p>
+          <p className="events-page-empty">{copy.noEvents}</p>
         )}
       </section>
-      <MobileBottomNav config={config} active="events" />
+      <MobileBottomNav config={config} active="events" locale={locale} />
     </main>
     </>
   );
