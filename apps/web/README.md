@@ -65,5 +65,6 @@ The current public experience is a responsive, Hindi-first temple landing page w
 - `/events` lists the tenant's configured events.
 - `/events/[eventId]` renders one event from that same tenant configuration.
 - `/gallery` renders the tenant's full configured gallery; the homepage shows a preview.
+- `/seva` lists the tenant's configured service opportunities and contact options; it does not create a payment flow.
 
 These routes resolve the incoming hostname server-side and use the existing tenant website configuration. Disabled event or gallery sections are not exposed as public routes. Event and gallery pages do not accept tenant IDs from query parameters or client input.
