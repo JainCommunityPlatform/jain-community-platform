@@ -91,7 +91,9 @@ export default async function HomePage() {
   } as CSSProperties) : undefined;
 
   return (
-    <main style={tenantTheme}>
+    <>
+      <a className="skip-link" href="#main-content">मुख्य सामग्री पर जाएँ</a>
+      <main style={tenantTheme}>
       <div className="announcement">{config?.hero.eyebrow ?? "॥ जय जिनेन्द्र ॥"}</div>
       <header className="site-header">
         <Link className="brand" href="/" aria-label="मंदिर होम">
@@ -109,7 +111,7 @@ export default async function HomePage() {
         <a className="header-cta" href={config ? (config.seva.enabled ? safeHref(config.seva.items[0]?.target) ?? "/seva" : "#contact") : "#seva"}>सेवा से जुड़ें <span aria-hidden="true">↗</span></a>
       </header>
 
-      <section className="hero">
+      <section className="hero" id="main-content" tabIndex={-1}>
         <div className="hero-pattern" aria-hidden="true" />
         <div className="hero-copy">
           <p className="eyebrow"><span /> {config?.hero.subtitle ?? "अहिंसा · संयम · आत्मकल्याण"}</p>
@@ -240,5 +242,6 @@ export default async function HomePage() {
       </footer>
       <MobileBottomNav config={config} active="home" />
     </main>
+    </>
   );
 }
