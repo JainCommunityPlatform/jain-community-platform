@@ -100,6 +100,14 @@ invalidContactSite.contact = {
 const unsafeTenantPath = "/\\attacker.example/path";
 invalidContactSite.hero.ctaTarget = unsafeTenantPath;
 invalidContactSite.header.navItems.push({ label: "Unsafe path", target: unsafeTenantPath });
+invalidContactSite.header.navItems.push({
+  label: "Credential URL",
+  target: "https://user:pass@attacker.example/path",
+});
+invalidContactSite.header.navItems.push({
+  label: "Control character URL",
+  target: "/events/\r\n//attacker.example",
+});
 invalidContactSite.events.items[0].ctaUrl = unsafeTenantPath;
 invalidContactSite.seva.items[0].target = unsafeTenantPath;
 invalidContactSite.quickInfo = [{
