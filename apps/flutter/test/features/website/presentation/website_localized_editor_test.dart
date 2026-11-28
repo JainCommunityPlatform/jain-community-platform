@@ -231,6 +231,18 @@ void main() {
         (repository.published!['hero'] as Map<String, dynamic>)['title'],
         'Base hero title',
       );
+
+      final readinessHeading = find.text('Website content readiness');
+      await tester.scrollUntilVisible(
+        readinessHeading,
+        260,
+        scrollable: editorScrollable,
+      );
+      await tester.pumpAndSettle();
+      expect(readinessHeading, findsOneWidget);
+      await tester.tap(readinessHeading);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('field presence only'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
