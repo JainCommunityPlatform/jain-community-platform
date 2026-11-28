@@ -129,7 +129,9 @@ class _WebsiteEditorPageState extends State<WebsiteEditorPage> {
               .where(_availableLanguages.contains),
         );
       if (_selectedLanguages.isEmpty) {
-        _selectedLanguages.addAll(['हिन्दी', 'मराठी', 'English']);
+        // Match the public site's default locale when no tenant languages are
+        // configured: Hindi only. Other locales must be explicitly enabled.
+        _selectedLanguages.add('हिन्दी');
       }
       _logoUrl.text = header['logoUrl'] as String? ?? '';
       _directoryTitle.text = directory['title'] as String? ?? 'मंदिर खोजें';
