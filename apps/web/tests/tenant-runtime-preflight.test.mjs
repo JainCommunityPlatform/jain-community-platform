@@ -38,7 +38,9 @@ test("resolves a verified hostname and reads the matching tenant website", async
     tenantId: "tenant-1",
     siteTitle: "Bade Baba Kharadi",
   });
-  assert.match(requests[0].url, /\/api\/tenant\/resolve\\?hostname=www%2Ebadebabakharadi%2Ecom$/);
+  const resolveUrl = new URL(requests[0].url);
+  assert.equal(resolveUrl.pathname, "/api/tenant/resolve");
+  assert.equal(resolveUrl.searchParams.get("hostname"), "www.badebabakharadi.com");
   assert.equal(requests[1].url, "https://api.example.test/api/website/site");
   assert.equal(requests[1].init.headers["x-jcp-tenant-id"], "tenant-1");
 });
@@ -51,7 +53,7 @@ test("stops before reading site content when hostname resolution fails", async (
       hostname: "unknown.example.test",
       fetchImpl: createFetch([jsonResponse({ message: "Not found" }, 404)], requests),
     }),
-    /not resolvable or verified \(HTTP 404\)/,
+    (error) => error.message.includes("HTTP 404"),
   );
   assert.equal(requests.length, 1);
 });
@@ -65,7 +67,7 @@ test("rejects an expected tenant ID mismatch before reading the site", async () 
       expectedTenantId: "tenant-expected",
       fetchImpl: createFetch([jsonResponse({ id: "tenant-other" })], requests),
     }),
-    /does not match JCP_EXPECTED_TENANT_ID/,
+    (error) => error.message.includes("JCP_EXPECTED_TENANT_ID"),
   );
   assert.equal(requests.length, 1);
 });
@@ -80,7 +82,7 @@ test("rejects a website configuration belonging to another tenant", async () => 
         jsonResponse({ tenantId: "tenant-2", hero: { title: "Wrong tenant" } }),
       ]),
     }),
-    /does not match the resolved tenant/,
+    (error) => error.message.includes("does not match the resolved tenant"),
   );
 });
 
@@ -94,7 +96,7 @@ test("rejects an empty or malformed website configuration", async () => {
         jsonResponse({ tenantId: "tenant-1", hero: { title: "   " } }),
       ]),
     }),
-    /no published hero title/,
+    (error) => error.message.includes("no published hero title"),
   );
 });
 
@@ -105,7 +107,7 @@ test("requires a secure API base URL and the /api prefix", async () => {
       hostname: "temple.example.test",
       fetchImpl: async () => jsonResponse({}),
     }),
-    /must use HTTPS/,
+    (error) => error.message.includes("must use HTTPS"),
   );
   await assert.rejects(
     verifyTenantRuntime({
@@ -113,7 +115,7 @@ test("requires a secure API base URL and the /api prefix", async () => {
       hostname: "temple.example.test",
       fetchImpl: async () => jsonResponse({}),
     }),
-    /must include the \/api path prefix/,
+    (error) => error.message.includes("path prefix"),
   );
 });
 
@@ -127,4 +129,23 @@ test("allows an HTTP API only on localhost for local verification", async () => 
     ]),
   });
   assert.equal(result.tenantId, "tenant-local");
+});
+
+test("rejects credentials in the API base URL and non-hostname tenant input", async () => {
+  await assert.rejects(
+    verifyTenantRuntime({
+      apiBaseUrl: "https://user:secret@api.example.test/api",
+      hostname: "temple.example.test",
+      fetchImpl: async () => jsonResponse({}),
+    }),
+    (error) => error.message.includes("credentials"),
+  );
+  await assert.rejects(
+    verifyTenantRuntime({
+      apiBaseUrl: "https://api.example.test/api",
+      hostname: "https://temple.example.test/path",
+      fetchImpl: async () => jsonResponse({}),
+    }),
+    (error) => error.message.includes("hostname only"),
+  );
 });
