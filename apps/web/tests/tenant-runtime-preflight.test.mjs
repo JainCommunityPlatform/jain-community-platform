@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { verifyTenantRuntime } from "../scripts/verify-tenant-runtime.mjs";
+import { auditTenantContent, verifyTenantRuntime } from "../scripts/verify-tenant-runtime.mjs";
 
 function jsonResponse(value, status = 200) {
   return new Response(JSON.stringify(value), {
@@ -21,9 +21,19 @@ function createFetch(responses, requests = []) {
 
 test("resolves a verified hostname and reads the matching tenant website", async () => {
   const requests = [];
+  const site = {
+    tenantId: "tenant-1",
+    header: { languages: ["hi", "mr"] },
+    hero: { title: "Bade Baba Kharadi", imageUrl: "https://images.example/hero.jpg" },
+    about: { title: "About", body: "Temple information" },
+    events: { enabled: true, items: [{ id: "event-1" }] },
+    gallery: { enabled: true, items: [{ id: "photo-1", alt: "Temple courtyard" }] },
+    seva: { enabled: true, items: [{ id: "seva-1" }] },
+    contact: { phone: "+911234567890", email: "temple@example.test" },
+  };
   const fetchImpl = createFetch([
     jsonResponse({ id: "tenant-1", hostname: "badebabakharadi.com" }),
-    jsonResponse({ tenantId: "tenant-1", hero: { title: "Bade Baba Kharadi" } }),
+    jsonResponse(site),
   ], requests);
 
   const result = await verifyTenantRuntime({
@@ -37,12 +47,60 @@ test("resolves a verified hostname and reads the matching tenant website", async
     hostname: "www.badebabakharadi.com",
     tenantId: "tenant-1",
     siteTitle: "Bade Baba Kharadi",
+    contentAudit: {
+      aboutConfigured: true,
+      heroImageConfigured: true,
+      events: { enabled: true, count: 1 },
+      gallery: { enabled: true, count: 1, missingAltCount: 0 },
+      seva: { enabled: true, count: 1 },
+      contactFields: ["phone", "email"],
+      locales: ["hi", "mr"],
+      warnings: [],
+    },
   });
   const resolveUrl = new URL(requests[0].url);
   assert.equal(resolveUrl.pathname, "/api/tenant/resolve");
   assert.equal(resolveUrl.searchParams.get("hostname"), "www.badebabakharadi.com");
   assert.equal(requests[1].url, "https://api.example.test/api/website/site");
   assert.equal(requests[1].init.headers["x-jcp-tenant-id"], "tenant-1");
+});
+
+test("reports optional content gaps without treating them as runtime failures", () => {
+  const audit = auditTenantContent({
+    hero: { title: "Temple" },
+    about: { title: "", body: "" },
+    header: { languages: [] },
+    events: { enabled: true, items: [] },
+    gallery: { enabled: true, items: [{ id: "photo-1", imageUrl: "https://images.example/photo.jpg" }] },
+    seva: { enabled: false, items: [] },
+    contact: {},
+  });
+
+  assert.equal(audit.aboutConfigured, false);
+  assert.equal(audit.heroImageConfigured, false);
+  assert.deepEqual(audit.events, { enabled: true, count: 0 });
+  assert.deepEqual(audit.gallery, { enabled: true, count: 1, missingAltCount: 1 });
+  assert.deepEqual(audit.seva, { enabled: false, count: 0 });
+  assert.deepEqual(audit.contactFields, []);
+  assert.deepEqual(audit.locales, []);
+  assert.ok(audit.warnings.some((warning) => warning.includes("About section")));
+  assert.ok(audit.warnings.some((warning) => warning.includes("Events are enabled")));
+  assert.ok(audit.warnings.some((warning) => warning.includes("alt text")));
+  assert.ok(audit.warnings.some((warning) => warning.includes("contact details")));
+});
+
+test("does not warn about disabled empty modules", () => {
+  const audit = auditTenantContent({
+    hero: { title: "Temple", imageUrl: "https://images.example/hero.jpg" },
+    about: { title: "About", body: "About the temple" },
+    header: { languages: ["hi"] },
+    events: { enabled: false, items: [] },
+    gallery: { enabled: false, items: [] },
+    seva: { enabled: false, items: [] },
+    contact: { address: "Pune" },
+  });
+
+  assert.deepEqual(audit.warnings, []);
 });
 
 test("stops before reading site content when hostname resolution fails", async () => {
