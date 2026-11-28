@@ -88,7 +88,7 @@ For generated tenant subdomains, configure:
 - wildcard DNS for that domain;
 - the web host/reverse proxy to route verified tenant hostnames to the standalone Next.js application;
 - set server-only `JCP_API_BASE_URL` to the JCP API base URL including the `/api` prefix;
-- the API to be reachable from the Next.js server. The Next.js server resolves the incoming hostname through `/tenant/resolve` and then reads `/website/site` using the returned tenant ID. If hostname resolution fails, it returns a not-found page rather than displaying another tenant's content;
+- the API to be reachable from the Next.js server. The Next.js server resolves the incoming hostname through `/tenant/resolve` and requests `/website/site?hostname=<verified-host>`; the backend independently resolves that hostname through `TenantService` before reading tenant configuration. Unknown or unverified hostnames return not-found; the website must not send or trust a caller-supplied tenant ID header;
 - before attaching a custom hostname, run the read-only `apps/web` tenant runtime preflight with the same `JCP_API_BASE_URL` and intended `JCP_TENANT_HOSTNAME`. It confirms the API resolves an active, verified hostname and that the website configuration belongs to the resolved tenant; it does not change DNS, Firestore or deployment state;
 - keep Android/Flutter CI and release workflows independent from the website build.
 
@@ -108,3 +108,7 @@ The shared website configuration supports an optional `localizedContent` map key
 Localized section copy can override hero, about, directory, events, gallery, seva, navigation labels and footer text. Event, gallery and seva overrides are keyed by the existing stable item IDs rather than array positions. Images, route targets, contact details and other operational fields remain shared until a tenant-authored localization workflow explicitly supports them.
 
 The API merges partial locale updates without replacing other locales or base content, and rejects unsupported locale keys. The Flutter repository forwards the optional field while continuing to omit server-owned fields. The tenant-admin editor and public language selector/rendering are implemented in [PR #310](https://github.com/JainCommunityPlatform/jain-community-platform/pull/310) and [PR #311](https://github.com/JainCommunityPlatform/jain-community-platform/pull/311). The selector offers only tenant-enabled locales, stores a host-only preference cookie, validates that preference against the resolved tenant, and falls back to base content when a translation is missing. No translation is generated automatically and no temple facts are inferred.
+
+## Read-only public giving campaigns
+
+The public tenant website may display active campaign summaries from the existing `GET /api/giving/campaigns?hostname=<verified-host>` read contract. The shared API resolves the supplied request hostname through `TenantService`; the website must pass the current request hostname and must never use a caller-supplied tenant ID header to select campaign data. Unknown or unverified hostnames fail closed. The public page is informational only: it does not accept pledges, initiate payments, expose UPI actions or change payment settings. The campaigns route is discoverable in the sitemap only while active campaigns are returned.

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 
+import { getPublicGivingCampaigns } from "@/lib/giving";
 import {
   getWebsitePageData,
   getWebsiteRequestOrigin,
@@ -9,7 +10,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [{ config, apiConfigured }, siteOrigin] = await Promise.all([
+  const [{ config, apiConfigured, hostname }, siteOrigin] = await Promise.all([
     getWebsitePageData(),
     getWebsiteRequestOrigin(),
   ]);
@@ -25,6 +26,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   if (!config) return entries;
+
+  const campaigns = hostname ? await getPublicGivingCampaigns(hostname) : [];
+  if (campaigns.length > 0) {
+    entries.push({
+      url: new URL("/campaigns", siteOrigin).toString(),
+      changeFrequency: "weekly",
+      priority: 0.6,
+    });
+  }
 
   if (config.events.enabled) {
     entries.push({
