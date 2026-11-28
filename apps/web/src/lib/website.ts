@@ -59,8 +59,9 @@ export interface PublicContactDetails {
 
 async function getRequestHost(): Promise<string> {
   const requestHeaders = await headers();
-  const forwardedHost = requestHeaders.get("x-forwarded-host")?.split(",")[0]?.trim();
-  return forwardedHost || requestHeaders.get("host") || "";
+  // Host is the authority for the request routed to this Worker. Never let a
+  // caller-supplied X-Forwarded-Host select a different tenant or canonical origin.
+  return requestHeaders.get("host")?.trim() ?? "";
 }
 
 /**
@@ -208,9 +209,7 @@ export async function getWebsitePageData(): Promise<WebsitePageData> {
     };
   }
 
-  const requestHeaders = await headers();
-  const forwardedHost = requestHeaders.get("x-forwarded-host")?.split(",")[0]?.trim();
-  const rawHost = forwardedHost || requestHeaders.get("host") || "";
+  const rawHost = await getRequestHost();
   const hostname = rawHost.replace(/^https?:\/\//i, "").split("/")[0].split(":")[0].toLowerCase();
 
   if (!hostname) {

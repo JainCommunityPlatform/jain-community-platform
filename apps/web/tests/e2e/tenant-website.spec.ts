@@ -237,3 +237,30 @@ test("rejects a locale preference that is not enabled for the current tenant", a
   await expect(page.getByRole("heading", { name: "Beta Temple", level: 1 })).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Website language" })).toHaveCount(0);
 });
+
+test("ignores client-supplied x-forwarded-host for tenant content and canonical URLs", async ({ page }) => {
+  await page.setExtraHTTPHeaders({ "x-forwarded-host": "tenant-b.localhost" });
+  const response = await page.goto("http://tenant-a.localhost:3000/");
+
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole("heading", { name: "Alpha Temple", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Beta Temple", level: 1 })).toHaveCount(0);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "http://tenant-a.localhost:3000",
+  );
+
+  const sitemap = await page.request.get("http://tenant-a.localhost:3000/sitemap.xml", {
+    headers: { "x-forwarded-host": "tenant-b.localhost" },
+  });
+  expect(sitemap.ok()).toBeTruthy();
+  const xml = await sitemap.text();
+  expect(xml).toContain("/events/alpha-event");
+  expect(xml).not.toContain("beta-event");
+
+  const robots = await page.request.get("http://tenant-a.localhost:3000/robots.txt", {
+    headers: { "x-forwarded-host": "tenant-b.localhost" },
+  });
+  expect(robots.ok()).toBeTruthy();
+  expect(await robots.text()).toContain("http://tenant-a.localhost:3000/sitemap.xml");
+});

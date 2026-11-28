@@ -17,6 +17,7 @@ This is implemented as a reusable platform capability; the reference tenant is d
 Temple image uploads use Firebase Storage download tokens for public website media.
 8. Images are uploaded through the backend and stored under a tenant-specific storage prefix.
 9. Public web requests resolve the tenant from a verified hostname.
+   - The incoming `Host` header is authoritative for tenant routing and canonical URLs. The app ignores client-supplied `X-Forwarded-Host`; reverse proxies must preserve the original request host.
 10. Mobile requests select a tenant from the central directory and send the validated tenant ID as an explicit API context.
 11. Both surfaces read and write the same tenant website configuration record.
 
