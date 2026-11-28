@@ -32,6 +32,61 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Pull requests validate affected applications; pushes, merge queues and manual full runs stay comprehensive.
+  changes:
+    name: Detect affected application areas
+    runs-on: ubuntu-latest
+    outputs:
+      frontend: ${{ steps.filter.outputs.frontend }}
+      backend: ${{ steps.filter.outputs.backend }}
+      web: ${{ steps.filter.outputs.web }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Detect changed paths
+        id: filter
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          frontend=false
+          backend=false
+          web=false
+
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            frontend=true
+            backend=true
+            web=true
+          else
+            changed_files="$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")"
+            printf '%s\n' "$changed_files"
+
+            if grep -q '^apps/flutter/' <<< "$changed_files"; then frontend=true; fi
+            if grep -q '^apps/api/' <<< "$changed_files"; then
+              backend=true
+              # API changes affect connected Flutter journeys and the server-rendered public website contract.
+              frontend=true
+              web=true
+            fi
+            if grep -q '^apps/web/' <<< "$changed_files"; then web=true; fi
+
+            # CI and shared root build configuration changes require the full suite.
+            if grep -Eq '(^\.github/workflows/ci\.yml$|^package\.json$|^package-lock\.json$|^pnpm-lock\.yaml$|^yarn\.lock$|^tsconfig\.json$)' <<< "$changed_files"; then
+              frontend=true
+              backend=true
+              web=true
+            fi
+          fi
+
+          echo "frontend=$frontend" >> "$GITHUB_OUTPUT"
+          echo "backend=$backend" >> "$GITHUB_OUTPUT"
+          echo "web=$web" >> "$GITHUB_OUTPUT"
+
   repository:
     name: Repository validation
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.scope == 'full' || inputs.scope == 'repository' }}
@@ -50,7 +105,8 @@ jobs:
 
   frontend:
     name: Frontend - Flutter analyze and test
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.scope == 'full' || inputs.scope == 'frontend' }}
+    needs: [changes]
+    if: ${{ (github.event_name == 'pull_request' && (needs.changes.outputs.frontend == 'true' || needs.changes.outputs.backend == 'true')) || (github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.scope == 'full' || inputs.scope == 'frontend' || inputs.scope == 'android')) }}
     runs-on: ubuntu-26.04
     steps:
       - name: Checkout
@@ -135,7 +191,8 @@ jobs:
 
   backend:
     name: Backend - NestJS lint, test and build
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.scope == 'full' || inputs.scope == 'backend' }}
+    needs: [changes]
+    if: ${{ (github.event_name == 'pull_request' && needs.changes.outputs.backend == 'true') || (github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.scope == 'full' || inputs.scope == 'backend')) }}
     runs-on: ubuntu-26.04
     steps:
       - name: Checkout
@@ -182,7 +239,8 @@ jobs:
 
   web:
     name: Public website - Next.js lint and build
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.scope == 'full' || inputs.scope == 'web' }}
+    needs: [changes]
+    if: ${{ (github.event_name == 'pull_request' && needs.changes.outputs.web == 'true') || (github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.scope == 'full' || inputs.scope == 'web')) }}
     runs-on: ubuntu-26.04
     steps:
       - name: Checkout
@@ -332,19 +390,21 @@ jobs:
   merge-gate:
     name: Merge gate
     if: ${{ always() }}
-    needs: [repository, frontend, backend, web, android]
+    needs: [changes, repository, frontend, backend, web, android]
     runs-on: ubuntu-26.04
     steps:
       - name: Verify required validation jobs
         shell: bash
         run: |
           set -euo pipefail
+          echo "Changes: ${{ needs.changes.result }}"
           echo "Repository: ${{ needs.repository.result }}"
           echo "Frontend: ${{ needs.frontend.result }}"
           echo "Backend: ${{ needs.backend.result }}"
           echo "Website: ${{ needs.web.result }}"
           echo "Android: ${{ needs.android.result }}"
-          if [[ "${{ needs.repository.result }}" == "failure" || "${{ needs.repository.result }}" == "cancelled" ||
+          if [[ "${{ needs.changes.result }}" == "failure" || "${{ needs.changes.result }}" == "cancelled" ||
+                "${{ needs.repository.result }}" == "failure" || "${{ needs.repository.result }}" == "cancelled" ||
                 "${{ needs.frontend.result }}" == "failure" || "${{ needs.frontend.result }}" == "cancelled" ||
                 "${{ needs.backend.result }}" == "failure" || "${{ needs.backend.result }}" == "cancelled" ||
                 "${{ needs.web.result }}" == "failure" || "${{ needs.web.result }}" == "cancelled" ||
