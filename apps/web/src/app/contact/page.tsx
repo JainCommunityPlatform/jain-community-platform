@@ -28,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ContactPage() {
-  const { config, locale, availableLocales } = await getWebsitePageData();
+  const { config, apiConfigured, locale, availableLocales } = await getWebsitePageData();
   if (apiConfigured && !config) notFound();
   if (!config || !hasPublicContactDetails(config.contact)) notFound();
 
