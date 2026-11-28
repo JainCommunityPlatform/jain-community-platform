@@ -183,7 +183,10 @@ export default async function HomePage() {
       ) : null}
 
       {gallery.length ? <section className="gallery-section section-wrap" id="gallery">
-        <div className="section-kicker">{config?.gallery.title ?? "मंदिर गैलरी"} <span>✳</span></div>
+        <div className="gallery-section-heading">
+          <div className="section-kicker">{config?.gallery.title ?? "मंदिर गैलरी"} <span>✳</span></div>
+          <Link className="gallery-all-link" href="/gallery">पूरी गैलरी देखें <span aria-hidden="true">↗</span></Link>
+        </div>
         <div className="gallery-grid">{gallery.filter((item) => item.imageUrl.startsWith("https://")).slice(0, 12).map((item) => <figure key={item.id}><img src={item.imageUrl} alt={item.alt ?? item.title ?? "मंदिर की तस्वीर"} loading="lazy" /><figcaption>{item.title}</figcaption></figure>)}</div>
       </section> : null}
 
