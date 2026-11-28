@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 
+import { getPublicGivingCampaigns } from "@/lib/giving";
 import {
   getWebsitePageData,
   getWebsiteRequestOrigin,
@@ -25,6 +26,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   if (!config) return entries;
+
+  const campaigns = await getPublicGivingCampaigns(config.tenantId);
+  if (campaigns.length > 0) {
+    entries.push({
+      url: new URL("/campaigns", siteOrigin).toString(),
+      changeFrequency: "weekly",
+      priority: 0.6,
+    });
+  }
 
   if (config.events.enabled) {
     entries.push({
