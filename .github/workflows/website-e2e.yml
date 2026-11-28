@@ -40,6 +40,8 @@ jobs:
           node-version: "22"
       - name: Install website dependencies
         run: npm install --no-audit --no-fund
+      - name: Test read-only tenant runtime preflight
+        run: npm run test:preflight
       - name: Build website for production smoke tests
         run: npm run build
       - name: Install Chromium
