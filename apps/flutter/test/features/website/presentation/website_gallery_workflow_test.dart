@@ -733,4 +733,94 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('publishes tenant-configured public team profiles without changing access memberships',
+      (tester) async {
+    final site = <String, dynamic>{
+      'tenantId': 'tenant-1',
+      'theme': {
+        'primary': '#F57C00',
+        'secondary': '#8B2E1B',
+        'background': '#FFF4DE',
+        'surface': '#FFFDF8',
+        'accent': '#E65100',
+      },
+      'header': {'languages': ['हिन्दी']},
+      'hero': {'title': 'Bade Baba Kharadi'},
+      'about': {},
+      'contact': {},
+      'templeDirectory': {'enabled': true, 'limit': 6},
+      'events': {'enabled': true, 'items': []},
+      'gallery': {'enabled': true, 'items': []},
+      'seva': {'enabled': true, 'items': []},
+      'team': {'enabled': false, 'title': 'मंदिर की टीम', 'items': []},
+      'quickInfo': [],
+    };
+    final repository = RecordingWebsiteRepository(site);
+
+    await tester.pumpWidget(MaterialApp(
+      home: WebsiteEditorPage(
+        repository: repository,
+        tenantName: 'Bade Baba Kharadi',
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    final listView = find.byType(ListView).first;
+    final editorScrollable = find.descendant(
+      of: listView,
+      matching: find.byType(Scrollable),
+    ).first;
+    await tester.scrollUntilVisible(
+      find.text('Section controls'),
+      240,
+      scrollable: editorScrollable,
+    );
+    await tester.tap(find.text('Section controls'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Public temple team section'));
+    await tester.pumpAndSettle();
+
+    final teamHeading = find.text('Public temple team / सार्वजनिक टीम');
+    await tester.scrollUntilVisible(
+      teamHeading,
+      240,
+      scrollable: editorScrollable,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(teamHeading);
+    await tester.pumpAndSettle();
+    final teamCard = find.ancestor(of: teamHeading, matching: find.byType(Card)).first;
+    await tester.tap(find.descendant(of: teamCard, matching: find.text('Add')));
+    await tester.pumpAndSettle();
+
+    Future<void> enterField(String label, String value) async {
+      final field = find.byWidgetPredicate(
+        (widget) => widget is TextField &&
+            widget.decoration?.labelText == label,
+      );
+      expect(field, findsOneWidget, reason: 'Expected public team field: $label');
+      await tester.enterText(field, value);
+    }
+
+    await enterField('Member name', 'Approved public trustee');
+    await enterField('Role', 'Temple trustee');
+    await enterField('Biography', 'A tenant-approved public profile.');
+    await tester.tap(find.text('Save').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Save & Publish Website'));
+    await tester.pumpAndSettle();
+
+    expect(repository.published, isNotNull);
+    final team = repository.published!['team'] as Map<String, dynamic>;
+    expect(team['enabled'], isTrue);
+    expect(team['title'], 'मंदिर की टीम');
+    final members = team['items'] as List<dynamic>;
+    expect(members, hasLength(1));
+    expect(members.single, containsPair('name', 'Approved public trustee'));
+    expect(members.single, containsPair('role', 'Temple trustee'));
+    expect(members.single, containsPair('bio', 'A tenant-approved public profile.'));
+    expect(tester.takeException(), isNull);
+  });
 }

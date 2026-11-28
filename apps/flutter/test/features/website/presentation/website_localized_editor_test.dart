@@ -83,6 +83,50 @@ void main() {
     );
   });
 
+  test('updates team translations by stable member ID without changing other members', () {
+    final original = <String, dynamic>{
+      'mr': {
+        'team': {
+          'title': 'जुनी टीम',
+          'items': {
+            'member-1': {'name': 'जुने नाव', 'role': 'न्यासी'},
+            'member-2': {'name': 'दुसरे नाव', 'role': 'समन्वयक'},
+          },
+        },
+      },
+      'hi': {
+        'team': {'items': {'member-1': {'name': 'हिन्दी नाम'}}},
+      },
+    };
+
+    final updated = updateLocalizedWebsiteContent(
+      content: original,
+      locale: 'mr',
+      section: 'team',
+      field: 'name',
+      value: 'नया नाम',
+      itemKey: 'member-1',
+    );
+
+    final mrTeam = (updated['mr'] as Map<String, dynamic>)['team']
+        as Map<String, dynamic>;
+    final mrItems = mrTeam['items'] as Map<String, dynamic>;
+    expect((mrItems['member-1'] as Map<String, dynamic>)['name'], 'नया नाम');
+    expect((mrItems['member-2'] as Map<String, dynamic>)['name'], 'दुसरे नाव');
+    expect(
+      ((((original['mr'] as Map<String, dynamic>)['team']
+          as Map<String, dynamic>)['items'] as Map<String, dynamic>)['member-1']
+          as Map<String, dynamic>)['name'],
+      'जुने नाव',
+    );
+    expect(
+      (((updated['hi'] as Map<String, dynamic>)['team']
+          as Map<String, dynamic>)['items'] as Map<String, dynamic>)['member-1']
+          as Map<String, dynamic>)['name'],
+      'हिन्दी नाम',
+    );
+  });
+
   testWidgets(
     'publishes localized hero content for an enabled locale without changing base copy',
     (tester) async {

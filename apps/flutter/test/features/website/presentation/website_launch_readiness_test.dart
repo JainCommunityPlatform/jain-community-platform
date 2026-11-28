@@ -43,6 +43,18 @@ void main() {
             {'id': 'seva-1', 'label': 'Volunteer service'},
           ],
         },
+        'team': {
+          'enabled': true,
+          'items': [
+            {
+              'id': 'member-1',
+              'name': 'Public trustee',
+              'role': 'Temple trustee',
+              'imageUrl': 'https://media.example.test/member.jpg',
+              'imageAlt': 'Portrait of public trustee',
+            },
+          ],
+        },
         'contact': {
           'address': 'Temple road',
           'phone': '+911234567890',
@@ -57,6 +69,7 @@ void main() {
       expect(item('Temple name').status, WebsiteReadinessStatus.configured);
       expect(item('Hindi language').status, WebsiteReadinessStatus.configured);
       expect(item('Temple introduction').status, WebsiteReadinessStatus.review);
+      expect(item('Public temple team').status, WebsiteReadinessStatus.review);
       expect(item('Darshan timings').status, WebsiteReadinessStatus.review);
       expect(item('Hero photograph').status, WebsiteReadinessStatus.review);
       expect(
@@ -76,6 +89,7 @@ void main() {
         'events': {'enabled': true, 'items': <dynamic>[]},
         'gallery': {'enabled': true, 'items': <dynamic>[]},
         'seva': {'enabled': true, 'items': <dynamic>[]},
+        'team': {'enabled': true, 'items': <dynamic>[]},
         'contact': <String, dynamic>{},
       });
 
@@ -85,6 +99,7 @@ void main() {
       expect(item('Temple name').status, WebsiteReadinessStatus.missing);
       expect(item('Darshan timings').status, WebsiteReadinessStatus.missing);
       expect(item('Public contact').status, WebsiteReadinessStatus.missing);
+      expect(item('Public temple team').status, WebsiteReadinessStatus.missing);
       expect(item('Hindi language').status, WebsiteReadinessStatus.missing);
       expect(item('Temple directory').status, WebsiteReadinessStatus.review);
       expect(report.missingCount, greaterThan(0));
@@ -131,6 +146,28 @@ void main() {
         WebsiteReadinessStatus.configured,
       );
       expect(item('Seva opportunities').status, WebsiteReadinessStatus.missing);
+    });
+
+    test('requires public team profiles to have names, roles and accessible image text', () {
+      final report = analyzeWebsiteReadiness({
+        'team': {
+          'enabled': true,
+          'items': [
+            {'id': 'member-1', 'name': 'Trustee', 'role': 'Trustee'},
+            {
+              'id': 'member-2',
+              'name': 'Coordinator',
+              'role': 'Coordinator',
+              'imageUrl': 'https://media.example.test/member.jpg',
+            },
+          ],
+        },
+      });
+      final team = report.items.singleWhere((entry) => entry.title == 'Public temple team');
+      expect(team.status, WebsiteReadinessStatus.missing);
+      expect(team.detail, contains('2 public profile(s) configured'));
+      expect(team.detail, contains('1 profile image(s) need alternative text'));
+      expect(team.detail, isNot(contains('Trustee')));
     });
 
     test('rejects credentialed, backslash and control-character HTTPS URLs', () {
