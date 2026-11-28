@@ -22,6 +22,10 @@ npm run lint
 npm run build
 ```
 
+## Response security headers
+
+The public website sends `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, a restrictive `Permissions-Policy` for camera/microphone/geolocation, and `X-Permitted-Cross-Domain-Policies: none` on tenant pages and discovery routes. HSTS and framing restrictions remain edge/product-policy decisions and are not enabled by this app until the custom-domain HTTPS and embedding requirements are confirmed.
+
 ## Browser smoke tests
 
 The Playwright suite runs the production Next.js server against a deterministic local JCP API fixture. It does not require a live Firebase project, tenant records or production API credentials.

@@ -21,6 +21,8 @@ Temple image uploads use Firebase Storage download tokens for public website med
 10. Mobile requests select a tenant from the central directory and send the validated tenant ID as an explicit API context.
 11. Both surfaces read and write the same tenant website configuration record.
 
+The public website also sends baseline browser security headers (`nosniff`, strict-origin referrer policy, a restrictive permissions policy and no cross-domain policy files). HSTS and frame restrictions are deliberately left to the verified edge/domain policy rather than assumed by the app.
+
 ## Tenant isolation and platform administration
 
 - Global identity is separate from tenant membership.
