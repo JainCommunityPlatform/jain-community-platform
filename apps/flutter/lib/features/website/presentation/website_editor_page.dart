@@ -590,24 +590,6 @@ class _WebsiteEditorPageState extends State<WebsiteEditorPage> {
         padding: const EdgeInsets.all(20),
         children: [
           if (_message != null) _Message(message: _message!),
-          AnimatedBuilder(
-            animation: Listenable.merge([
-              _logoUrl,
-              _heroTitle,
-              _heroImage,
-              _aboutTitle,
-              _aboutBody,
-              _aboutImage,
-              _address,
-              _phone,
-              _whatsapp,
-              _email,
-              _mapUrl,
-            ]),
-            builder: (context, child) => WebsiteLaunchReadinessSection(
-              config: _readinessConfig(),
-            ),
-          ),
           _EditorSection(
             title: 'Theme & header',
             children: [
@@ -803,6 +785,24 @@ class _WebsiteEditorPageState extends State<WebsiteEditorPage> {
               // whole editor on every keystroke. Save & Publish reads this map.
               _site!['localizedContent'] = content;
             },
+          ),
+          AnimatedBuilder(
+            animation: Listenable.merge([
+              _logoUrl,
+              _heroTitle,
+              _heroImage,
+              _aboutTitle,
+              _aboutBody,
+              _aboutImage,
+              _address,
+              _phone,
+              _whatsapp,
+              _email,
+              _mapUrl,
+            ]),
+            builder: (context, child) => WebsiteLaunchReadinessSection(
+              config: _readinessConfig(),
+            ),
           ),
           _TeamAccessSection(repository: widget.repository),
         ],
