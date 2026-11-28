@@ -186,6 +186,21 @@ void main() {
       expect(map.status, WebsiteReadinessStatus.missing);
     });
 
+    test('accepts formatted public contact values supported by the website', () {
+      final report = analyzeWebsiteReadiness({
+        'contact': {
+          'address': 'Temple road',
+          'phone': '+91 (98765) 43210',
+          'whatsapp': '+91-98765-43210',
+          'email': 'temple@example.test',
+        },
+      });
+
+      final contact = report.items.singleWhere((entry) => entry.title == 'Public contact');
+      expect(contact.status, WebsiteReadinessStatus.review);
+      expect(contact.detail, contains('3 valid contact method(s)'));
+    });
+
     test('flags non-string contact values without showing their contents', () {
       final report = analyzeWebsiteReadiness({
         'contact': {
