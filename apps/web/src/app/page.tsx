@@ -55,7 +55,7 @@ export default async function HomePage() {
       if (item.target === "#events" || item.target === "/events") return config?.events.enabled ?? true;
       if (item.target === "#gallery" || item.target === "/gallery") return config?.gallery.enabled ?? true;
       if (item.target === "#seva" || item.target === "/seva") return config?.seva.enabled ?? true;
-      if (item.target === "#darshan") return Boolean(config?.quickInfo.length);
+      if (item.target === "#darshan" || item.target === "/darshan") return Boolean(config?.quickInfo.length);
       if (item.target === "/campaigns") return campaigns.length > 0;
       return true;
     })
@@ -64,7 +64,7 @@ export default async function HomePage() {
       : item);
   const navigation = [
     ...visibleNavigation,
-    ...(config?.quickInfo.length && !visibleNavigation.some((item) => item.target === "#darshan")
+    ...(config?.quickInfo.length && !visibleNavigation.some((item) => item.target === "#darshan" || item.target === "/darshan")
       ? [{ label: "दर्शन", target: "#darshan" }]
       : []),
     ...(config?.templeDirectory.enabled && !visibleNavigation.some((item) => item.target === "#temples")
