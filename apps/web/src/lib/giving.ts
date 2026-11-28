@@ -75,12 +75,13 @@ export function formatCampaignTarget(
   locale: string,
 ): string | null {
   if (!campaign.targetAmountPaise || !campaign.currency) return null;
-  const numberLocale = {
+  const numberLocales: Record<string, string> = {
     hi: "hi-IN",
     mr: "mr-IN",
     en: "en-IN",
     gu: "gu-IN",
-  }[locale] ?? "hi-IN";
+  };
+  const numberLocale = numberLocales[locale] ?? "hi-IN";
 
   try {
     return new Intl.NumberFormat(numberLocale, {
