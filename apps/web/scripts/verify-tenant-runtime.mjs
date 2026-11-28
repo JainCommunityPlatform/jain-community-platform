@@ -205,17 +205,17 @@ export function auditTenantContent(site, campaigns = []) {
     (item) => !hasText(item?.title) || !hasText(item?.value),
   ).length;
   const darshanInvalidActionCount = quickInfo.filter(
-    (item) => hasText(item?.actionUrl) && !isSafePublicHref(item.actionUrl),
+    (item) => hasConfiguredValue(item?.actionUrl) && !isSafePublicHref(item.actionUrl),
   ).length;
 
   const eventsMissingTitleCount = events.filter(
     (item) => !hasText(item?.id) || !hasText(item?.title),
   ).length;
   const eventsInvalidImageCount = events.filter(
-    (item) => hasText(item?.imageUrl) && !isSecureHttpsUrl(item.imageUrl),
+    (item) => hasConfiguredValue(item?.imageUrl) && !isSecureHttpsUrl(item.imageUrl),
   ).length;
   const eventsInvalidCtaCount = events.filter(
-    (item) => hasText(item?.ctaUrl) && !isSafePublicHref(item.ctaUrl),
+    (item) => hasConfiguredValue(item?.ctaUrl) && !isSafePublicHref(item.ctaUrl),
   ).length;
 
   const galleryMissingIdCount = gallery.filter(
@@ -232,7 +232,7 @@ export function auditTenantContent(site, campaigns = []) {
     (item) => !hasText(item?.id) || !hasText(item?.label),
   ).length;
   const sevaInvalidTargetCount = seva.filter(
-    (item) => hasText(item?.target) && !isSafePublicHref(item.target),
+    (item) => hasConfiguredValue(item?.target) && !isSafePublicHref(item.target),
   ).length;
 
   const warnings = [];
