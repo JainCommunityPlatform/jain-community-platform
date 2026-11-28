@@ -69,6 +69,7 @@ export class WebsiteService {
 }
 
 function mergeConfig(current: WebsiteSiteConfig, dto: UpdateWebsiteConfigDto): WebsiteSiteConfig {
+  const localizedContent = mergeLocalizedContent(current.localizedContent, dto.localizedContent);
   const next = {
     ...current,
     theme: { ...current.theme, ...(dto.theme ?? {}) },
@@ -82,7 +83,7 @@ function mergeConfig(current: WebsiteSiteConfig, dto: UpdateWebsiteConfigDto): W
     seva: { ...current.seva, ...(dto.seva ?? {}) },
     contact: { ...current.contact, ...(dto.contact ?? {}) },
     footer: { ...current.footer, ...(dto.footer ?? {}) },
-    localizedContent: mergeLocalizedContent(current.localizedContent, dto.localizedContent),
+    ...(localizedContent ? { localizedContent } : {}),
     version: current.version + 1,
   };
 
@@ -114,23 +115,20 @@ function mergeLocalizedContent(
     }
     if (patch.events) {
       const events = { ...existing.events, ...patch.events };
-      if (existing.events?.items || patch.events.items) {
-        events.items = { ...existing.events?.items, ...patch.events.items };
-      }
+      const items = mergeLocalizedItemOverrides(existing.events?.items, patch.events.items);
+      if (items) events.items = items;
       merged.events = events;
     }
     if (patch.gallery) {
       const gallery = { ...existing.gallery, ...patch.gallery };
-      if (existing.gallery?.items || patch.gallery.items) {
-        gallery.items = { ...existing.gallery?.items, ...patch.gallery.items };
-      }
+      const items = mergeLocalizedItemOverrides(existing.gallery?.items, patch.gallery.items);
+      if (items) gallery.items = items;
       merged.gallery = gallery;
     }
     if (patch.seva) {
       const seva = { ...existing.seva, ...patch.seva };
-      if (existing.seva?.items || patch.seva.items) {
-        seva.items = { ...existing.seva?.items, ...patch.seva.items };
-      }
+      const items = mergeLocalizedItemOverrides(existing.seva?.items, patch.seva.items);
+      if (items) seva.items = items;
       merged.seva = seva;
     }
     if (patch.footer) merged.footer = { ...existing.footer, ...patch.footer };
@@ -139,6 +137,19 @@ function mergeLocalizedContent(
   }
 
   return next;
+}
+
+function mergeLocalizedItemOverrides<T extends object>(
+  existing: Record<string, T> | undefined,
+  incoming: Record<string, T> | undefined,
+): Record<string, T> | undefined {
+  if (!incoming) return existing;
+
+  const merged = { ...existing };
+  for (const [itemId, fields] of Object.entries(incoming)) {
+    merged[itemId] = { ...(existing?.[itemId] ?? ({} as T)), ...fields };
+  }
+  return merged;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
