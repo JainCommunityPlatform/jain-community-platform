@@ -831,4 +831,85 @@ void main() {
     expect(members.single, containsPair('bio', 'A tenant-approved public profile.'));
     expect(tester.takeException(), isNull);
   });
+  testWidgets('publishes tenant announcement bar text through hero eyebrow',
+      (tester) async {
+    final site = <String, dynamic>{
+      'tenantId': 'tenant-1',
+      'theme': {
+        'primary': '#F57C00',
+        'secondary': '#8B2E1B',
+        'background': '#FFF4DE',
+        'surface': '#FFFDF8',
+        'accent': '#E65100',
+      },
+      'header': {'languages': ['हिन्दी', 'मराठी']},
+      'hero': {
+        'eyebrow': '॥ जय जिनेन्द्र ॥',
+        'title': 'Bade Baba Kharadi',
+      },
+      'about': {},
+      'contact': {},
+      'templeDirectory': {'enabled': true, 'limit': 6},
+      'events': {'enabled': true, 'items': []},
+      'gallery': {'enabled': true, 'items': []},
+      'seva': {'enabled': true, 'items': []},
+      'team': {'enabled': false, 'title': 'मंदिर की टीम', 'items': []},
+      'quickInfo': [],
+      'localizedContent': {
+        'mr': {
+          'hero': {'eyebrow': 'मराठीतील मंदिर घोषणा'},
+        },
+      },
+    };
+    final repository = RecordingWebsiteRepository(site);
+
+    await tester.pumpWidget(MaterialApp(
+      home: WebsiteEditorPage(
+        repository: repository,
+        tenantName: 'Bade Baba Kharadi',
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    final editorList = find.byKey(const Key('website-editor-scroll'));
+
+    Future<void> revealEditorItem(Finder target) async {
+      for (var attempt = 0; attempt < 30 && target.evaluate().isEmpty; attempt++) {
+        await tester.drag(editorList, const Offset(0, -240));
+        await tester.pumpAndSettle();
+      }
+      expect(target, findsOneWidget, reason: 'Expected editor item to be built');
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+    }
+
+    final heroSection = find.text('Hero / मुख्य भाग');
+    await revealEditorItem(heroSection);
+    await tester.tap(heroSection);
+    await tester.pumpAndSettle();
+
+    final eyebrowField = find.byWidgetPredicate(
+      (widget) => widget is TextField &&
+          widget.decoration?.labelText == 'Announcement bar / शीर्ष पट्टी',
+    );
+    await revealEditorItem(eyebrowField);
+    expect(
+      tester.widget<TextField>(eyebrowField).controller!.text,
+      '॥ जय जिनेन्द्र ॥',
+    );
+    await tester.enterText(eyebrowField, 'Temple announcement reviewed by admin');
+    await tester.tap(find.text('Save & Publish Website'));
+    await tester.pumpAndSettle();
+
+    expect(repository.published, isNotNull);
+    final publishedHero = repository.published!['hero'] as Map<String, dynamic>;
+    expect(publishedHero['eyebrow'], 'Temple announcement reviewed by admin');
+    expect(publishedHero['title'], 'Bade Baba Kharadi');
+    expect(
+      repository.published!['localizedContent'],
+      equals(site['localizedContent']),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
 }

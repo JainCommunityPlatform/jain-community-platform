@@ -38,6 +38,7 @@ class _WebsiteEditorPageState extends State<WebsiteEditorPage> {
   bool _saving = false;
   String? _message;
 
+  final _heroEyebrow = TextEditingController();
   final _heroTitle = TextEditingController();
   final _heroSubtitle = TextEditingController();
   final _heroDescription = TextEditingController();
@@ -83,7 +84,7 @@ class _WebsiteEditorPageState extends State<WebsiteEditorPage> {
   @override
   void dispose() {
     for (final controller in [
-      _heroTitle, _heroSubtitle, _heroDescription, _heroCta, _heroImage,
+      _heroEyebrow, _heroTitle, _heroSubtitle, _heroDescription, _heroCta, _heroImage,
       _aboutTitle, _aboutBody, _aboutImage, _address, _phone, _whatsapp, _email, _mapUrl,
       _primaryColor, _secondaryColor, _backgroundColor, _surfaceColor, _accentColor, _logoUrl,
       _directoryTitle, _directorySubtitle, _directoryLimit, _eventsTitle, _galleryTitle, _sevaTitle, _teamTitle,
@@ -107,6 +108,7 @@ class _WebsiteEditorPageState extends State<WebsiteEditorPage> {
       final gallery = _map(site['gallery']);
       final seva = _map(site['seva']);
       final team = _map(site['team']);
+      _heroEyebrow.text = hero['eyebrow'] as String? ?? '॥ जय जिनेन्द्र ॥';
       _heroTitle.text = hero['title'] as String? ?? widget.tenantName;
       _heroSubtitle.text = hero['subtitle'] as String? ?? '';
       _heroDescription.text = hero['description'] as String? ?? '';
@@ -249,6 +251,7 @@ class _WebsiteEditorPageState extends State<WebsiteEditorPage> {
 
     next['hero'] = {
       ..._map(current['hero']),
+      'eyebrow': _heroEyebrow.text.trim(),
       'title': _heroTitle.text.trim(),
       'subtitle': _heroSubtitle.text.trim(),
       'description': _heroDescription.text.trim(),
@@ -325,6 +328,7 @@ class _WebsiteEditorPageState extends State<WebsiteEditorPage> {
     };
     current['hero'] = {
       ..._map(current['hero']),
+      'eyebrow': _heroEyebrow.text.trim(),
       'title': _heroTitle.text.trim(),
       'imageUrl': _heroImage.text.trim(),
     };
@@ -682,6 +686,7 @@ class _WebsiteEditorPageState extends State<WebsiteEditorPage> {
           _EditorSection(
             title: 'Hero / मुख्य भाग',
             children: [
+              _field(_heroEyebrow, 'Announcement bar / शीर्ष पट्टी'),
               _field(_heroTitle, 'मंदिर का नाम / शीर्षक'),
               _field(_heroSubtitle, 'उपशीर्षक'),
               _field(_heroDescription, 'विवरण', maxLines: 3),
@@ -842,6 +847,7 @@ class _WebsiteEditorPageState extends State<WebsiteEditorPage> {
           AnimatedBuilder(
             animation: Listenable.merge([
               _logoUrl,
+              _heroEyebrow,
               _heroTitle,
               _heroImage,
               _aboutTitle,
