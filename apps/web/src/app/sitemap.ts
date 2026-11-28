@@ -1,6 +1,10 @@
 import type { MetadataRoute } from "next";
 
-import { getWebsitePageData, getWebsiteRequestOrigin } from "@/lib/website";
+import {
+  getWebsitePageData,
+  getWebsiteRequestOrigin,
+  hasPublicContactDetails,
+} from "@/lib/website";
 
 export const dynamic = "force-dynamic";
 
@@ -50,6 +54,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (config.seva.enabled) {
     entries.push({
       url: new URL("/seva", siteOrigin).toString(),
+      changeFrequency: "monthly",
+      priority: 0.5,
+    });
+  }
+
+  if (hasPublicContactDetails(config.contact)) {
+    entries.push({
+      url: new URL("/contact", siteOrigin).toString(),
       changeFrequency: "monthly",
       priority: 0.5,
     });

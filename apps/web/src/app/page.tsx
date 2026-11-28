@@ -1,7 +1,13 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getPublicTemples, getWebsitePageData, safeHref } from "@/lib/website";
+import {
+  getPublicContactDetails,
+  getPublicTemples,
+  getWebsitePageData,
+  hasPublicContactDetails,
+  safeHref,
+} from "@/lib/website";
 import { TempleDirectory } from "./temple-directory";
 import { EventCard } from "./event-card";
 import { MobileBottomNav } from "./mobile-bottom-nav";
@@ -64,9 +70,13 @@ export default async function HomePage() {
   const aboutTitle = config?.about.title ?? "जहाँ श्रद्धा मिलती है, समर्पण से।";
   const aboutBody = config?.about.body
     ?? "मंदिर की परंपरा, गतिविधियों, आयोजनों और सेवा के अवसरों के बारे में यहाँ जानकारी प्राप्त करें।";
-  const contactEmail = config?.contact.email;
-  const contactPhone = config?.contact.phone;
-  const contactAddress = config?.contact.address;
+  const publicContact = getPublicContactDetails(config?.contact);
+  const contactEmail = publicContact.email;
+  const contactPhone = publicContact.phone;
+  const contactWhatsApp = publicContact.whatsapp;
+  const contactAddress = publicContact.address;
+  const contactMapUrl = publicContact.mapUrl;
+  const contactPageAvailable = hasPublicContactDetails(config?.contact);
   const quickInfo = config?.quickInfo ?? [];
   const events = config?.events.enabled ? config.events.items : [];
   const gallery = config?.gallery.enabled ? config.gallery.items : [];
@@ -191,7 +201,7 @@ export default async function HomePage() {
           <div className="event-list">
             {events.length ? events.slice(0, 3).map((event) => <EventCard event={event} compact key={event.id || event.title} />) : <p>आगामी कार्यक्रमों, धार्मिक अवसरों और समाज की गतिविधियों की जानकारी यहाँ प्रकाशित होगी।</p>}
           </div>
-          <a className="button-primary" href="#contact">संपर्क करें <span aria-hidden="true">↗</span></a>
+          <a className="button-primary" href={contactPageAvailable ? "/contact" : "#contact"}>संपर्क करें <span aria-hidden="true">↗</span></a>
         </section>
       ) : null}
 
@@ -212,7 +222,7 @@ export default async function HomePage() {
           <div className="seva-grid"><h2>आपका सहयोग,<br /><em>सामूहिक संबल।</em></h2><div>
             <p>मंदिर और समाज के सेवा कार्यों में अपनी सहभागिता दर्ज करें। सेवा के अवसरों और सहयोग की जानकारी के लिए संपर्क करें।</p>
             {sevaItems.length ? <div className="seva-actions">{sevaItems.slice(0, 8).map((item) => <a className="text-link" href={safeHref(item.target) ?? "#contact"} key={item.id}>{item.label} <span aria-hidden="true">→</span></a>)}</div> : null}
-            <a className="text-link" href="#contact">सेवा के बारे में पूछें <span aria-hidden="true">→</span></a>
+            <a className="text-link" href={contactPageAvailable ? "/contact" : "#contact"}>सेवा के बारे में पूछें <span aria-hidden="true">→</span></a>
           </div></div>
         </section>
       ) : null}
@@ -221,10 +231,11 @@ export default async function HomePage() {
         <div className="footer-brand"><span className="brand-mark">ॐ</span><span><strong>{config?.hero.title ?? "जैन मंदिर"}</strong><small>{config?.about.title ?? "मंदिर परिचय"}</small></span></div>
         <p>अहिंसा परमो धर्मः</p>
         {contactAddress ? <span className="footer-contact">{contactAddress}</span> : null}
-        {contactPhone ? <a href={`tel:${contactPhone.replace(/[^+0-9]/g, "")}`}>कॉल करें ↗</a> : null}
-        {config?.contact.whatsapp ? <a href={`https://wa.me/${config.contact.whatsapp.replace(/[^0-9]/g, "")}`} target="_blank" rel="noreferrer">WhatsApp ↗</a> : null}
+        {contactPhone ? <a href={`tel:${contactPhone}`}>कॉल करें ↗</a> : null}
+        {contactWhatsApp ? <a href={`https://wa.me/${contactWhatsApp}`} target="_blank" rel="noreferrer">WhatsApp ↗</a> : null}
         {contactEmail ? <a href={`mailto:${contactEmail}`}>संपर्क करें ↗</a> : null}
-        {config?.contact.mapUrl && safeHref(config.contact.mapUrl) ? <a href={safeHref(config.contact.mapUrl)} target="_blank" rel="noreferrer">मैप देखें ↗</a> : null}
+        {contactMapUrl ? <a href={contactMapUrl} target="_blank" rel="noreferrer">मैप देखें ↗</a> : null}
+        {contactPageAvailable ? <Link className="footer-contact-page-link" href="/contact">सभी संपर्क विवरण देखें <span aria-hidden="true">↗</span></Link> : null}
         <small className="copyright">© {new Date().getFullYear()} {config?.hero.title ?? "जैन मंदिर"} · JCP</small>
       </footer>
       <MobileBottomNav config={config} active="home" />
