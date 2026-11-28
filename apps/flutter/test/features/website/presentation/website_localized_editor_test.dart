@@ -144,7 +144,7 @@ void main() {
 
       final eventCardKey =
           const PageStorageKey<String>('localized.mr.events.event-1');
-      await tester.ensureVisible(find.byKey(eventCardKey));
+      await tester.drag(listView, const Offset(0, -1100));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(eventCardKey));
       await tester.pumpAndSettle();
