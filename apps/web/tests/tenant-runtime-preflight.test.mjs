@@ -194,6 +194,44 @@ test("accepts a gallery title as the public alt-text fallback", () => {
   assert.equal(audit.gallery.missingAltCount, 0);
 });
 
+test("matches public renderer rules for HTTPS media and action URLs", () => {
+  const audit = auditTenantContent({
+    hero: { imageUrl: "https:\images.example/hero.jpg" },
+    about: { title: "About", body: "Tenant-authored information" },
+    header: { languages: ["hi"] },
+    events: {
+      enabled: true,
+      items: [{ id: "event-1", title: "Program", ctaUrl: "tel:not-a-number" }],
+    },
+    gallery: {
+      enabled: true,
+      items: [{ id: "photo-1", imageUrl: "https:\images.example/photo.jpg", alt: "Temple" }],
+    },
+    seva: {
+      enabled: true,
+      items: [{ id: "seva-1", label: "Volunteer", target: "tel:not-a-number" }],
+    },
+    quickInfo: [{
+      type: "timings",
+      title: "Darshan",
+      value: "6 AM",
+      actionUrl: "tel:not-a-number",
+    }],
+    contact: {
+      phone: "+91 (1234) 567890",
+      mapUrl: "https:\maps.example/temple",
+    },
+  });
+
+  assert.equal(audit.heroImageConfigured, false);
+  assert.deepEqual(audit.contactFields, ["phone"]);
+  assert.deepEqual(audit.invalidContactFields, ["mapUrl"]);
+  assert.equal(audit.events.invalidCtaCount, 1);
+  assert.equal(audit.gallery.invalidImageCount, 1);
+  assert.equal(audit.seva.invalidTargetCount, 1);
+  assert.equal(audit.darshan.invalidActionCount, 1);
+});
+
 test("flags malformed tenant content without exposing field values", () => {
   const audit = auditTenantContent({
     hero: { title: "Temple", imageUrl: "http://images.example/hero.jpg" },
