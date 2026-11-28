@@ -150,3 +150,59 @@ test("provides a keyboard skip link on every public route", async ({ page }) => 
   await page.keyboard.press("Enter");
   await expect(page.locator("#main-content")).toBeFocused();
 });
+
+
+test("selects only tenant-enabled locales and renders reviewed localized content", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+
+  await expect(page.locator("html")).toHaveAttribute("lang", "hi");
+  const selector = page.getByRole("combobox", { name: "Website language" });
+  await expect(selector).toBeVisible();
+  await expect(selector.locator("option")).toHaveCount(3);
+  await expect(selector.locator('option[value="gu"]')).toHaveCount(0);
+
+  await selector.selectOption("mr");
+  await expect(page.locator("html")).toHaveAttribute("lang", "mr");
+  await expect(page.getByRole("heading", { name: "Alpha Temple Marathi", level: 1 })).toBeVisible();
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+    "content",
+    "Alpha Temple Marathi",
+  );
+  await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute("content", "mr_IN");
+  await expect(page.getByText("Alpha's reviewed Marathi introduction.")).toBeVisible();
+  await expect(page.getByText("Alpha base subtitle")).toBeVisible();
+
+  await page.goto("/events");
+  await expect(page.getByRole("heading", { name: "Alpha Marathi Events", level: 1 })).toBeVisible();
+  await page.getByRole("link", { name: "Alpha Marathi Event" }).click();
+  await expect(page.getByRole("heading", { name: "Alpha Marathi Event", level: 1 })).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "mr");
+
+  await page.goto("/gallery");
+  await expect(page.getByRole("heading", { name: "Alpha Marathi Gallery", level: 1 })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Alpha temple photograph in Marathi" })).toBeVisible();
+
+  await page.goto("/seva");
+  await expect(page.getByRole("heading", { name: "Alpha Marathi Seva", level: 1 })).toBeVisible();
+  await expect(page.getByText("Alpha Marathi Service")).toBeVisible();
+
+  const alphaCookies = await page.context().cookies("http://tenant-a.localhost:3000/");
+  expect(alphaCookies.find((cookie) => cookie.name === "jcp_locale")?.value).toBe("mr");
+
+  // The selector writes a host-only cookie: another tenant keeps its own locale.
+  await page.goto("http://tenant-b.localhost:3000/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "hi");
+  await expect(page.getByRole("heading", { name: "Beta Temple", level: 1 })).toBeVisible();
+
+  // A tampered or no-longer-enabled locale is rejected by the server.
+  await page.context().addCookies([{
+    name: "jcp_locale",
+    value: "gu",
+    url: "http://tenant-a.localhost:3000",
+    sameSite: "Lax",
+  }]);
+  await page.goto("http://tenant-a.localhost:3000/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "hi");
+  await expect(page.getByRole("heading", { name: "Alpha Temple", level: 1 })).toBeVisible();
+});
