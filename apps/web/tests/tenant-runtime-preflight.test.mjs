@@ -237,6 +237,39 @@ test("flags malformed tenant content without exposing field values", () => {
   assert.ok(!warningText.includes("1234567"));
 });
 
+
+test("rejects malformed phone characters and backslash-based external links", () => {
+  const audit = auditTenantContent({
+    contact: {
+      phone: "call 1234567890",
+      whatsapp: "12345678abc",
+    },
+    events: {
+      enabled: true,
+      items: [{
+        id: "event-1",
+        title: "Temple program",
+        ctaUrl: "/\\\\attacker.example/path",
+      }],
+    },
+  });
+
+  assert.deepEqual(audit.invalidContactFields, ["phone", "whatsapp"]);
+  assert.equal(audit.events.invalidCtaCount, 1);
+});
+
+test("accepts formatted numeric contact values", () => {
+  const audit = auditTenantContent({
+    contact: {
+      phone: "+91 (98765) 43210",
+      whatsapp: "+91-98765-43210",
+    },
+  });
+
+  assert.deepEqual(audit.contactFields, ["phone", "whatsapp"]);
+  assert.deepEqual(audit.invalidContactFields, []);
+});
+
 test("stops before reading site content when hostname resolution fails", async () => {
   const requests = [];
   await assert.rejects(
