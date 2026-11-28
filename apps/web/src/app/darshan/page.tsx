@@ -88,7 +88,7 @@ export default async function DarshanPage() {
           </div>
         </section>
 
-        <MobileBottomNav config={config} active="darshan" />
+        <MobileBottomNav config={config} active="darshan" locale={locale} />
       </main>
     </>
   );
