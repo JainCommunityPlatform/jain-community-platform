@@ -355,6 +355,34 @@ test("keeps every public route within the viewport across phone, tablet and desk
   }
 });
 
+test("localizes public route chrome while preserving tenant-authored event content", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.context().addCookies([
+    { name: "jcp_locale", value: "en", url: "http://tenant-a.localhost:3000" },
+  ]);
+
+  await page.goto("/events");
+  await expect(page.getByRole("heading", { name: "Published events", level: 2 })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Back to home" })).toBeVisible();
+  const mobileNavigation = page.getByRole("navigation", { name: "Main mobile navigation" });
+  await expect(mobileNavigation.getByRole("link", { name: "Events" })).toHaveAttribute("aria-current", "page");
+
+  await page.goto("/events/alpha-event");
+  await expect(page.getByRole("heading", { name: "Alpha Annual Event", level: 1 })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Join this event" })).toHaveAttribute("href", "https://events.example.test/register");
+  await expect(page.getByRole("link", { name: "View other events" })).toBeVisible();
+
+  await page.goto("/gallery");
+  await expect(page.getByText("A glimpse of the temple, religious events and community activities.")).toBeVisible();
+  await page.goto("/seva");
+  await expect(page.getByRole("heading", { name: "Alpha Seva", level: 1 })).toBeVisible();
+  await expect(page.getByText("Explore service opportunities published by the temple and community. Open an opportunity for details.")).toBeVisible();
+  await page.goto("/contact");
+  await expect(page.getByRole("heading", { name: "Contact us", level: 1 })).toBeVisible();
+  await page.goto("/missing-route");
+  await expect(page.getByRole("heading", { name: "This page is unavailable", level: 1 })).toBeVisible();
+});
+
 test("audits baseline semantic accessibility across public routes", async ({ page }) => {
   const routes = ["/", "/events", "/events/alpha-event", "/gallery", "/seva", "/contact"];
 
