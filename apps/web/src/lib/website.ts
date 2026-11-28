@@ -54,6 +54,7 @@ export async function getWebsiteRequestOrigin(): Promise<string | undefined> {
     return undefined;
   }
 }
+
 export async function getWebsitePageData(): Promise<WebsitePageData> {
   const apiBase = process.env.JCP_API_BASE_URL?.trim().replace(/\/+$/, "");
   if (!apiBase) return { config: null, apiConfigured: process.env.NODE_ENV === "production" };
