@@ -73,6 +73,77 @@ async function readJson(response, label) {
 }
 
 
+const localeByLanguage = new Map([
+  ["hi", "hi"], ["mr", "mr"], ["en", "en"], ["gu", "gu"],
+  ["hindi", "hi"], ["हिन्दी", "hi"], ["हिंदी", "hi"],
+  ["marathi", "mr"], ["मराठी", "mr"],
+  ["english", "en"],
+  ["gujarati", "gu"], ["ગુજરાતી", "gu"],
+]);
+
+const contactFieldOrder = ["address", "phone", "whatsapp", "email", "mapUrl"];
+
+function hasText(value) {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+function isSecureHttpsUrl(value) {
+  if (!hasText(value)) return false;
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === "https:" && Boolean(url.hostname) && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
+
+function isSafePublicHref(value) {
+  if (!hasText(value)) return false;
+  const href = value.trim();
+  if (/^\/(?!\/)/.test(href) || /^#[a-z0-9_-]+$/i.test(href)) return true;
+  if (/^https?:\/\//i.test(href)) {
+    try {
+      const url = new URL(href);
+      return Boolean(url.hostname) && !url.username && !url.password;
+    } catch {
+      return false;
+    }
+  }
+  return /^(mailto|tel|upi):[^\s]+$/i.test(href);
+}
+
+function isValidContactField(field, value) {
+  if (!hasText(value)) return false;
+  const normalized = value.trim();
+  if (field === "address") return normalized.length <= 500;
+  if (field === "phone") {
+    return /^\+?\d{7,15}$/.test(normalized.replace(/[^\d+]/g, ""));
+  }
+  if (field === "whatsapp") {
+    return /^\d{8,15}$/.test(normalized.replace(/\D/g, ""));
+  }
+  if (field === "email") {
+    return normalized.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized);
+  }
+  if (field === "mapUrl") return isSecureHttpsUrl(normalized);
+  return false;
+}
+
+function normalizeLocales(languages) {
+  const locales = [];
+  let unsupportedCount = 0;
+  for (const language of Array.isArray(languages) ? languages : []) {
+    if (!hasText(language)) continue;
+    const locale = localeByLanguage.get(language.trim().toLowerCase());
+    if (!locale) {
+      unsupportedCount += 1;
+      continue;
+    }
+    if (!locales.includes(locale)) locales.push(locale);
+  }
+  return { locales, unsupportedCount };
+}
+
 export function auditTenantContent(site, campaigns = []) {
   const events = Array.isArray(site?.events?.items) ? site.events.items : [];
   const gallery = Array.isArray(site?.gallery?.items) ? site.gallery.items : [];
@@ -82,66 +153,162 @@ export function auditTenantContent(site, campaigns = []) {
   const activeCampaignCount = campaignsAvailable
     ? campaigns.filter((campaign) =>
         campaign?.status === "ACTIVE" &&
-        typeof campaign?.id === "string" && campaign.id.trim().length > 0 &&
-        typeof campaign?.name === "string" && campaign.name.trim().length > 0,
+        hasText(campaign?.id) &&
+        hasText(campaign?.name),
       ).length
     : 0;
   const aboutConfigured =
-    typeof site?.about?.title === "string" &&
-    site.about.title.trim().length > 0 &&
-    typeof site?.about?.body === "string" &&
-    site.about.body.trim().length > 0;
-  const heroImageConfigured =
-    typeof site?.hero?.imageUrl === "string" && site.hero.imageUrl.trim().length > 0;
-  const contactFields = ["address", "phone", "whatsapp", "email", "mapUrl"].filter(
-    (field) => typeof site?.contact?.[field] === "string" && site.contact[field].trim().length > 0,
+    hasText(site?.about?.title) &&
+    hasText(site?.about?.body);
+  const heroImageConfigured = isSecureHttpsUrl(site?.hero?.imageUrl);
+
+  const contactFields = contactFieldOrder.filter((field) =>
+    isValidContactField(field, site?.contact?.[field]),
   );
-  const locales = Array.isArray(site?.header?.languages)
-    ? site.header.languages.filter(
-        (language) => typeof language === "string" && language.trim().length > 0,
-      )
-    : [];
-  const galleryMissingAltCount = gallery.filter(
-    (item) => typeof item?.alt !== "string" || item.alt.trim().length === 0,
+  const invalidContactFields = contactFieldOrder.filter((field) =>
+    hasText(site?.contact?.[field]) && !isValidContactField(field, site.contact[field]),
+  );
+  const { locales, unsupportedCount: unsupportedLocaleCount } = normalizeLocales(
+    site?.header?.languages,
+  );
+
+  const darshanTimingCount = quickInfo.filter(
+    (item) => item?.type === "timings" && hasText(item?.title) && hasText(item?.value),
   ).length;
+  const darshanMissingContentCount = quickInfo.filter(
+    (item) => !hasText(item?.title) || !hasText(item?.value),
+  ).length;
+  const darshanInvalidActionCount = quickInfo.filter(
+    (item) => hasText(item?.actionUrl) && !isSafePublicHref(item.actionUrl),
+  ).length;
+
+  const eventsMissingTitleCount = events.filter(
+    (item) => !hasText(item?.id) || !hasText(item?.title),
+  ).length;
+  const eventsInvalidImageCount = events.filter(
+    (item) => hasText(item?.imageUrl) && !isSecureHttpsUrl(item.imageUrl),
+  ).length;
+  const eventsInvalidCtaCount = events.filter(
+    (item) => hasText(item?.ctaUrl) && !isSafePublicHref(item.ctaUrl),
+  ).length;
+
+  const galleryMissingIdCount = gallery.filter(
+    (item) => !hasText(item?.id),
+  ).length;
+  const galleryMissingAltCount = gallery.filter(
+    (item) => !hasText(item?.alt) && !hasText(item?.title),
+  ).length;
+  const galleryInvalidImageCount = gallery.filter(
+    (item) => !isSecureHttpsUrl(item?.imageUrl),
+  ).length;
+
+  const sevaMissingLabelCount = seva.filter(
+    (item) => !hasText(item?.id) || !hasText(item?.label),
+  ).length;
+  const sevaInvalidTargetCount = seva.filter(
+    (item) => hasText(item?.target) && !isSafePublicHref(item.target),
+  ).length;
+
   const warnings = [];
   if (!campaignsAvailable) {
     warnings.push("Public campaign inventory could not be verified.");
   }
-
   if (!aboutConfigured) warnings.push("About section has no title or body text.");
-  if (!heroImageConfigured) warnings.push("No approved hero image is configured.");
+  if (!heroImageConfigured) warnings.push("No valid HTTPS hero image is configured.");
+
   if (site?.events?.enabled === true && events.length === 0) {
     warnings.push("Events are enabled but no events are published.");
   }
+  if (eventsMissingTitleCount > 0) {
+    warnings.push(String(eventsMissingTitleCount) + " event(s) are missing a stable ID or title.");
+  }
+  if (eventsInvalidImageCount > 0) {
+    warnings.push(String(eventsInvalidImageCount) + " event image URL(s) are invalid or not HTTPS.");
+  }
+  if (eventsInvalidCtaCount > 0) {
+    warnings.push(String(eventsInvalidCtaCount) + " event CTA URL(s) are unsafe and will be omitted.");
+  }
+
   if (site?.gallery?.enabled === true && gallery.length === 0) {
     warnings.push("Gallery is enabled but no images are published.");
   }
-  if (site?.seva?.enabled === true && seva.length === 0) {
-    warnings.push("Seva is enabled but no opportunities are published.");
+  if (galleryMissingIdCount > 0) {
+    warnings.push(String(galleryMissingIdCount) + " gallery item(s) are missing a stable ID.");
   }
-  if (contactFields.length === 0) warnings.push("No public contact details are configured.");
   if (galleryMissingAltCount > 0) {
     warnings.push(String(galleryMissingAltCount) + " gallery image(s) have no descriptive alt text.");
   }
+  if (galleryInvalidImageCount > 0) {
+    warnings.push(String(galleryInvalidImageCount) + " gallery image URL(s) are invalid or not HTTPS.");
+  }
+
+  if (site?.seva?.enabled === true && seva.length === 0) {
+    warnings.push("Seva is enabled but no opportunities are published.");
+  }
+  if (sevaMissingLabelCount > 0) {
+    warnings.push(String(sevaMissingLabelCount) + " seva item(s) are missing a stable ID or public label.");
+  }
+  if (sevaInvalidTargetCount > 0) {
+    warnings.push(String(sevaInvalidTargetCount) + " seva action URL(s) are unsafe and will be omitted.");
+  }
+
+  if (darshanTimingCount === 0) {
+    warnings.push("No darshan timings card is configured; confirm whether temple hours should be published.");
+  }
+  if (darshanMissingContentCount > 0) {
+    warnings.push(String(darshanMissingContentCount) + " darshan item(s) are missing a title or value.");
+  }
+  if (darshanInvalidActionCount > 0) {
+    warnings.push(String(darshanInvalidActionCount) + " darshan action URL(s) are unsafe and will be omitted.");
+  }
+
+  if (contactFields.length === 0) warnings.push("No valid public contact details are configured.");
+  if (invalidContactFields.length > 0) {
+    warnings.push("Invalid public contact field(s) will be hidden: " + invalidContactFields.join(", ") + ".");
+  }
   if (locales.length === 0) {
-    warnings.push("No tenant languages are configured; the website will use its default locale.");
+    warnings.push("No supported tenant languages are configured; the website will use Hindi.");
+  }
+  if (unsupportedLocaleCount > 0) {
+    warnings.push(String(unsupportedLocaleCount) + " unsupported tenant language entry(ies) will be ignored.");
   }
 
   return {
+    readinessStatus: warnings.length === 0 ? "ready" : "needs-review",
     aboutConfigured,
     heroImageConfigured,
-    darshan: { available: quickInfo.length > 0, count: quickInfo.length },
-    events: { enabled: site?.events?.enabled === true, count: events.length },
+    darshan: {
+      available: quickInfo.length > 0,
+      count: quickInfo.length,
+      timingCount: darshanTimingCount,
+      missingContentCount: darshanMissingContentCount,
+      invalidActionCount: darshanInvalidActionCount,
+    },
+    events: {
+      enabled: site?.events?.enabled === true,
+      count: events.length,
+      missingTitleCount: eventsMissingTitleCount,
+      invalidImageCount: eventsInvalidImageCount,
+      invalidCtaCount: eventsInvalidCtaCount,
+    },
     campaigns: { available: campaignsAvailable, activeCount: activeCampaignCount },
     gallery: {
       enabled: site?.gallery?.enabled === true,
       count: gallery.length,
+      missingIdCount: galleryMissingIdCount,
       missingAltCount: galleryMissingAltCount,
+      invalidImageCount: galleryInvalidImageCount,
     },
-    seva: { enabled: site?.seva?.enabled === true, count: seva.length },
+    seva: {
+      enabled: site?.seva?.enabled === true,
+      count: seva.length,
+      missingLabelCount: sevaMissingLabelCount,
+      invalidTargetCount: sevaInvalidTargetCount,
+    },
     contactFields,
+    invalidContactFields,
     locales,
+    unsupportedLocaleCount,
     warnings,
   };
 }
@@ -264,16 +431,19 @@ async function runCli() {
     const moduleSummary = (module) =>
       module.enabled ? "enabled (" + module.count + ")" : "disabled";
     console.log(
-      "Content inventory: about " + (audit.aboutConfigured ? "configured" : "missing") +
+      "Content readiness: " + audit.readinessStatus +
+      "; about " + (audit.aboutConfigured ? "configured" : "missing") +
       ", hero image " + (audit.heroImageConfigured ? "configured" : "missing") +
       ", events " + moduleSummary(audit.events) +
       ", gallery " + moduleSummary(audit.gallery) +
       ", seva " + moduleSummary(audit.seva) +
-      ", darshan " + (audit.darshan.available ? "available (" + audit.darshan.count + ")" : "not configured") +
+      ", darshan " + (audit.darshan.available ? "available (" + audit.darshan.count + ", " + audit.darshan.timingCount + " timing cards)" : "not configured") +
       ", active campaigns " + audit.campaigns.activeCount + (audit.campaigns.available ? "" : " (unavailable)") +
       ", gallery alt gaps " + audit.gallery.missingAltCount +
-      ", contact fields " + audit.contactFields.length +
-      ", locales " + (audit.locales.join(", ") || "default only") + ".",
+      ", valid contact fields " + audit.contactFields.length +
+      ", invalid contact fields " + audit.invalidContactFields.length +
+      ", locales " + (audit.locales.join(", ") || "Hindi default") +
+      ", unsupported locale entries " + audit.unsupportedLocaleCount + ".",
     );
     if (audit.warnings.length > 0) {
       console.warn("Content review warnings (non-blocking):");
