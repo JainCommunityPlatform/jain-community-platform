@@ -7,6 +7,7 @@ const tenantHosts = new Map([
   ["tenant-empty.localhost", "tenant-empty"],
   ["tenant-invalid.localhost", "tenant-invalid"],
   ["tenant-disabled.localhost", "tenant-disabled"],
+  ["tenant-unavailable-links.localhost", "tenant-unavailable-links"],
 ]);
 
 function createSiteConfig(tenantId, name, slug, includeContact = true) {
@@ -192,12 +193,26 @@ disabledModulesSite.events.enabled = false;
 disabledModulesSite.seva.enabled = false;
 disabledModulesSite.hero.ctaTarget = "#events";
 
+const unavailableLinksSite = createSiteConfig("tenant-unavailable-links", "Unavailable Links", "unavailable", false);
+unavailableLinksSite.templeDirectory.enabled = false;
+unavailableLinksSite.quickInfo = [];
+unavailableLinksSite.header.navItems.push(
+  { label: "Temple directory", target: "#temples" },
+  { label: "Temple directory page", target: "/temples" },
+  { label: "Contact page", target: "/contact" },
+  { label: "Campaign section", target: "#campaigns" },
+  { label: "Campaign page", target: "/campaigns" },
+  { label: "Darshan page", target: "/darshan" },
+  { label: "Contact anchor", target: "#contact" },
+);
+
 const sites = new Map([
   ["tenant-alpha", alphaSite],
   ["tenant-beta", createSiteConfig("tenant-beta", "Beta", "beta")],
   ["tenant-empty", emptySite],
   ["tenant-invalid", invalidContactSite],
   ["tenant-disabled", disabledModulesSite],
+  ["tenant-unavailable-links", unavailableLinksSite],
 ]);
 
 const publicCampaigns = new Map([
@@ -235,6 +250,7 @@ const publicCampaigns = new Map([
   ["tenant-empty", []],
   ["tenant-invalid", []],
   ["tenant-disabled", []],
+  ["tenant-unavailable-links", []],
 ]);
 
 const publicTemples = [
