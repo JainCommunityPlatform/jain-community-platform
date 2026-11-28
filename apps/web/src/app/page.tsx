@@ -37,13 +37,17 @@ export default async function HomePage() {
   const configuredNavigation = config?.header.navItems.length
     ? config.header.navItems
     : fallbackNavigation;
-  const visibleNavigation = configuredNavigation.filter((item) => {
-    if (item.target === "#events" || item.target === "/events") return config?.events.enabled ?? true;
-    if (item.target === "#gallery" || item.target === "/gallery") return config?.gallery.enabled ?? true;
-    if (item.target === "#seva" || item.target === "/seva") return config?.seva.enabled ?? true;
-    if (item.target === "#darshan") return Boolean(config?.quickInfo.length);
-    return true;
-  });
+  const visibleNavigation = configuredNavigation
+    .filter((item) => {
+      if (item.target === "#events" || item.target === "/events") return config?.events.enabled ?? true;
+      if (item.target === "#gallery" || item.target === "/gallery") return config?.gallery.enabled ?? true;
+      if (item.target === "#seva" || item.target === "/seva") return config?.seva.enabled ?? true;
+      if (item.target === "#darshan") return Boolean(config?.quickInfo.length);
+      return true;
+    })
+    .map((item) => item.target === "#gallery" && !config?.gallery.items.length
+      ? { ...item, target: "/gallery" }
+      : item);
   const navigation = [
     ...visibleNavigation,
     ...(config?.quickInfo.length && !visibleNavigation.some((item) => item.target === "#darshan")
@@ -156,6 +160,7 @@ export default async function HomePage() {
       ) : null}
 
       <section className="intro section-wrap" id="about">
+        <span id="temple" aria-hidden="true" />
         <div className="section-kicker">हमारा जिनालय <span>✳</span></div>
         <div className="intro-grid">
           <h2>{aboutTitle}</h2>
