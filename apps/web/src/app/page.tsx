@@ -12,6 +12,7 @@ import { TempleDirectory } from "./temple-directory";
 import { EventCard } from "./event-card";
 import { MobileBottomNav } from "./mobile-bottom-nav";
 import { WebsiteLanguageSelector } from "./website-language-selector";
+import { getCampaignCopy, getPublicGivingCampaigns } from "@/lib/giving";
 import { CampaignsSection } from "./campaigns-section";
 
 const fallbackNavigation = [
