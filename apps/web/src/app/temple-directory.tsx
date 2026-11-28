@@ -2,8 +2,7 @@
 
 import { useMemo, useState } from "react";
 
-import type { PublicTemple } from "@/lib/website";
-import { templeWebsiteHref } from "@/lib/website";
+import { templeWebsiteHref, type PublicTemple } from "@/lib/website-shared";
 
 interface TempleDirectoryProps {
   temples: PublicTemple[];
