@@ -132,7 +132,7 @@ function mergeLocalizedText<T extends object>(
   base: T,
   overrides?: object,
 ): T {
-  const next: Record<string, unknown> = { ...base };
+  const next = Object.assign({}, base) as Record<string, unknown>;
   for (const [key, value] of Object.entries(overrides ?? {})) {
     // Empty fields intentionally fall back to the tenant's base copy.
     if (typeof value === "string" && value.trim().length > 0) {
