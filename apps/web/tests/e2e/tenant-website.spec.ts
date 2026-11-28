@@ -22,6 +22,28 @@ test("keeps event detail routes within the resolved tenant", async ({ page }) =>
   await expect(page.getByRole("heading", { name: "Alpha Annual Event" })).toHaveCount(0);
 });
 
+test("shows tenant-scoped active campaigns without exposing payment actions", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Alpha Temple Renovation", level: 3 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Alpha Paused Campaign" })).toHaveCount(0);
+
+  await page.getByRole("link", { name: "सभी अभियान देखें" }).click();
+  await expect(page.getByRole("heading", { name: "मंदिर अभियान", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Alpha Temple Renovation", level: 2 })).toBeVisible();
+  await expect(page.getByText("Alpha Paused Campaign")).toHaveCount(0);
+  await expect(page.getByText(/ऑनलाइन भुगतान/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "मंदिर से संपर्क करें" })).toHaveAttribute("href", "/contact");
+  await expect(page.locator("form")).toHaveCount(0);
+  await expect(page.locator('a[href^="upi:"]')).toHaveCount(0);
+
+  await page.goto("http://tenant-b.localhost:3000/campaigns");
+  await expect(page.getByRole("heading", { name: "Beta Annakshetra", level: 2 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Alpha Temple Renovation" })).toHaveCount(0);
+
+  const emptyCampaigns = await page.goto("http://tenant-empty.localhost:3000/campaigns");
+  expect(emptyCampaigns?.status()).toBe(404);
+});
+
 test("renders tenant-configured gallery and seva routes", async ({ page }) => {
   await page.goto("/gallery");
   await expect(page.getByRole("heading", { name: "Alpha Gallery", level: 1 })).toBeVisible();
@@ -86,6 +108,7 @@ test("generates tenant-specific metadata, sitemap and robots routes", async ({ p
   const alphaXml = await alphaSitemap.text();
   expect(alphaXml).toContain("/events/alpha-event");
   expect(alphaXml).toContain("/contact");
+  expect(alphaXml).toContain("/campaigns");
   expect(alphaXml).not.toContain("beta-event");
 
   const betaSitemap = await page.request.get("http://tenant-b.localhost:3000/sitemap.xml");
@@ -93,11 +116,14 @@ test("generates tenant-specific metadata, sitemap and robots routes", async ({ p
   const betaXml = await betaSitemap.text();
   expect(betaXml).toContain("/events/beta-event");
   expect(betaXml).toContain("/contact");
+  expect(betaXml).toContain("/campaigns");
   expect(betaXml).not.toContain("alpha-event");
 
   const emptySitemap = await page.request.get("http://tenant-empty.localhost:3000/sitemap.xml");
   expect(emptySitemap.ok()).toBeTruthy();
-  expect(await emptySitemap.text()).not.toContain("/contact");
+  const emptyXml = await emptySitemap.text();
+  expect(emptyXml).not.toContain("/contact");
+  expect(emptyXml).not.toContain("/campaigns");
 
   const robots = await page.request.get("http://tenant-a.localhost:3000/robots.txt");
   expect(robots.ok()).toBeTruthy();
