@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { getWebsitePageData } from "@/lib/website";
+import { MobileBottomNav } from "../mobile-bottom-nav";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { config } = await getWebsitePageData();
@@ -63,6 +64,7 @@ export default async function GalleryPage() {
           <p className="gallery-page-empty">अभी कोई तस्वीर प्रकाशित नहीं है। कृपया कुछ समय बाद फिर देखें।</p>
         )}
       </section>
+      <MobileBottomNav config={config} active="gallery" />
     </main>
   );
 }

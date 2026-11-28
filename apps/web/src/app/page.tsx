@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getPublicTemples, getWebsitePageData, safeHref } from "@/lib/website";
 import { TempleDirectory } from "./temple-directory";
 import { EventCard } from "./event-card";
+import { MobileBottomNav } from "./mobile-bottom-nav";
 
 const fallbackNavigation = [
   { label: "मंदिर परिचय", target: "#about" },
@@ -214,6 +215,7 @@ export default async function HomePage() {
         {config?.contact.mapUrl && safeHref(config.contact.mapUrl) ? <a href={safeHref(config.contact.mapUrl)} target="_blank" rel="noreferrer">मैप देखें ↗</a> : null}
         <small className="copyright">© {new Date().getFullYear()} {config?.hero.title ?? "बड़े बाबा खाराड़ी"} · JCP</small>
       </footer>
+      <MobileBottomNav config={config} active="home" />
     </main>
   );
 }

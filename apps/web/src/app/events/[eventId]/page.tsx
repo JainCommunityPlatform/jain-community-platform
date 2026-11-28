@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { getWebsitePageData, safeHref } from "@/lib/website";
+import { MobileBottomNav } from "../../mobile-bottom-nav";
 
 interface EventPageProps {
   params: Promise<{ eventId: string }>;
@@ -80,6 +81,7 @@ export default async function TenantEventPage({ params }: EventPageProps) {
           <Link className="button-quiet" href="/events">अन्य कार्यक्रम देखें <span aria-hidden="true">→</span></Link>
         </div>
       </article>
+      <MobileBottomNav config={config} active="events" />
     </main>
   );
 }

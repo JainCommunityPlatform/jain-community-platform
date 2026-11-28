@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { getWebsitePageData } from "@/lib/website";
 import { EventCard } from "../event-card";
+import { MobileBottomNav } from "../mobile-bottom-nav";
 
 export default async function EventsPage() {
   const { config, apiConfigured } = await getWebsitePageData();
@@ -45,6 +46,7 @@ export default async function EventsPage() {
           <p className="events-page-empty">अभी कोई कार्यक्रम प्रकाशित नहीं है। कृपया कुछ समय बाद फिर देखें।</p>
         )}
       </section>
+      <MobileBottomNav config={config} active="events" />
     </main>
   );
 }
