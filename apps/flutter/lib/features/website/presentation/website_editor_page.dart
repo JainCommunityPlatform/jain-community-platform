@@ -6,6 +6,7 @@ import '../../../core/routing/app_routes.dart';
 
 import '../data/website_repository.dart';
 import 'localized_website_content_editor.dart';
+import 'website_launch_readiness.dart';
 
 class WebsiteEditorPage extends StatefulWidget {
   const WebsiteEditorPage({
@@ -300,6 +301,53 @@ class _WebsiteEditorPageState extends State<WebsiteEditorPage> {
     return value.whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList();
   }
 
+  Map<String, dynamic> _readinessConfig() {
+    final current = Map<String, dynamic>.from(
+      _site ?? const <String, dynamic>{},
+    );
+    current['header'] = {
+      ..._map(current['header']),
+      'logoUrl': _logoUrl.text.trim(),
+      'languages': _selectedLanguages.toList(),
+    };
+    current['hero'] = {
+      ..._map(current['hero']),
+      'title': _heroTitle.text.trim(),
+      'imageUrl': _heroImage.text.trim(),
+    };
+    current['about'] = {
+      ..._map(current['about']),
+      'title': _aboutTitle.text.trim(),
+      'body': _aboutBody.text.trim(),
+      'imageUrl': _aboutImage.text.trim(),
+    };
+    current['templeDirectory'] = {
+      ..._map(current['templeDirectory']),
+      'enabled': _directoryEnabled,
+    };
+    current['events'] = {
+      ..._map(current['events']),
+      'enabled': _eventsEnabled,
+    };
+    current['gallery'] = {
+      ..._map(current['gallery']),
+      'enabled': _galleryEnabled,
+    };
+    current['seva'] = {
+      ..._map(current['seva']),
+      'enabled': _sevaEnabled,
+    };
+    current['contact'] = {
+      ..._map(current['contact']),
+      'address': _address.text.trim(),
+      'phone': _phone.text.trim(),
+      'whatsapp': _whatsapp.text.trim(),
+      'email': _email.text.trim(),
+      'mapUrl': _mapUrl.text.trim(),
+    };
+    return current;
+  }
+
   List<Map<String, dynamic>> _navItems() {
     final value = _map(_site?['header'])['navItems'];
     if (value is! List) return [];
@@ -542,6 +590,24 @@ class _WebsiteEditorPageState extends State<WebsiteEditorPage> {
         padding: const EdgeInsets.all(20),
         children: [
           if (_message != null) _Message(message: _message!),
+          AnimatedBuilder(
+            animation: Listenable.merge([
+              _logoUrl,
+              _heroTitle,
+              _heroImage,
+              _aboutTitle,
+              _aboutBody,
+              _aboutImage,
+              _address,
+              _phone,
+              _whatsapp,
+              _email,
+              _mapUrl,
+            ]),
+            builder: (context, child) => WebsiteLaunchReadinessSection(
+              config: _readinessConfig(),
+            ),
+          ),
           _EditorSection(
             title: 'Theme & header',
             children: [
