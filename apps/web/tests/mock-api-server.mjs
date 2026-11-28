@@ -76,7 +76,11 @@ function createSiteConfig(tenantId, name, slug) {
       }],
     },
     contact: {
+      address: `${name} Jinalay Road, Pune`,
       phone: "+911234567890",
+      whatsapp: "911234567890",
+      email: `${slug}@temple.example`,
+      mapUrl: `https://maps.example.test/${slug}`,
     },
     footer: {
       tagline: `Serving the ${name} community.`,
