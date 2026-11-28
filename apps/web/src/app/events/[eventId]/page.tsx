@@ -82,7 +82,7 @@ export default async function TenantEventPage({ params }: EventPageProps) {
       </header>
 
       <article className="event-detail-content" id="main-content" tabIndex={-1} aria-labelledby="event-detail-title">
-        <nav className="event-breadcrumbs" aria-label={copy.breadcrumbEvents}>
+        <nav className="event-breadcrumbs" aria-label={copy.breadcrumbLabel}>
           <Link href="/">{copy.breadcrumbHome}</Link>
           <span aria-hidden="true">/</span>
           <Link href="/events">{copy.breadcrumbEvents}</Link>
