@@ -92,10 +92,11 @@ function createSiteConfig(tenantId, name, slug, includeContact = true) {
 
 const invalidContactSite = createSiteConfig("tenant-invalid", "Invalid Contact", "invalid");
 invalidContactSite.contact = {
+  address: 12345,
   phone: "call 1234567890",
   whatsapp: "abc911234567890",
   email: "not-an-email",
-  mapUrl: "javascript:alert(1)",
+  mapUrl: 12345,
 };
 const unsafeTenantPath = "/\\attacker.example/path";
 invalidContactSite.hero.ctaTarget = unsafeTenantPath;
