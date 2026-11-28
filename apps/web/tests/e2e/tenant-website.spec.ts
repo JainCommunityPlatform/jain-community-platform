@@ -300,3 +300,84 @@ test("keeps every public route within the viewport across phone, tablet and desk
     }
   }
 });
+
+test("audits baseline semantic accessibility across public routes", async ({ page }) => {
+  const routes = ["/", "/events", "/events/alpha-event", "/gallery", "/seva", "/contact"];
+
+  for (const route of routes) {
+    const response = await page.goto(route);
+    expect(response?.status(), route).toBe(200);
+
+    const issues = await page.evaluate(() => {
+      const findings: string[] = [];
+      const mainLandmarks = document.querySelectorAll("main");
+      if (mainLandmarks.length !== 1) findings.push("expected exactly one main landmark");
+
+      const main = mainLandmarks[0];
+      if (main?.querySelectorAll("h1").length !== 1) findings.push("expected exactly one primary heading");
+
+      if (!document.documentElement.getAttribute("lang")?.trim()) {
+        findings.push("document language is missing");
+      }
+
+      const accessibleName = (element: Element): string => {
+        const labelledBy = element.getAttribute("aria-labelledby")
+          ?.split(/\\s+/)
+          .map((id) => document.getElementById(id)?.textContent?.trim() ?? "")
+          .join(" ");
+        const imageAlt = Array.from(element.querySelectorAll("img[alt]"))
+          .map((image) => image.getAttribute("alt") ?? "")
+          .join(" ");
+        return [
+          element.getAttribute("aria-label") ?? "",
+          labelledBy ?? "",
+          element.getAttribute("title") ?? "",
+          element.textContent ?? "",
+          imageAlt,
+        ].join(" ").trim();
+      };
+
+      for (const image of Array.from(document.images)) {
+        if (!image.hasAttribute("alt")) findings.push("image is missing an alt attribute");
+      }
+
+      for (const link of Array.from(document.querySelectorAll("a[href]"))) {
+        if (!accessibleName(link)) findings.push("link has no accessible name");
+      }
+
+      for (const button of Array.from(document.querySelectorAll("button"))) {
+        if (!accessibleName(button)) findings.push("button has no accessible name");
+      }
+
+      for (const navigation of Array.from(document.querySelectorAll("nav"))) {
+        if (!accessibleName(navigation)) findings.push("navigation landmark has no accessible name");
+      }
+
+      for (const control of Array.from(document.querySelectorAll(
+        'input:not([type="hidden"]), select, textarea',
+      ))) {
+        const labels = "labels" in control ? (control as HTMLInputElement).labels : null;
+        if (!labels?.length && !accessibleName(control)) {
+          findings.push("form control has no accessible name");
+        }
+      }
+
+      const ids = Array.from(document.querySelectorAll("[id]"))
+        .map((element) => element.id);
+      if (new Set(ids).size !== ids.length) findings.push("duplicate element IDs found");
+
+      let previousHeadingLevel = 0;
+      for (const heading of Array.from(document.querySelectorAll("h1, h2, h3, h4, h5, h6"))) {
+        const level = Number(heading.tagName.slice(1));
+        if (previousHeadingLevel && level > previousHeadingLevel + 1) {
+          findings.push("heading levels skip from h" + previousHeadingLevel + " to h" + level);
+        }
+        previousHeadingLevel = level;
+      }
+
+      return findings;
+    });
+
+    expect(issues, route + " semantic accessibility findings").toEqual([]);
+  }
+});
