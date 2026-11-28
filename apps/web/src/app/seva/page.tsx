@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { getPublicPageCopy } from "@/lib/public-page-copy";
 import { getOpenGraphLocale, getPublicContactDetails, getWebsitePageData, safeHref } from "@/lib/website";
 import { MobileBottomNav } from "../mobile-bottom-nav";
 import { WebsiteLanguageSelector } from "../website-language-selector";
@@ -25,8 +26,9 @@ function getSevaHref(target?: string): string {
 
 export async function generateMetadata(): Promise<Metadata> {
   const { config, locale } = await getWebsitePageData();
-  const title = config?.seva.title ?? "सेवा एवं सहयोग";
-  const description = "मंदिर और समाज के प्रकाशित सेवा अवसरों की जानकारी।";
+  const copy = getPublicPageCopy(locale);
+  const title = config?.seva.title ?? copy.sevaTitleFallback;
+  const description = copy.sevaIntro;
 
   return {
     title,
@@ -38,6 +40,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function SevaPage() {
   const { config, apiConfigured, locale, availableLocales } = await getWebsitePageData();
+  const copy = getPublicPageCopy(locale);
   if (apiConfigured && !config) notFound();
   if (config && !config.seva.enabled) notFound();
 
@@ -57,10 +60,10 @@ export default async function SevaPage() {
 
   return (
     <>
-      <a className="skip-link" href="#main-content">मुख्य सामग्री पर जाएँ</a>
+      <a className="skip-link" href="#main-content">{copy.skipToMain}</a>
       <main className="seva-page" style={tenantTheme}>
       <header className="events-page-header">
-        <Link className="brand" href="/" aria-label="मंदिर होम">
+        <Link className="brand" href="/" aria-label={copy.homeAria}>
           {config?.header.logoUrl?.startsWith("https://")
             ? <img className="tenant-logo" src={config.header.logoUrl} alt="" />
             : <span className="brand-mark" aria-hidden="true">ॐ</span>}
@@ -71,14 +74,14 @@ export default async function SevaPage() {
         </Link>
         <div className="events-page-actions">
           <WebsiteLanguageSelector locales={availableLocales} activeLocale={locale} />
-          <Link className="event-back-link" href="/">मुख्य पृष्ठ पर लौटें <span aria-hidden="true">↗</span></Link>
+          <Link className="event-back-link" href="/">{copy.backHome} <span aria-hidden="true">↗</span></Link>
         </div>
       </header>
 
       <section className="seva-page-content" id="main-content" tabIndex={-1} aria-labelledby="seva-page-title">
-        <p className="section-kicker">सेवा, समर्पण और सहभागिता</p>
-        <h1 id="seva-page-title">{config?.seva.title ?? "सेवा एवं सहयोग"}</h1>
-        <p className="seva-page-intro">मंदिर और समाज के सेवा कार्यों में अपनी रुचि और सहभागिता दर्ज करें। प्रत्येक अवसर के बारे में अधिक जानकारी के लिए संबंधित विकल्प चुनें।</p>
+        <p className="section-kicker">{copy.sevaEyebrow}</p>
+        <h1 id="seva-page-title">{config?.seva.title ?? copy.sevaTitleFallback}</h1>
+        <p className="seva-page-intro">{copy.sevaIntro}</p>
 
         {items.length ? (
           <div className="seva-page-grid">
@@ -88,31 +91,31 @@ export default async function SevaPage() {
                 <span className="seva-page-card-copy">
                   <strong>{item.label}</strong>
                   {item.subtitle ? <span>{item.subtitle}</span> : null}
-                  <span className="seva-page-card-link">जानकारी देखें <span aria-hidden="true">→</span></span>
+                  <span className="seva-page-card-link">{copy.learnMore} <span aria-hidden="true">→</span></span>
                 </span>
               </a>
             ))}
           </div>
         ) : (
-          <p className="seva-page-empty">अभी कोई सेवा अवसर प्रकाशित नहीं है। अधिक जानकारी के लिए मंदिर से संपर्क करें।</p>
+          <p className="seva-page-empty">{copy.noSeva}</p>
         )}
 
         <aside className="seva-page-contact" aria-labelledby="seva-contact-title">
           <div>
-            <p className="section-kicker">हमसे जुड़ें</p>
-            <h2 id="seva-contact-title">सेवा के बारे में जानना चाहते हैं?</h2>
-            <p>सेवा अवसरों, समय और सहभागिता की जानकारी के लिए मंदिर से सीधे संपर्क करें।</p>
+            <p className="section-kicker">{copy.connect}</p>
+            <h2 id="seva-contact-title">{copy.sevaContactTitle}</h2>
+            <p>{copy.sevaContactIntro}</p>
           </div>
           <div className="seva-page-contact-actions">
-            {phone ? <a href={"tel:" + phone.replace(/[^+0-9]/g, "")}>कॉल करें <span aria-hidden="true">↗</span></a> : null}
-            {whatsapp ? <a href={"https://wa.me/" + whatsapp.replace(/[^0-9]/g, "")} target="_blank" rel="noreferrer">WhatsApp <span aria-hidden="true">↗</span></a> : null}
-            {email ? <a href={"mailto:" + email}>ईमेल <span aria-hidden="true">↗</span></a> : null}
-            {mapUrl ? <a href={mapUrl} target="_blank" rel="noreferrer">मैप देखें <span aria-hidden="true">↗</span></a> : null}
-            <Link href="/#contact">संपर्क विवरण <span aria-hidden="true">→</span></Link>
+            {phone ? <a href={"tel:" + phone.replace(/[^+0-9]/g, "")}>{copy.call} <span aria-hidden="true">↗</span></a> : null}
+            {whatsapp ? <a href={"https://wa.me/" + whatsapp.replace(/[^0-9]/g, "")} target="_blank" rel="noreferrer">{copy.whatsapp} <span aria-hidden="true">↗</span></a> : null}
+            {email ? <a href={"mailto:" + email}>{copy.email} <span aria-hidden="true">↗</span></a> : null}
+            {mapUrl ? <a href={mapUrl} target="_blank" rel="noreferrer">{copy.viewMap} <span aria-hidden="true">↗</span></a> : null}
+            <Link href="/#contact">{copy.contactDetails} <span aria-hidden="true">→</span></Link>
           </div>
         </aside>
       </section>
-      <MobileBottomNav config={config} active="seva" />
+      <MobileBottomNav config={config} active="seva" locale={locale} />
     </main>
     </>
   );
