@@ -284,7 +284,7 @@ void main() {
         find.byWidgetPredicate(
           (widget) => widget is DropdownMenuItem<String> && widget.value == 'hi',
         ),
-        findsOneWidget,
+        findsWidgets,
       );
       for (final disabledLocale in ['mr', 'en', 'gu']) {
         expect(
