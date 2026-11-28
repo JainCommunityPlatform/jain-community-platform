@@ -100,6 +100,7 @@ invalidContactSite.contact = {
 
 const alphaSite = createSiteConfig("tenant-alpha", "Alpha", "alpha");
 alphaSite.header.languages = ["hi", "mr", "en"];
+alphaSite.hero.subtitle = "Alpha base subtitle";
 alphaSite.localizedContent = {
   mr: {
     header: {
