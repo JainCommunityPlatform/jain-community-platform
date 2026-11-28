@@ -174,6 +174,8 @@ async function main() {
     const spoofedBody = await spoofed.text();
     assert.ok(spoofedBody.includes("Alpha Temple"));
     assert.ok(!spoofedBody.includes("Beta Temple"));
+    assert.ok(spoofedBody.includes("Alpha Temple Renovation"), "campaigns must remain scoped to the request Host");
+    assert.ok(!spoofedBody.includes("Beta Annakshetra"), "spoofed forwarded host must not switch campaign tenant");
     assert.ok(spoofedBody.includes("http://tenant-a.localhost:8787"));
 
     const sitemap = await get("tenant-a.localhost", "/sitemap.xml");
