@@ -33,6 +33,36 @@ test("renders tenant-configured gallery and seva routes", async ({ page }) => {
   await expect(page.getByText("Volunteer with Alpha")).toBeVisible();
 });
 
+test("renders published contact details and accessible mobile navigation", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/contact");
+
+  await expect(page.getByRole("heading", { name: "संपर्क करें", level: 1 })).toBeVisible();
+  await expect(page.getByText("Alpha Jinalay Road, Pune")).toBeVisible();
+
+  await expect(page.getByRole("link", { name: /फोन/ })).toHaveAttribute("href", "tel:+911234567890");
+  await expect(page.getByRole("link", { name: /WhatsApp/ })).toHaveAttribute(
+    "href",
+    "https://wa.me/911234567890",
+  );
+  await expect(page.getByRole("link", { name: /ईमेल/ })).toHaveAttribute(
+    "href",
+    "mailto:alpha@temple.example",
+  );
+  await expect(page.getByRole("link", { name: "मानचित्र पर देखें" })).toHaveAttribute(
+    "href",
+    "https://maps.example.test/alpha",
+  );
+
+  const mobileNavigation = page.getByRole("navigation", { name: "मुख्य मोबाइल नेविगेशन" });
+  await expect(mobileNavigation).toBeVisible();
+  await expect(mobileNavigation.getByRole("link", { name: "संपर्क" })).toHaveAttribute("href", "/contact");
+  await expect(mobileNavigation.getByRole("link", { name: "संपर्क" })).toHaveAttribute("aria-current", "page");
+
+  const unconfiguredContact = await page.goto("http://tenant-empty.localhost:3000/contact");
+  expect(unconfiguredContact?.status()).toBe(404);
+});
+
 test("filters the public temple directory by city", async ({ page }) => {
   await page.goto("/");
   const search = page.getByRole("searchbox", { name: "मंदिर, शहर या क्षेत्र खोजें" });
@@ -55,13 +85,19 @@ test("generates tenant-specific metadata, sitemap and robots routes", async ({ p
   expect(alphaSitemap.ok()).toBeTruthy();
   const alphaXml = await alphaSitemap.text();
   expect(alphaXml).toContain("/events/alpha-event");
+  expect(alphaXml).toContain("/contact");
   expect(alphaXml).not.toContain("beta-event");
 
   const betaSitemap = await page.request.get("http://tenant-b.localhost:3000/sitemap.xml");
   expect(betaSitemap.ok()).toBeTruthy();
   const betaXml = await betaSitemap.text();
   expect(betaXml).toContain("/events/beta-event");
+  expect(betaXml).toContain("/contact");
   expect(betaXml).not.toContain("alpha-event");
+
+  const emptySitemap = await page.request.get("http://tenant-empty.localhost:3000/sitemap.xml");
+  expect(emptySitemap.ok()).toBeTruthy();
+  expect(await emptySitemap.text()).not.toContain("/contact");
 
   const robots = await page.request.get("http://tenant-a.localhost:3000/robots.txt");
   expect(robots.ok()).toBeTruthy();
