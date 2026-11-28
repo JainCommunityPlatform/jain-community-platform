@@ -35,7 +35,9 @@ export default async function EventsPage() {
   } as CSSProperties) : undefined;
 
   return (
-    <main className="events-page" style={tenantTheme}>
+    <>
+      <a className="skip-link" href="#main-content">मुख्य सामग्री पर जाएँ</a>
+      <main className="events-page" style={tenantTheme}>
       <header className="events-page-header">
         <Link className="brand" href="/" aria-label="मंदिर होम">
           <span className="brand-mark" aria-hidden="true">ॐ</span>
@@ -47,7 +49,7 @@ export default async function EventsPage() {
         <Link className="event-back-link" href="/">मुख्य पृष्ठ पर लौटें <span aria-hidden="true">↗</span></Link>
       </header>
 
-      <section className="events-page-content" aria-labelledby="events-page-title">
+      <section className="events-page-content" id="main-content" tabIndex={-1} aria-labelledby="events-page-title">
         <p className="section-kicker">समाज और जिनशासन</p>
         <h1 id="events-page-title">{config?.events.title ?? "कार्यक्रम एवं आयोजन"}</h1>
         <p className="events-page-intro">मंदिर और समाज के आगामी आयोजनों की जानकारी यहाँ देखें। किसी कार्यक्रम से जुड़ने के लिए उसका विवरण खोलें।</p>
@@ -62,5 +64,6 @@ export default async function EventsPage() {
       </section>
       <MobileBottomNav config={config} active="events" />
     </main>
+    </>
   );
 }
