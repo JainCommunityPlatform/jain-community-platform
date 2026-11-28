@@ -264,3 +264,39 @@ test("ignores client-supplied x-forwarded-host for tenant content and canonical 
   expect(robots.ok()).toBeTruthy();
   expect(await robots.text()).toContain("http://tenant-a.localhost:3000/sitemap.xml");
 });
+
+test("keeps every public route within the viewport across phone, tablet and desktop widths", async ({ page }) => {
+  const routes = ["/", "/events", "/events/alpha-event", "/gallery", "/seva", "/contact"];
+  const widths = [320, 390, 768, 1024, 1440];
+
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const route of routes) {
+      const response = await page.goto(route);
+      expect(response?.status(), route + " at " + width + "px").toBe(200);
+
+      const hasHorizontalOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      );
+      expect(hasHorizontalOverflow, route + " horizontally overflows at " + width + "px").toBe(false);
+
+      const mobileNavigation = page.locator(".mobile-bottom-nav");
+      if (width <= 680) {
+        await expect(mobileNavigation, route + " mobile navigation at " + width + "px").toBeVisible();
+      } else {
+        await expect(mobileNavigation, route + " desktop navigation at " + width + "px").toBeHidden();
+      }
+    }
+  }
+
+  for (const [width, expectedVisible] of [[680, true], [681, false]]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const mobileNavigation = page.locator(".mobile-bottom-nav");
+    if (expectedVisible) {
+      await expect(mobileNavigation).toBeVisible();
+    } else {
+      await expect(mobileNavigation).toBeHidden();
+    }
+  }
+});
