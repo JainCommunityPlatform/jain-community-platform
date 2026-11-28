@@ -144,11 +144,7 @@ void main() {
 
       final eventCardKey =
           const PageStorageKey<String>('localized.mr.events.event-1');
-      await tester.scrollUntilVisible(
-        find.byKey(eventCardKey),
-        240,
-        scrollable: editorScrollable,
-      );
+      await tester.ensureVisible(find.byKey(eventCardKey));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(eventCardKey));
       await tester.pumpAndSettle();
