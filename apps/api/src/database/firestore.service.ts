@@ -635,7 +635,11 @@ export class FirestoreService implements OnModuleInit {
     const snapshot = await this.getDb().collection('tenants').get();
     const active = snapshot.docs
       .map((doc) => ({ id: doc.id, data: doc.data() as Record<string, unknown> }))
-      .filter((tenant) => (tenant.data.status as string | undefined) !== 'INACTIVE');
+      .filter((tenant) =>
+        (tenant.data.status as string | undefined) !== 'INACTIVE' &&
+        tenant.data.publicSiteEnabled !== false &&
+        tenant.data.directoryVisible !== false,
+      );
 
     const results = await Promise.all(active.map(async (tenant) => {
       const site = await this.getWebsiteConfig(tenant.id);
