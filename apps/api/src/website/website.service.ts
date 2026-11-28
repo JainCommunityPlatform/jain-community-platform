@@ -29,6 +29,7 @@ export class WebsiteService {
   async updateCurrent(dto: UpdateWebsiteConfigDto): Promise<WebsiteSiteConfig> {
     const tenant = this.requireTenant();
     const current = await this.getCurrent();
+    validateLocalizedContent(dto.localizedContent);
     const next = mergeConfig(current, dto);
 
     validateWebsiteConfig(next);
@@ -144,21 +145,48 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function validateWebsiteConfig(config: WebsiteSiteConfig): void {
+function validateLocalizedContent(localizedContent: unknown): void {
+  if (localizedContent == null) return;
+  if (!isRecord(localizedContent)) {
+    throw new BadRequestException('Localized website content must be an object');
+  }
+
   const supportedLocales = new Set<WebsiteLocale>(['hi', 'mr', 'en', 'gu']);
-  for (const [locale, content] of Object.entries(config.localizedContent ?? {})) {
+  const supportedSections = new Set([
+    'header', 'hero', 'about', 'templeDirectory', 'events', 'gallery', 'seva', 'footer',
+  ]);
+
+  for (const [locale, content] of Object.entries(localizedContent)) {
     if (!supportedLocales.has(locale as WebsiteLocale)) {
       throw new BadRequestException(`Unsupported website locale: ${locale}`);
     }
     if (!isRecord(content)) {
       throw new BadRequestException(`Localized website content for ${locale} must be an object`);
     }
-    for (const section of ['header', 'hero', 'about', 'templeDirectory', 'events', 'gallery', 'seva', 'footer']) {
+    for (const section of Object.keys(content)) {
+      if (!supportedSections.has(section)) {
+        throw new BadRequestException(`Unsupported localized website section: ${section}`);
+      }
+    }
+    for (const section of supportedSections) {
       const value = content[section];
       if (value !== undefined && !isRecord(value)) {
         throw new BadRequestException(`Localized website section ${section} for ${locale} must be an object`);
       }
     }
+
+    for (const [section, field] of [
+      ['header', 'navItems'],
+      ['events', 'items'],
+      ['gallery', 'items'],
+      ['seva', 'items'],
+    ]) {
+      const sectionValue = content[section];
+      if (isRecord(sectionValue) && sectionValue[field] !== undefined && !isRecord(sectionValue[field])) {
+        throw new BadRequestException(`Localized website ${section} ${field} for ${locale} must be an object`);
+      }
+    }
+
     const events = isRecord(content.events) && isRecord(content.events.items) ? content.events.items : {};
     const gallery = isRecord(content.gallery) && isRecord(content.gallery.items) ? content.gallery.items : {};
     const seva = isRecord(content.seva) && isRecord(content.seva.items) ? content.seva.items : {};
@@ -172,7 +200,10 @@ function validateWebsiteConfig(config: WebsiteSiteConfig): void {
       throw new BadRequestException(`Localized website ${locale} can have at most 12 seva overrides`);
     }
   }
+}
 
+function validateWebsiteConfig(config: WebsiteSiteConfig): void {
+  validateLocalizedContent(config.localizedContent);
   if (!config.hero?.title?.trim()) {
     throw new BadRequestException('Website hero title is required');
   }
