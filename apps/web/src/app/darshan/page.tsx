@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { darshanGlyphs, getDarshanCopy } from "@/lib/darshan";
+import { getPublicPageCopy } from "@/lib/public-page-copy";
 import { getOpenGraphLocale, getWebsitePageData, safeHref } from "@/lib/website";
 import { MobileBottomNav } from "../mobile-bottom-nav";
 import { WebsiteLanguageSelector } from "../website-language-selector";
@@ -11,6 +12,7 @@ import { WebsiteLanguageSelector } from "../website-language-selector";
 export async function generateMetadata(): Promise<Metadata> {
   const { config, locale } = await getWebsitePageData();
   const copy = getDarshanCopy(locale);
+  const uiCopy = getPublicPageCopy(locale);
   const title = config?.hero.title ? `${copy.title} | ${config.hero.title}` : copy.title;
 
   return {
@@ -50,7 +52,7 @@ export default async function DarshanPage() {
             </span>
           </Link>
           <div className="events-page-actions">
-            <WebsiteLanguageSelector locales={availableLocales} activeLocale={locale} />
+            <WebsiteLanguageSelector locales={availableLocales} activeLocale={locale} label={uiCopy.languageLabel} />
             <Link className="event-back-link" href="/">{copy.home} <span aria-hidden="true">↗</span></Link>
           </div>
         </header>
