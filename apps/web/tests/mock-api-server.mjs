@@ -100,6 +100,19 @@ invalidContactSite.contact = {
 
 const alphaSite = createSiteConfig("tenant-alpha", "Alpha", "alpha");
 alphaSite.header.languages = ["hi", "mr", "en", "gu"];
+alphaSite.quickInfo = [
+  {
+    type: "timings",
+    title: "Fixture Darshan Slot",
+    value: "Fixture-only timing",
+    secondary: "Mock data only; not a real temple schedule.",
+  },
+  {
+    type: "program",
+    title: "Fixture Program",
+    value: "Fixture-only program",
+  },
+];
 alphaSite.hero.subtitle = "Alpha base subtitle";
 alphaSite.localizedContent = {
   mr: {
