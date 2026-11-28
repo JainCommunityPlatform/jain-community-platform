@@ -73,6 +73,10 @@ For GitHub Actions deployment, add repository secrets `CLOUDFLARE_API_TOKEN` and
 
 Do not put service-account secrets or privileged Firebase credentials in `NEXT_PUBLIC_*` variables. The public website only needs the API's public tenant-resolution and website-read endpoints.
 
+## Tenant content readiness audit
+
+`npm run preflight:tenant` also reports a read-only content inventory after hostname resolution: about/hero-image configuration, enabled event/gallery/seva counts, public contact fields, configured languages and gallery alt-text gaps. Optional content warnings are non-blocking; the command never edits Firestore or publishes content. Review the warnings with the tenant administrator before launch.
+
 ## Local Cloudflare Worker smoke test
 
 The Cloudflare validation workflow runs the built Worker locally with Wrangler and a mock JCP API. It verifies tenant A/B routing, page rendering, locale selection, canonical/sitemap/robots origins, security headers and fail-closed behavior for unknown hosts. This is a local preview only: it does not authenticate to Cloudflare, deploy a Worker or change a custom domain. Run it manually with `npm run cf:build` followed by `npm run test:worker-smoke`.
