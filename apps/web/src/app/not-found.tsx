@@ -6,8 +6,10 @@ export default async function NotFound() {
   const { config } = await getWebsitePageData();
 
   return (
-    <main className="not-found-page">
-      <section className="not-found-card" aria-labelledby="not-found-title">
+    <>
+      <a className="skip-link" href="#main-content">मुख्य सामग्री पर जाएँ</a>
+      <main className="not-found-page">
+      <section className="not-found-card" id="main-content" tabIndex={-1} aria-labelledby="not-found-title">
         <p className="not-found-code">404 · पृष्ठ नहीं मिला</p>
         <h1 id="not-found-title">यह पृष्ठ उपलब्ध नहीं है</h1>
         <p>
@@ -21,5 +23,6 @@ export default async function NotFound() {
         ) : null}
       </section>
     </main>
+    </>
   );
 }
