@@ -196,7 +196,7 @@ test("accepts a gallery title as the public alt-text fallback", () => {
 
 test("matches public renderer rules for HTTPS media and action URLs", () => {
   const audit = auditTenantContent({
-    hero: { imageUrl: "https:\images.example/hero.jpg" },
+    hero: { imageUrl: "https:\\images.example/hero.jpg" },
     about: { title: "About", body: "Tenant-authored information" },
     header: { languages: ["hi"] },
     events: {
@@ -205,7 +205,7 @@ test("matches public renderer rules for HTTPS media and action URLs", () => {
     },
     gallery: {
       enabled: true,
-      items: [{ id: "photo-1", imageUrl: "https:\images.example/photo.jpg", alt: "Temple" }],
+      items: [{ id: "photo-1", imageUrl: "https:\\images.example/photo.jpg", alt: "Temple" }],
     },
     seva: {
       enabled: true,
@@ -219,7 +219,7 @@ test("matches public renderer rules for HTTPS media and action URLs", () => {
     }],
     contact: {
       phone: "+91 (1234) 567890",
-      mapUrl: "https:\maps.example/temple",
+      mapUrl: "https:\\maps.example/temple",
     },
   });
 
