@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 
 import { templeWebsiteHref, type PublicTemple } from "@/lib/website-shared";
+import { TenantImage } from "./tenant-image";
 
 interface TempleDirectoryProps {
   temples: PublicTemple[];
